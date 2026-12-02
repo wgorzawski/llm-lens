@@ -1,0 +1,55 @@
+name: Release
+
+# Runs when a GitHub release is published (gh release create vX.Y.Z --generate-notes).
+# The Docker image is published to GHCR by docker.yml on the same tag; this workflow
+# publishes the @llm-lens/instrument SDK to npm. Needs the NPM_TOKEN repository secret
+# (an npm automation token with publish rights to the @llm-lens scope); without it the
+# publish step is skipped.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write # npm provenance
+
+jobs:
+  npm:
+    name: Publish @llm-lens/instrument
+    runs-on: ubuntu-latest
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --filter "@llm-lens/instrument"
+
+      - name: Test and build
+        run: |
+          pnpm --filter @llm-lens/instrument test
+          pnpm --filter @llm-lens/instrument build
+
+      - name: Check that the tag matches the package version
+        run: |
+          version=$(node -p "require('./packages/instrument/package.json').version")
+          if [ "v$version" != "${{ github.event.release.tag_name }}" ]; then
+            echo "::warning::Release ${{ github.event.release.tag_name }} does not match @llm-lens/instrument $version, skipping npm publish"
+            echo "SKIP_PUBLISH=1" >> "$GITHUB_ENV"
+          fi
+
+      - name: Publish to npm
+        if: env.NODE_AUTH_TOKEN != '' && env.SKIP_PUBLISH != '1'
+        run: pnpm --filter @llm-lens/instrument publish --no-git-checks
+
+      - name: NPM_TOKEN missing
+        if: env.NODE_AUTH_TOKEN == ''
+        run: echo "::warning::NPM_TOKEN secret is not set, skipping npm publish"

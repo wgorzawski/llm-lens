@@ -6,6 +6,49 @@ Self-hosted observability for LLM calls: every prompt, response, error, token an
 
 **[→ llm-lens landing page](https://wgorzawski.github.io/llm-lens/)** · **[→ Live demo](https://llmlens.tojest.dev/)**
 
+![LLM Lens: trace list, trace detail and dashboard](docs/screens/demo.gif)
+
+## Quick start
+
+**1. Run LLM Lens** (one Docker image, SQLite inside, nothing else to set up):
+
+```bash
+mkdir llm-lens && cd llm-lens
+curl -fsSLO https://raw.githubusercontent.com/wgorzawski/llm-lens/master/docker-compose.yml
+curl -fsSL https://raw.githubusercontent.com/wgorzawski/llm-lens/master/.env.docker.example -o .env
+sed -i.bak "s/^JWT_SECRET=$/JWT_SECRET=$(openssl rand -hex 32)/" .env
+docker compose up -d
+```
+
+Open [http://localhost:3000](http://localhost:3000), create the first account (it becomes the owner) and create an API key in **API keys**.
+
+**2. Wrap your client** (your call sites stay the same):
+
+```bash
+npm i @llm-lens/instrument
+```
+
+```ts
+import OpenAI from "openai";
+import { instrumentOpenAI } from "@llm-lens/instrument";
+
+const openai = instrumentOpenAI(new OpenAI(), {
+  apiUrl: "http://localhost:3001",
+  apiKey: process.env.LLM_LENS_API_KEY!,
+});
+```
+
+**3. Make a call.** It shows up in LLM Lens with the prompt, response, tokens, cost and latency. Anthropic, Groq, Ollama and the other providers work the same way, see [Auto-instrumentation](#auto-instrumentation). From other languages, send traces to the [REST API](#api-reference).
+
+## Why LLM Lens?
+
+There are bigger LLM observability platforms (Langfuse, Helicone, LangSmith and others), and if you need evals, prompt management or a hosted cloud, look at them. LLM Lens aims to be the smallest useful one:
+
+- **One container, one SQLite file.** No Postgres, ClickHouse, Redis or object storage to run. Backups are a file copy, and it runs fine on a small VPS or a home server.
+- **Your data stays with you.** Fully self-hosted, no telemetry and no cloud account. Invite-only sign-ups and PII masking are built in.
+- **Not a proxy.** The SDK reports calls in the background, so LLM Lens never sits between your app and the provider. If it is down, your app does not notice.
+- **Built for reading traces.** Chat-style threads, tool calls, a side-by-side diff of two calls and replay against another model.
+
 ## Screenshots
 
 ### Trace list
@@ -75,10 +118,15 @@ llm-lens/
 
 ### Docker (recommended)
 
+The image is published to GHCR for every release: `ghcr.io/wgorzawski/llm-lens`. The [Quick start](#quick-start) downloads only the compose file. With a clone of the repo:
+
 ```bash
 git clone https://github.com/wgorzawski/llm-lens.git && cd llm-lens
 cp .env.docker.example .env     # set JWT_SECRET (openssl rand -hex 32) and your URLs
-docker compose up -d
+docker compose up -d            # pin a version with LLM_LENS_VERSION=0.1.0 in .env
+
+# or build the image from source
+docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
 Open [http://localhost:3000](http://localhost:3000) and create the first account - it becomes the owner. With `REGISTRATION_ENABLED=false` nobody else can sign up unless invited (Settings → Members). Data (SQLite database, uploads, daily backups) lives in the `llmlens-data` volume.
@@ -479,11 +527,8 @@ pnpm typecheck
 
 ## Contributing
 
-Contributions are welcome. Please open an issue before submitting a PR for non-trivial changes — it helps avoid duplicate work and misaligned direction.
+Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for the setup, the checks to run and how to add a provider. Issues labelled [`good first issue`](https://github.com/wgorzawski/llm-lens/labels/good%20first%20issue) are a good place to start, and questions and ideas go to [Discussions](https://github.com/wgorzawski/llm-lens/discussions).
 
-- **Bug fixes** — open a PR directly with a short description of the problem and the fix
-- **New features** — open an issue first to discuss scope and approach
-- **New provider parsers** — follow the steps in [Add a new provider parser](#add-a-new-provider-parser); include tests
-- **Roadmap items** — check the [landing page](https://wgorzawski.github.io/llm-lens/) for planned features before starting
+## License
 
-All parser changes must pass `pnpm --filter @llm-lens/parsers test` with no regressions.
+[MIT](LICENSE)

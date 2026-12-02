@@ -1,12 +1,12 @@
 # Self-hosted LLM Lens: API on :3001, web app on :3000, data in the "llmlens-data" volume.
 #   1. cp .env.docker.example .env and set JWT_SECRET (openssl rand -hex 32) and the URLs
-#   2. docker compose up -d
+#   2. docker compose up -d   (pulls ghcr.io/wgorzawski/llm-lens; pin a version with LLM_LENS_VERSION=0.1.0)
+#      from source instead: docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 #   3. open http://localhost:3000 and create the first account (it becomes the owner;
 #      with REGISTRATION_ENABLED=false nobody else can sign up without an invite)
 services:
   api:
-    build: .
-    image: llm-lens:latest
+    image: ghcr.io/wgorzawski/llm-lens:${LLM_LENS_VERSION:-latest}
     command: api
     restart: unless-stopped
     env_file: .env
@@ -23,7 +23,7 @@ services:
       retries: 3
 
   web:
-    image: llm-lens:latest
+    image: ghcr.io/wgorzawski/llm-lens:${LLM_LENS_VERSION:-latest}
     command: web
     restart: unless-stopped
     depends_on:

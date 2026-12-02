@@ -30,7 +30,7 @@ const features = computed(() =>
         </svg>
       </div>
       <span>LLM Lens</span>
-      <span class="env">v0.4.2</span>
+      <span class="env">v0.1.0</span>
     </div>
 
     <!-- Lead copy -->
@@ -115,10 +115,9 @@ requests.<span class="out">post</span>(
     <!-- Footer -->
     <div class="auth-foot">
       <span class="stat"><span class="dot ok" /> Status <span class="v">operational</span></span>
-      <span class="stat">v<span class="v">0.4.2</span></span>
-      <span class="stat">last deploy <span class="v">26.05 14:02</span></span>
+      <span class="stat">v<span class="v">0.1.0</span></span>
       <span class="spacer" />
-      <span class="stat">⭐ <span class="v">1.4k</span></span>
+      <a class="stat" href="https://github.com/wgorzawski/llm-lens" target="_blank" rel="noopener">⭐ <span class="v">Star on GitHub</span></a>
     </div>
   </div>
 </template>
@@ -344,6 +343,8 @@ requests.<span class="out">post</span>(
 }
 
 .stat .v { color: var(--text-0); }
+a.stat { text-decoration: none; }
+a.stat:hover .v { text-decoration: underline; }
 
 .spacer { flex: 1; }
 </style>

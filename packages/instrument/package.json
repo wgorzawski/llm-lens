@@ -1,7 +1,26 @@
 {
   "name": "@llm-lens/instrument",
   "version": "0.1.0",
-  "private": true,
+  "description": "Auto-instrument OpenAI, Anthropic and OpenAI-compatible clients and send every LLM call to a self-hosted LLM Lens",
+  "keywords": [
+    "llm",
+    "observability",
+    "tracing",
+    "openai",
+    "anthropic",
+    "claude",
+    "llm-observability",
+    "instrumentation"
+  ],
+  "license": "MIT",
+  "author": "Wojciech Gorzawski",
+  "homepage": "https://github.com/wgorzawski/llm-lens#auto-instrumentation",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wgorzawski/llm-lens.git",
+    "directory": "packages/instrument"
+  },
+  "bugs": "https://github.com/wgorzawski/llm-lens/issues",
   "type": "module",
   "exports": {
     ".": {
@@ -11,11 +30,23 @@
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "tsc -p tsconfig.json --watch",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepublishOnly": "tsc -p tsconfig.json"
   },
   "peerDependencies": {
     "openai": ">=4",
