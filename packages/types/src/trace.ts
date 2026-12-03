@@ -17,6 +17,7 @@ export const PROVIDERS = {
   perplexity:     { label: "Perplexity",   openaiCompatible: true,  baseUrl: "https://api.perplexity.ai", keyEnv: "PERPLEXITY_API_KEY" },
   cerebras:       { label: "Cerebras",     openaiCompatible: true,  baseUrl: "https://api.cerebras.ai/v1", keyEnv: "CEREBRAS_API_KEY" },
   ollama:         { label: "Ollama",       openaiCompatible: true,  baseUrl: "http://localhost:11434/v1", keyEnv: undefined },
+  lmstudio:       { label: "LM Studio",    openaiCompatible: true,  baseUrl: "http://localhost:1234/v1", keyEnv: undefined },
   "azure-openai": { label: "Azure OpenAI", openaiCompatible: true,  baseUrl: undefined, keyEnv: "AZURE_OPENAI_API_KEY" },
 } as const;
 

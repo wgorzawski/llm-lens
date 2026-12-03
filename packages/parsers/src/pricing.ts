@@ -195,10 +195,15 @@ export function setPricingOverrides(prices: Record<string, ModelPrice>): void {
   overrides = next;
 }
 
+/** Providers that serve models from the local machine, so every model is free */
+const LOCAL_PROVIDERS = new Set(["ollama", "lmstudio"]);
+
 /** Finds the price of a model, or undefined when it's unknown */
 export function findPrice(model: string, provider?: string): ModelPrice | undefined {
   const m = model.toLowerCase();
-  if (provider === "ollama") return overrides[`ollama:${m}`] ?? overrides[m] ?? { in: 0, out: 0 };
+  if (provider && LOCAL_PROVIDERS.has(provider)) {
+    return overrides[`${provider}:${m}`] ?? overrides[m] ?? { in: 0, out: 0 };
+  }
   const direct =
     (provider ? overrides[`${provider}:${m}`] : undefined) ??
     overrides[m] ??

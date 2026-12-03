@@ -33,6 +33,8 @@
   --provider-cerebras-bg: oklch(0.74 0.14 95 / 0.14);
   --provider-ollama: oklch(0.74 0.02 60);
   --provider-ollama-bg: oklch(0.74 0.02 60 / 0.14);
+  --provider-lmstudio: oklch(0.72 0.15 315);
+  --provider-lmstudio-bg: oklch(0.72 0.15 315 / 0.14);
   --provider-azure-openai: oklch(0.74 0.14 235);
   --provider-azure-openai-bg: oklch(0.74 0.14 235 / 0.14);
   --provider-anthropic-bg: oklch(0.78 0.12 60 / 0.14);
@@ -108,6 +110,8 @@
   --provider-cerebras-bg: oklch(0.74 0.14 95 / 0.18);
   --provider-ollama: oklch(0.50 0.02 60);
   --provider-ollama-bg: oklch(0.74 0.02 60 / 0.18);
+  --provider-lmstudio: oklch(0.50 0.15 315);
+  --provider-lmstudio-bg: oklch(0.72 0.15 315 / 0.18);
   --provider-azure-openai: oklch(0.50 0.14 235);
   --provider-azure-openai-bg: oklch(0.74 0.14 235 / 0.18);
   --provider-anthropic-bg: oklch(0.78 0.12 60 / 0.20);
