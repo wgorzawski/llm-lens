@@ -59,7 +59,6 @@ function onItemClick(to: string | null) {
 <template>
   <div class="app" :class="{ collapsed }">
 
-    <!-- ══════════════════════ SIDEBAR ══════════════════════ -->
     <aside class="sidebar">
       <div class="sb-brand">
         <div class="sb-logo"><AppIcon name="logo" :size="14" /></div>
@@ -120,7 +119,6 @@ function onItemClick(to: string | null) {
       </div>
     </aside>
 
-    <!-- ══════════════════════ MAIN COLUMN ══════════════════════ -->
     <div class="main-col">
       <slot />
     </div>
