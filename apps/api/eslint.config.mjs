@@ -21,9 +21,4 @@ export default tseslint.config(
       eqeqeq: ["error", "smart"],
     },
   },
-  {
-    // Security code: its leftover assertions wait for a separate review
-    files: ["src/services/safe-fetch.ts"],
-    rules: { "@typescript-eslint/no-unnecessary-type-assertion": "warn" },
-  },
 );
