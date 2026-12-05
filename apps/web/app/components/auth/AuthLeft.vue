@@ -1,12 +1,15 @@
 <script setup lang="ts">
+import { PROVIDERS } from '@llm-lens/types'
+
 const props = defineProps<{ variant: 'login' | 'register' }>()
 
 const activeTab = ref<'curl' | 'node' | 'python'>('curl')
+const providerCount = Object.keys(PROVIDERS).length
 
 const features = computed(() =>
   props.variant === 'login'
     ? [
-        { strong: 'Three providers, one schema.', text: 'Anthropic, OpenAI, Vercel AI SDK — unified into a single trace format.' },
+        { strong: `${providerCount} providers, one schema.`, text: 'Anthropic, OpenAI, Vercel AI SDK, and OpenAI-compatible providers (Groq, Gemini, Mistral, Ollama, …) — unified into a single trace format.' },
         { strong: 'Auto-instrumentation.', text: 'Drop in the SDK; LLM Lens captures every call with zero glue code.' },
         { strong: 'Diff, replay, annotate.', text: 'Compare two prompts side-by-side, replay against any model, drop a note on any message.' },
       ]
@@ -42,7 +45,7 @@ const features = computed(() =>
         Get end-to-end <span class="hl">observability</span> for your LLM stack in 90 seconds.
       </h1>
       <p v-if="variant === 'login'">
-        Sign in to inspect traces from Anthropic, OpenAI and the Vercel AI SDK — captured automatically, queryable in one place.
+        Sign in to inspect traces across {{ providerCount }} providers — Anthropic, OpenAI, Vercel AI SDK, and OpenAI-compatible providers like Groq, Gemini, Mistral and Ollama.
       </p>
       <p v-else>
         Create an account, drop <code>instrumentOpenAI(client)</code> into your app, and watch traces stream in. No agent, no proxy.
