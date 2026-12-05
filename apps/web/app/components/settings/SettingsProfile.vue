@@ -3,7 +3,6 @@ const { me, updateProfile, changeEmail, uploadAvatar, removeAvatar } = useMe();
 const { members } = useOrgMembers();
 const apiBase = useRuntimeConfig().public.apiBase as string;
 
-// ── avatar ────────────────────────────────────────────────────────────────────
 const avatarInput = ref<HTMLInputElement | null>(null);
 const toast = useToast();
 
@@ -20,7 +19,6 @@ async function onRemoveAvatar() {
   catch (err) { toast.error(err); }
 }
 
-// ── email change ──────────────────────────────────────────────────────────────
 const showEmailForm = ref(false);
 const { blockedInDemo } = useDemoGuard();
 const newEmail = ref("");
