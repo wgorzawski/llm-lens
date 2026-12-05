@@ -73,7 +73,8 @@ export async function findMemberById(id: string, orgSlug: string) {
   return rows[0] ?? null;
 }
 
-export async function inviteMember(orgSlug: string, email: string, role: MemberRole) {
+export async function inviteMember(orgSlug: string, rawEmail: string, role: MemberRole) {
+  const email = rawEmail.trim().toLowerCase();
   const id = crypto.randomUUID();
   const token = crypto.randomBytes(24).toString("base64url");
   await db.insert(orgMembers).values({

@@ -33,6 +33,8 @@ const AUTH_RATE_LIMIT = {
   timeWindow: "1 minute",
 };
 
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync("llm-lens-dummy-password", BCRYPT_ROUNDS);
+
 @Controller("/auth")
 export class AuthController {
   @GET("/config")
@@ -45,9 +47,10 @@ export class AuthController {
     request: FastifyRequest<{ Body: { email: string; password: string } }>,
     reply: FastifyReply
   ) {
-    const { email, password } = request.body;
+    const { password } = request.body;
+    const email = typeof request.body.email === "string" ? request.body.email.trim().toLowerCase() : "";
 
-    if (!email || !password) {
+    if (!email || typeof password !== "string" || !password) {
       return reply.status(400).send({ error: "Email and password are required" });
     }
     if (password.length < 8) {
@@ -75,14 +78,17 @@ export class AuthController {
     request: FastifyRequest<{ Body: { email: string; password: string } }>,
     reply: FastifyReply
   ) {
-    const { email, password } = request.body;
+    const { password } = request.body;
+    const email = typeof request.body.email === "string" ? request.body.email.trim().toLowerCase() : "";
 
-    if (!email || !password) {
+    if (!email || typeof password !== "string" || !password) {
       return reply.status(400).send({ error: "Email and password are required" });
     }
 
     const user = await findUserByEmail(email);
     if (!user) {
+      // spend comparable time as for a real user so response timing doesn't reveal which e-mails exist
+      await bcrypt.compare(password, DUMMY_PASSWORD_HASH);
       return reply.status(401).send({ error: "Invalid email or password" });
     }
 

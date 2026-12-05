@@ -11,7 +11,8 @@ export async function listOrgUserIds(org: string): Promise<string[]> {
   return rows.map((r) => r.id);
 }
 
-export async function createUser(email: string, passwordHash: string, provider = "email", providerId?: string) {
+export async function createUser(rawEmail: string, passwordHash: string, provider = "email", providerId?: string) {
+  const email = rawEmail.trim().toLowerCase();
   const id = crypto.randomUUID();
   const org = privateOrgSlug(id);
   await db.insert(users).values({ id, email, passwordHash, provider, providerId: providerId ?? null, org });
@@ -120,7 +121,8 @@ export async function claimTotpStep(userId: string, step: number): Promise<boole
   return (result.rowsAffected ?? 0) > 0;
 }
 
-export async function updateEmail(userId: string, email: string) {
+export async function updateEmail(userId: string, rawEmail: string) {
+  const email = rawEmail.trim().toLowerCase();
   await db.update(users).set({ email }).where(eq(users.id, userId));
   return findUserById(userId);
 }
