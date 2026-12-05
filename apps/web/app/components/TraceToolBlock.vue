@@ -32,6 +32,7 @@ const jsonHtml = computed(() =>
       </span>
     </div>
     <div v-show="open" class="tool-block-body">
+      <!-- eslint-disable-next-line vue/no-v-html -- escaped by escHtml in highlightJson -->
       <pre v-if="kind === 'input' && jsonHtml" v-html="jsonHtml" />
       <span v-else-if="kind === 'result'">{{ toolResult?.content }}</span>
     </div>

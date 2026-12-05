@@ -362,18 +362,18 @@ v-for="c in candidates" :key="c.id"
                   <div class="split2">
                     <div class="split-col">
                       <div class="split-head">A</div>
-                      <!-- eslint-disable-next-line vue/no-v-html -->
+                      <!-- eslint-disable-next-line vue/no-v-html -- tokens escaped by escHtml in renderDiff -->
                       <div class="diff-text" v-html="renderDiff(sysDiff, 'a')" />
                     </div>
                     <div class="split-col b">
                       <div class="split-head">B</div>
-                      <!-- eslint-disable-next-line vue/no-v-html -->
+                      <!-- eslint-disable-next-line vue/no-v-html -- tokens escaped by escHtml in renderDiff -->
                       <div class="diff-text" v-html="renderDiff(sysDiff, 'b')" />
                     </div>
                   </div>
                 </template>
                 <template v-else>
-                  <!-- eslint-disable-next-line vue/no-v-html -->
+                  <!-- eslint-disable-next-line vue/no-v-html -- tokens escaped by escHtml in renderDiff -->
                   <div class="diff-text" v-html="renderDiff(sysDiff)" />
                 </template>
               </div>
@@ -434,7 +434,7 @@ v-for="c in candidates" :key="c.id"
                         <span class="runtag-model mono">{{ traceA.metadata.model }}</span>
                         <span class="runtag-meta">{{ shortDate(traceA.timestamp) }} · {{ traceA.id.slice(-8) }}</span>
                       </div>
-                      <!-- eslint-disable-next-line vue/no-v-html -->
+                      <!-- eslint-disable-next-line vue/no-v-html -- tokens escaped by escHtml in renderDiff -->
                       <div class="diff-text" v-html="renderDiff(respDiff, 'a')" />
                     </div>
                     <div class="split-col b">
@@ -445,14 +445,14 @@ v-for="c in candidates" :key="c.id"
                         <span class="runtag-model mono">{{ traceB.metadata.model }}</span>
                         <span class="runtag-meta">{{ shortDate(traceB.timestamp) }} · {{ traceB.id.slice(-8) }}</span>
                       </div>
-                      <!-- eslint-disable-next-line vue/no-v-html -->
+                      <!-- eslint-disable-next-line vue/no-v-html -- tokens escaped by escHtml in renderDiff -->
                       <div class="diff-text" v-html="renderDiff(respDiff, 'b')" />
                     </div>
                   </div>
                 </template>
                 <template v-else>
                   <div class="unified-wrap">
-                    <!-- eslint-disable-next-line vue/no-v-html -->
+                    <!-- eslint-disable-next-line vue/no-v-html -- tokens escaped by escHtml in renderDiff -->
                     <div class="diff-text" v-html="renderDiff(respDiff)" />
                   </div>
                 </template>

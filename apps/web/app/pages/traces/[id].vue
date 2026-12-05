@@ -344,6 +344,7 @@ function downloadJson() {
                     </div>
                     <div class="msg-text-blocks">
                       <div v-for="(block, bi) in msg.blocks" :key="bi">
+                        <!-- eslint-disable-next-line vue/no-v-html -- text escaped by escHtml in renderMd -->
                         <div v-if="block.type === 'text'" class="msg-text system" v-html="renderMd(block.text)" />
                       </div>
                     </div>
@@ -388,12 +389,8 @@ function downloadJson() {
 
                   <div class="msg-text-blocks">
                     <template v-for="(block, bi) in msg.blocks" :key="bi">
-                      <div
-                        v-if="block.type === 'text'"
-                        class="msg-text"
-                        :class="msg.role === 'user' && !msg.isToolResult ? 'user' : msg.role === 'system' ? 'system' : ''"
-                        v-html="renderMd(block.text)"
-                      />
+                      <!-- eslint-disable-next-line vue/no-v-html -- text escaped by escHtml in renderMd -->
+                      <div v-if="block.type === 'text'" class="msg-text" :class="msg.role === 'user' && !msg.isToolResult ? 'user' : msg.role === 'system' ? 'system' : ''" v-html="renderMd(block.text)" />
                       <TraceToolBlock
                         v-else-if="block.type === 'tool_use'"
                         kind="input"
@@ -573,6 +570,7 @@ function downloadJson() {
                     <span style="flex:1" />
                     <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-3)">{{ rawLineCount }} lines</span>
                   </div>
+                  <!-- eslint-disable-next-line vue/no-v-html -- escaped by escHtml in highlightJson -->
                   <pre class="json-pre" v-html="rawJsonHtml" />
                 </div>
               </template>
