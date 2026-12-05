@@ -25,8 +25,6 @@ export interface DemoSeedContext {
   insertTrace: (trace: UnifiedTrace, replayOf?: string) => Promise<void>;
 }
 
-// ── time, ids, randomness ─────────────────────────────────────────────────────
-
 export const MIN = 60_000;
 export const HOUR = 60 * MIN;
 export const DAY = 24 * HOUR;
@@ -58,8 +56,6 @@ export function est(value: unknown): number {
   const text = typeof value === "string" ? value : JSON.stringify(value);
   return Math.max(1, Math.ceil(text.length / 4));
 }
-
-// ── scripts ───────────────────────────────────────────────────────────────────
 
 export interface ToolCallStep {
   name: string;
@@ -117,8 +113,6 @@ function usageFor(opts: RenderOptions, requestBody: unknown, final: string) {
   const cacheRead = opts.cached ? Math.min(systemAndTools, total - 20) : 0;
   return { input: total - cacheRead, output: est(final) + randInt(2, 12), cacheRead };
 }
-
-// ── Anthropic ─────────────────────────────────────────────────────────────────
 
 export function anthropicLog(script: AgentScript, opts: RenderOptions): AnthropicRawLog {
   const messages: AnthropicRawLog["request"]["messages"] = [];
@@ -180,8 +174,6 @@ export function anthropicLog(script: AgentScript, opts: RenderOptions): Anthropi
   };
 }
 
-// ── OpenAI ────────────────────────────────────────────────────────────────────
-
 export function openaiLog(script: AgentScript, opts: RenderOptions & { reasoningTokens?: number }): OpenAIRawLog {
   const messages: OpenAIMessage[] = [];
   if (opts.system) messages.push({ role: "system", content: opts.system });
@@ -237,8 +229,6 @@ export function openaiLog(script: AgentScript, opts: RenderOptions & { reasoning
   };
 }
 
-// ── Vercel AI SDK ─────────────────────────────────────────────────────────────
-
 export function vercelLog(
   script: AgentScript,
   opts: RenderOptions & { provider: string; type?: VercelAIRawLog["type"] },
@@ -291,8 +281,6 @@ export function vercelLog(
     usage: { promptTokens: u.input + u.cacheRead, completionTokens: completion, totalTokens: u.input + u.cacheRead + completion },
   };
 }
-
-// ── ingest / insert ───────────────────────────────────────────────────────────
 
 export type Provider = "anthropic" | "openai" | "vercel-ai";
 
