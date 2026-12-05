@@ -40,7 +40,7 @@ export async function seedTrace(
   const uid = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
   const provider = opts.provider ?? "anthropic";
   // status "warn" requires durationMs >= 1500, "ok" < 1500
-  const durationMs = opts.durationMs ?? (opts.status === "warn" ? 2000 : opts.status === "error" ? 342 : 342);
+  const durationMs = opts.durationMs ?? (opts.status === "warn" ? 2000 : 342);
 
   let payload: Record<string, unknown>;
   let endpoint: string;
