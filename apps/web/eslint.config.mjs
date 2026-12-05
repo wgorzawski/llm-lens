@@ -29,9 +29,4 @@ export default withNuxt(
       eqeqeq: ["error", "smart"],
     },
   },
-  {
-    // security-sensitive; not refactored
-    files: ["app/composables/useAuth.ts"],
-    rules: { "@typescript-eslint/no-non-null-assertion": "warn" },
-  },
 );

@@ -12,9 +12,10 @@ export function useAuth() {
 
   // Read from the JWT payload for display only - the API never trusts this value.
   const email = computed<string | null>(() => {
-    if (!token.value) return null;
+    const encoded = token.value?.split(".")[1];
+    if (!encoded) return null;
     try {
-      const payload = JSON.parse(atob(token.value.split(".")[1]!));
+      const payload = JSON.parse(atob(encoded));
       return typeof payload.email === "string" ? payload.email : null;
     } catch { return null; }
   });
