@@ -1,10 +1,9 @@
 import { test, expect } from "@playwright/test";
-import { register, registerAndSeed, seedTrace, waitForApi } from "./helpers";
+import { register, registerAndSeed, seedTrace, waitForApi, waitForHydration } from "./helpers";
 
 test.describe("Traces — empty state", () => {
   test("shows empty state when user has no traces", async ({ page }) => {
     await register(page);
-    await page.waitForLoadState("networkidle");
 
     await expect(page.locator(".empty-state")).toBeVisible({ timeout: 6_000 });
     await expect(page.locator(".empty-title")).toHaveText("No traces yet");
@@ -16,7 +15,8 @@ test.describe("Traces — model filter", () => {
     const { token } = await registerAndSeed(page, 0);
     await seedTrace(token, { provider: "anthropic", model: "claude-haiku-4-5" });
     await seedTrace(token, { provider: "openai", model: "gpt-4o-mini" });
-    await page.reload({ waitUntil: "networkidle" });
+    await page.reload();
+    await waitForHydration(page);
     await expect(page.locator(".list-row:not(.head)")).toHaveCount(2, { timeout: 8_000 });
 
     await page.locator(".chip-wrap", { hasText: "Model" }).locator(".chip").click();
@@ -33,7 +33,8 @@ test.describe("Traces — latency filter", () => {
     const { token } = await registerAndSeed(page, 0);
     await seedTrace(token, { durationMs: 200 });   // fast
     await seedTrace(token, { durationMs: 3000 });  // slow (>= 1500ms)
-    await page.reload({ waitUntil: "networkidle" });
+    await page.reload();
+    await waitForHydration(page);
     await expect(page.locator(".list-row:not(.head)")).toHaveCount(2, { timeout: 8_000 });
 
     await page.locator(".chip", { hasText: "Latency" }).first().click();
@@ -46,7 +47,8 @@ test.describe("Traces — latency filter", () => {
     const { token } = await registerAndSeed(page, 0);
     await seedTrace(token, { durationMs: 200 });   // fast
     await seedTrace(token, { durationMs: 2000 });  // slow (1500–5000ms)
-    await page.reload({ waitUntil: "networkidle" });
+    await page.reload();
+    await waitForHydration(page);
     await expect(page.locator(".list-row:not(.head)")).toHaveCount(2, { timeout: 8_000 });
 
     await page.locator(".chip", { hasText: "Latency" }).first().click();
@@ -70,7 +72,8 @@ test.describe("Traces — row actions from list", () => {
     ]);
 
     // Reload to confirm persistence: star should now be toggleable to Unstar
-    await page.reload({ waitUntil: "networkidle" });
+    await page.reload();
+    await waitForHydration(page);
     await page.locator(".list-row:not(.head) button[title='More']").click();
     await expect(page.locator(".am-item", { hasText: "Unstar" })).toBeVisible({ timeout: 5_000 });
   });

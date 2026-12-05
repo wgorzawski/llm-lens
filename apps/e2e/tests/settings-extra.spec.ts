@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { register, login, DEFAULT_PASSWORD, makeEmail, registerAndSeed, seedTrace, waitForApi } from "./helpers";
+import { register, login, DEFAULT_PASSWORD, makeEmail, registerAndSeed, seedTrace, waitForApi, gotoApp, waitForHydration } from "./helpers";
 
 test.describe("Settings — Sessions revoke", () => {
   test("revoking a second session removes it from the list", async ({ browser }) => {
@@ -23,9 +23,8 @@ test.describe("Settings — Sessions revoke", () => {
 
     try {
       // On page3 (session 3): go to Account & Security, should see 3 sessions
-      await page3.goto("/settings", { waitUntil: "networkidle" });
+      await gotoApp(page3, "/settings");
       await page3.locator("text=Account & security").click();
-      await page3.waitForLoadState("networkidle");
 
       const rows = page3.locator(".session-row");
       await expect(rows).toHaveCount(3, { timeout: 6_000 });
@@ -46,10 +45,9 @@ test.describe("Settings — Sessions revoke", () => {
 test.describe("Settings — Appearance", () => {
   test("switching theme to Light applies data-theme attribute", async ({ page }) => {
     await register(page);
-    await page.goto("/settings", { waitUntil: "networkidle" });
+    await gotoApp(page, "/settings");
 
     await page.locator(".set-nav-item", { hasText: "Appearance" }).click();
-    await page.waitForLoadState("networkidle");
 
     await page.locator("button", { hasText: "Light" }).click();
 
@@ -58,10 +56,9 @@ test.describe("Settings — Appearance", () => {
 
   test("changing density to Compact applies data-density attribute", async ({ page }) => {
     await register(page);
-    await page.goto("/settings", { waitUntil: "networkidle" });
+    await gotoApp(page, "/settings");
 
     await page.locator(".set-nav-item", { hasText: "Appearance" }).click();
-    await page.waitForLoadState("networkidle");
 
     await page.locator("button", { hasText: "Compact" }).click();
 
@@ -70,16 +67,15 @@ test.describe("Settings — Appearance", () => {
 
   test("appearance settings persist after reload", async ({ page }) => {
     await register(page);
-    await page.goto("/settings", { waitUntil: "networkidle" });
+    await gotoApp(page, "/settings");
 
     await page.locator(".set-nav-item", { hasText: "Appearance" }).click();
-    await page.waitForLoadState("networkidle");
 
     await page.locator("button", { hasText: "Light" }).click();
 
-    await page.reload({ waitUntil: "networkidle" });
+    await page.reload();
+    await waitForHydration(page);
     await page.locator(".set-nav-item", { hasText: "Appearance" }).click();
-    await page.waitForLoadState("networkidle");
 
     await expect(page.locator("button", { hasText: "Light" })).toHaveClass(/active/);
   });
@@ -109,9 +105,8 @@ test.describe("Settings — Export", () => {
 
     const { token } = await registerAndSeed(page, 0);
     await seedTrace(token);
-    await page.goto("/settings", { waitUntil: "networkidle" });
+    await gotoApp(page, "/settings");
     await page.locator("text=Data retention").click();
-    await page.waitForLoadState("networkidle");
 
     await page.locator("button", { hasText: "Request export" }).click();
 
@@ -146,9 +141,8 @@ test.describe("Settings — Export", () => {
     });
 
     await register(page);
-    await page.goto("/settings", { waitUntil: "networkidle" });
+    await gotoApp(page, "/settings");
     await page.locator("text=Data retention").click();
-    await page.waitForLoadState("networkidle");
 
     await page.locator("button", { hasText: "Download CSV" }).click();
 

@@ -1,10 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
-import { register, getToken, seedTrace } from "./helpers";
+import { register, getToken, seedTrace, gotoApp, waitForHydration } from "./helpers";
 
 async function goToDangerZone(page: Page) {
-  await page.goto("/settings", { waitUntil: "networkidle" });
+  await gotoApp(page, "/settings");
   await page.locator(".set-nav-item", { hasText: "Danger zone" }).click();
-  await page.waitForLoadState("networkidle");
 }
 
 async function getOrgSlug(page: Page): Promise<string> {
@@ -87,7 +86,7 @@ test.describe("Settings — Danger zone: Wipe all traces", () => {
     await expect(page.getByText("All traces deleted")).toBeVisible({ timeout: 6_000 });
 
     // Navigate to trace list and confirm it's empty
-    await page.goto("/", { waitUntil: "networkidle" });
+    await gotoApp(page, "/");
     await expect(page.getByText("No traces yet")).toBeVisible({ timeout: 5_000 });
   });
 

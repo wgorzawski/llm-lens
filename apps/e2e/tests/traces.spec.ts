@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { registerAndSeed, register, getToken, seedTrace } from "./helpers";
+import { registerAndSeed, register, getToken, seedTrace, waitForHydration, gotoApp } from "./helpers";
 
 test.describe("Traces — list", () => {
   test("ingested traces appear in the list", async ({ page }) => {
@@ -11,7 +11,8 @@ test.describe("Traces — list", () => {
     const { token } = await registerAndSeed(page, 0);
     await seedTrace(token, { prompt: "unique_search_term_abc" });
     await seedTrace(token, { prompt: "another prompt" });
-    await page.reload({ waitUntil: "networkidle" });
+    await page.reload();
+    await waitForHydration(page);
     await expect(page.locator(".list-row:not(.head)")).toHaveCount(2, { timeout: 8_000 });
 
     await page.locator('input[placeholder*="Search" i], input[type="search"]').fill("unique_search_term");
@@ -22,8 +23,7 @@ test.describe("Traces — list", () => {
 test.describe("Traces — detail actions", () => {
   test("star and unstar a trace", async ({ page }) => {
     const { ids } = await registerAndSeed(page, 1);
-    await page.goto(`/traces/${ids[0]}`);
-    await page.waitForLoadState("networkidle");
+    await gotoApp(page, `/traces/${ids[0]}`);
 
     const starBtn = page.locator('button[title="Star"]');
     await expect(starBtn).toBeVisible({ timeout: 5_000 });
@@ -32,7 +32,6 @@ test.describe("Traces — detail actions", () => {
 
     // Reload and confirm persisted
     await page.reload();
-    await page.waitForLoadState("networkidle");
     await expect(page.locator('button[title="Unstar"]')).toBeVisible({ timeout: 5_000 });
 
     // Unstar
@@ -42,8 +41,7 @@ test.describe("Traces — detail actions", () => {
 
   test("adds a note to a trace", async ({ page }) => {
     const { ids } = await registerAndSeed(page, 1);
-    await page.goto(`/traces/${ids[0]}`);
-    await page.waitForLoadState("networkidle");
+    await gotoApp(page, `/traces/${ids[0]}`);
 
     await page.locator(".insp-tab", { hasText: "Notes" }).click();
 
@@ -74,8 +72,7 @@ test.describe("Traces — detail actions", () => {
     });
 
     const { ids } = await registerAndSeed(page, 1);
-    await page.goto(`/traces/${ids[0]}`);
-    await page.waitForLoadState("networkidle");
+    await gotoApp(page, `/traces/${ids[0]}`);
 
     // The Download button is in the Raw JSON tab
     await page.locator(".insp-tab", { hasText: "Raw JSON" }).click();
@@ -93,8 +90,7 @@ test.describe("Traces — detail actions", () => {
 
   test("deletes a trace via action menu", async ({ page }) => {
     const { ids } = await registerAndSeed(page, 1);
-    await page.goto(`/traces/${ids[0]}`);
-    await page.waitForLoadState("networkidle");
+    await gotoApp(page, `/traces/${ids[0]}`);
 
     // Open action menu (button with title="More" wraps the ActionMenu)
     await page.locator("button[title='More']").first().click();
@@ -118,7 +114,6 @@ test.describe("Traces — diff", () => {
     await expect(compareBtn).toBeEnabled({ timeout: 3_000 });
     await compareBtn.click();
     await page.waitForURL((url) => url.pathname.includes("/traces/diff"), { timeout: 10_000 });
-    await page.waitForLoadState("networkidle");
     expect(page.url()).toContain("/traces/diff");
   });
 });

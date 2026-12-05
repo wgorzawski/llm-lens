@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { register, waitForApi } from "./helpers";
+import { register, waitForApi, gotoApp, waitForHydration } from "./helpers";
 
 async function createKey(page: Page, name: string) {
   await page.getByRole("button", { name: /Create new key/ }).click();
@@ -22,7 +22,6 @@ test.describe("API keys page (/keys)", () => {
 
     await page.locator(".sb-item", { hasText: "API keys" }).click();
     await page.waitForURL("**/keys", { timeout: 8_000 });
-    await page.waitForLoadState("networkidle");
 
     await expect(page.locator(".ak-title")).toBeVisible({ timeout: 5_000 });
     await expect(page.locator(".ak-title")).toHaveText("API keys");
@@ -31,7 +30,7 @@ test.describe("API keys page (/keys)", () => {
 
   test("creates an API key and shows reveal banner", async ({ page }) => {
     await register(page);
-    await page.goto("/keys", { waitUntil: "networkidle" });
+    await gotoApp(page, "/keys");
 
     await createKey(page, "production");
 
@@ -43,7 +42,7 @@ test.describe("API keys page (/keys)", () => {
 
   test("created key appears in the list", async ({ page }) => {
     await register(page);
-    await page.goto("/keys", { waitUntil: "networkidle" });
+    await gotoApp(page, "/keys");
 
     await createKey(page, "staging");
     await closeCreateModal(page);
@@ -54,7 +53,7 @@ test.describe("API keys page (/keys)", () => {
 
   test("revokes an API key", async ({ page }) => {
     await register(page);
-    await page.goto("/keys", { waitUntil: "networkidle" });
+    await gotoApp(page, "/keys");
 
     await createKey(page, "to-revoke");
     await closeCreateModal(page);
@@ -69,7 +68,7 @@ test.describe("API keys page (/keys)", () => {
 
   test("can create multiple keys", async ({ page }) => {
     await register(page);
-    await page.goto("/keys", { waitUntil: "networkidle" });
+    await gotoApp(page, "/keys");
 
     for (const name of ["key-one", "key-two"]) {
       await createKey(page, name);
@@ -81,7 +80,7 @@ test.describe("API keys page (/keys)", () => {
 
   test("key is persisted after navigating away and back", async ({ page }) => {
     await register(page);
-    await page.goto("/keys", { waitUntil: "networkidle" });
+    await gotoApp(page, "/keys");
 
     await createKey(page, "persistent");
     await closeCreateModal(page);
@@ -89,11 +88,9 @@ test.describe("API keys page (/keys)", () => {
     // Navigate to home and back
     await page.locator(".sb-item", { hasText: "Traces" }).click();
     await page.waitForURL("**/", { timeout: 5_000 });
-    await page.waitForLoadState("networkidle");
 
     await page.locator(".sb-item", { hasText: "API keys" }).click();
     await page.waitForURL("**/keys", { timeout: 5_000 });
-    await page.waitForLoadState("networkidle");
 
     await expect(page.locator(".ak-row")).toHaveCount(1, { timeout: 5_000 });
   });

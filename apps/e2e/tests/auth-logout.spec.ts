@@ -4,7 +4,6 @@ import { register } from "./helpers";
 test.describe("Auth — logout", () => {
   test("logs out by clicking user footer and redirects to /login", async ({ page }) => {
     await register(page);
-    await page.waitForLoadState("networkidle");
 
     // The sb-user footer div triggers logout() on click
     await page.locator(".sb-user").click();

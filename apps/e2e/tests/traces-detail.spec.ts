@@ -1,14 +1,14 @@
 import { test, expect } from "@playwright/test";
-import { registerAndSeed, seedTrace, waitForApi } from "./helpers";
+import { registerAndSeed, seedTrace, waitForApi, gotoApp, waitForHydration } from "./helpers";
 
 test.describe("Trace detail — Inspector tab", () => {
   test("shows provider and model in inspector", async ({ page }) => {
     const { token } = await registerAndSeed(page, 0);
     await seedTrace(token, { provider: "anthropic", model: "claude-haiku-4-5" });
-    await page.reload({ waitUntil: "networkidle" });
+    await page.reload();
+    await waitForHydration(page);
 
     await page.locator(".list-row:not(.head)").first().click();
-    await page.waitForLoadState("networkidle");
 
     // Inspector tab is active by default
     await expect(page.locator(".insp-tab", { hasText: "Inspector" })).toHaveClass(/active/);
@@ -18,8 +18,7 @@ test.describe("Trace detail — Inspector tab", () => {
 
   test("shows token breakdown in inspector", async ({ page }) => {
     const { ids } = await registerAndSeed(page, 1);
-    await page.goto(`/traces/${ids[0]}`);
-    await page.waitForLoadState("networkidle");
+    await gotoApp(page, `/traces/${ids[0]}`);
 
     await expect(page.locator(".is-row .k", { hasText: "input" })).toBeVisible({ timeout: 5_000 });
     await expect(page.locator(".is-row .k", { hasText: "output" })).toBeVisible({ timeout: 5_000 });
@@ -30,8 +29,7 @@ test.describe("Trace detail — Inspector tab", () => {
 test.describe("Trace detail — Timeline tab", () => {
   test("switches to Timeline tab and shows waterfall", async ({ page }) => {
     const { ids } = await registerAndSeed(page, 1);
-    await page.goto(`/traces/${ids[0]}`);
-    await page.waitForLoadState("networkidle");
+    await gotoApp(page, `/traces/${ids[0]}`);
 
     await page.locator(".insp-tab", { hasText: "Timeline" }).click();
 
@@ -45,8 +43,7 @@ test.describe("Trace detail — Timeline tab", () => {
 test.describe("Trace detail — Replay", () => {
   test("shows error when API key is not configured", async ({ page }) => {
     const { ids } = await registerAndSeed(page, 1);
-    await page.goto(`/traces/${ids[0]}`);
-    await page.waitForLoadState("networkidle");
+    await gotoApp(page, `/traces/${ids[0]}`);
 
     await Promise.all([
       waitForApi(page, "POST", "/replay"),
@@ -63,8 +60,7 @@ test.describe("Trace detail — Replay", () => {
 test.describe("Trace detail — back navigation", () => {
   test("Traces breadcrumb navigates back to list", async ({ page }) => {
     const { ids } = await registerAndSeed(page, 1);
-    await page.goto(`/traces/${ids[0]}`);
-    await page.waitForLoadState("networkidle");
+    await gotoApp(page, `/traces/${ids[0]}`);
 
     await page.locator(".dh-crumb a", { hasText: "Traces" }).click();
     await page.waitForURL((url) => url.pathname === "/", { timeout: 5_000 });
@@ -78,7 +74,7 @@ test.describe("Diff view — content", () => {
     const idA = await seedTrace(token, { provider: "anthropic", model: "claude-haiku-4-5" });
     const idB = await seedTrace(token, { provider: "openai", model: "gpt-4o-mini" });
 
-    await page.goto(`/traces/diff?a=${idA}&b=${idB}`, { waitUntil: "networkidle" });
+    await gotoApp(page, `/traces/diff?a=${idA}&b=${idB}`);
 
     const tags = page.locator(".runtag");
     await expect(tags).toHaveCount(2, { timeout: 8_000 });
@@ -93,7 +89,7 @@ test.describe("Diff view — content", () => {
     const idA = await seedTrace(token, { model: "claude-haiku-4-5", responseText: "Hello world" });
     const idB = await seedTrace(token, { model: "claude-sonnet-4-5", responseText: "Different answer" });
 
-    await page.goto(`/traces/diff?a=${idA}&b=${idB}`, { waitUntil: "networkidle" });
+    await gotoApp(page, `/traces/diff?a=${idA}&b=${idB}`);
 
     await expect(page.locator(".cfg-row.changed", { hasText: "model" })).toHaveCount(1, { timeout: 8_000 });
     await expect(page.locator(".diff-text .d-del").first()).toBeVisible();

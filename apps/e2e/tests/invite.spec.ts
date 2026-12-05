@@ -1,9 +1,9 @@
 import { test, expect } from "@playwright/test";
 import type { Browser, Page } from "@playwright/test";
-import { register, makeEmail, waitForApi } from "./helpers";
+import { register, makeEmail, waitForApi, gotoApp, waitForHydration } from "./helpers";
 
 async function openMembers(page: Page) {
-  await page.goto("/settings", { waitUntil: "networkidle" });
+  await gotoApp(page, "/settings");
   await page.locator(".set-nav-item", { hasText: "Members" }).click();
   await expect(page.locator(".set-section-title", { hasText: "Members" })).toBeVisible();
 }
@@ -29,7 +29,7 @@ async function inviteAndAccept(browser: Browser) {
   expect(inviteUrl).toContain("/invite/");
 
   await register(inviteePage, inviteeEmail);
-  await inviteePage.goto(new URL(inviteUrl).pathname, { waitUntil: "networkidle" });
+  await gotoApp(inviteePage, new URL(inviteUrl).pathname);
   await Promise.all([
     waitForApi(inviteePage, "POST", "/accept"),
     inviteePage.getByRole("button", { name: "Accept invite" }).click(),
@@ -58,7 +58,8 @@ test.describe("Invite flow", () => {
     const { ownerPage, inviteeEmail, close } = await inviteAndAccept(browser);
     try {
       await openMembers(ownerPage);
-      await ownerPage.reload({ waitUntil: "networkidle" });
+      await ownerPage.reload();
+    await waitForHydration(ownerPage);
       await openMembers(ownerPage);
       await expect(ownerPage.locator(".member-row .member-email", { hasText: inviteeEmail })).toBeVisible();
     } finally {
@@ -67,9 +68,9 @@ test.describe("Invite flow", () => {
   });
 
   test("invite token page shows 404 for unknown token", async ({ page }) => {
-    await page.goto("/invite/invalid-token-xyz");
-    await page.waitForLoadState("networkidle");
-    const bodyText = await page.locator("body").textContent();
-    expect(bodyText).toMatch(/not found|invalid|expired|error/i);
+    // guests are redirected to /login by the auth middleware, so sign in first
+    await register(page);
+    await gotoApp(page, "/invite/invalid-token-xyz");
+    await expect(page.locator("body")).toContainText(/not found|invalid|expired|error/i);
   });
 });

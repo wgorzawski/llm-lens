@@ -1,9 +1,9 @@
 import { test, expect } from "@playwright/test";
-import { makeEmail, DEFAULT_PASSWORD, register, login, getToken, API_BASE, waitForApi } from "./helpers";
+import { makeEmail, DEFAULT_PASSWORD, register, registerViaUi, login, getToken, API_BASE, waitForApi, gotoApp, waitForHydration } from "./helpers";
 
 test.describe("Auth — register", () => {
   test("registers new user and lands on home", async ({ page }) => {
-    await register(page);
+    await registerViaUi(page);
     expect(page.url()).not.toContain("register");
     const token = await getToken(page);
     expect(token).toBeTruthy();
@@ -11,9 +11,9 @@ test.describe("Auth — register", () => {
 
   test("shows error on duplicate email", async ({ page }) => {
     const email = makeEmail();
-    await register(page, email);
+    await registerViaUi(page, email);
     await page.context().clearCookies();
-    await page.goto("/register", { waitUntil: "networkidle" });
+    await gotoApp(page, "/register");
     await page.locator('input[type="email"]').fill(email);
     await page.locator('input[type="password"]').fill(DEFAULT_PASSWORD);
     await page.locator('button[type="submit"]').click();
@@ -34,7 +34,7 @@ test.describe("Auth — login", () => {
   test("shows error on wrong password", async ({ page }) => {
     const { email } = await register(page);
     await page.context().clearCookies();
-    await page.goto("/login", { waitUntil: "networkidle" });
+    await gotoApp(page, "/login");
     await page.locator('input[type="email"]').fill(email);
     await page.locator('input[type="password"]').fill("WrongPass99!");
     await page.locator('button[type="submit"]').click();
@@ -52,9 +52,8 @@ test.describe("Auth — login", () => {
 test.describe("Auth — 2FA", () => {
   test("enables TOTP and shows setup dialog with secret", async ({ page }) => {
     await register(page);
-    await page.goto("/settings", { waitUntil: "networkidle" });
+    await gotoApp(page, "/settings");
     await page.locator("text=Account & security").click();
-    await page.waitForLoadState("networkidle");
 
     await Promise.all([
       waitForApi(page, "POST", "/me/2fa/setup"),
@@ -89,7 +88,7 @@ test.describe("Auth — 2FA", () => {
     // After setup-but-not-verified, login flow should still work normally
     // (TOTP only required once totpEnabled=true, which needs verify step)
     await page.context().clearCookies();
-    await page.goto("/login", { waitUntil: "networkidle" });
+    await gotoApp(page, "/login");
     await page.locator('input[type="email"]').fill(email);
     await page.locator('input[type="password"]').fill(password);
     await page.locator('button[type="submit"]').click();

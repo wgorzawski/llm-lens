@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { registerAndSeed, seedTrace, register, getToken } from "./helpers";
+import { registerAndSeed, seedTrace, register, getToken, waitForHydration } from "./helpers";
 
 test.describe("Traces — view switching", () => {
   test("switches from list to table view", async ({ page }) => {
@@ -27,7 +27,8 @@ test.describe("Traces — view switching", () => {
     // Table view is active
     await expect(page.locator(".segmented button", { hasText: "Table" })).toHaveClass(/active/);
 
-    await page.reload({ waitUntil: "networkidle" });
+    await page.reload();
+    await waitForHydration(page);
     // Cookie should restore table view
     await expect(page.locator(".segmented button", { hasText: "Table" })).toHaveClass(/active/);
   });
@@ -39,7 +40,8 @@ test.describe("Traces — filters", () => {
     const { token } = await registerAndSeed(page, 0);
     await seedTrace(token, { provider: "anthropic", model: "claude-haiku-4-5" });
     await seedTrace(token, { provider: "openai", model: "gpt-4o-mini" });
-    await page.reload({ waitUntil: "networkidle" });
+    await page.reload();
+    await waitForHydration(page);
     await expect(page.locator(".list-row:not(.head)")).toHaveCount(2, { timeout: 8_000 });
 
     // Open the provider chip (first chip-wrap, no label text)
@@ -57,7 +59,8 @@ test.describe("Traces — filters", () => {
     // warn = durationMs >= 1500; ok = fast
     await seedTrace(token, { durationMs: 2000 });
     await seedTrace(token, { durationMs: 100 });
-    await page.reload({ waitUntil: "networkidle" });
+    await page.reload();
+    await waitForHydration(page);
     await expect(page.locator(".list-row:not(.head)")).toHaveCount(2, { timeout: 8_000 });
 
     // Status chip — label "Status:"
