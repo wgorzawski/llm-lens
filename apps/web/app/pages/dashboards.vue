@@ -17,7 +17,10 @@ onMounted(async () => {
 
 // ── formatting ────────────────────────────────────────────────────────────────
 /** Whole cents, unlike the global fmtUsd which keeps sub-cent precision for single traces */
-function fmtSpend(v: number) { return v < 0.01 ? "<$0.01" : `$${v.toFixed(2)}`; }
+function fmtSpend(v: number) {
+  if (v === 0) return "$0";
+  return v < 0.01 ? "<$0.01" : `$${v.toFixed(2)}`;
+}
 function fmtNum(n: number) {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
