@@ -118,3 +118,9 @@ export async function registerAndSeed(page: Page, count = 2) {
   await page.reload({ waitUntil: "networkidle" });
   return { email, password, token, ids };
 }
+
+export function waitForApi(page: Page, method: string, path: string) {
+  return page.waitForResponse(
+    (r) => r.request().method() === method && new URL(r.url()).pathname.includes(path),
+  );
+}

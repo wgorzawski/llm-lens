@@ -15,7 +15,6 @@ test.describe("Traces — list", () => {
     await expect(page.locator(".list-row:not(.head)")).toHaveCount(2, { timeout: 8_000 });
 
     await page.locator('input[placeholder*="Search" i], input[type="search"]').fill("unique_search_term");
-    await page.waitForTimeout(600);
     await expect(page.locator(".list-row:not(.head)")).toHaveCount(1, { timeout: 5_000 });
   });
 });
@@ -29,7 +28,6 @@ test.describe("Traces — detail actions", () => {
     const starBtn = page.locator('button[title="Star"]');
     await expect(starBtn).toBeVisible({ timeout: 5_000 });
     await starBtn.click();
-    await page.waitForTimeout(500);
     await expect(page.locator('button[title="Unstar"]')).toBeVisible({ timeout: 5_000 });
 
     // Reload and confirm persisted
@@ -39,7 +37,6 @@ test.describe("Traces — detail actions", () => {
 
     // Unstar
     await page.locator('button[title="Unstar"]').click();
-    await page.waitForTimeout(500);
     await expect(page.locator('button[title="Star"]')).toBeVisible({ timeout: 5_000 });
   });
 
@@ -49,12 +46,10 @@ test.describe("Traces — detail actions", () => {
     await page.waitForLoadState("networkidle");
 
     await page.locator(".insp-tab", { hasText: "Notes" }).click();
-    await page.waitForTimeout(300);
 
     const noteText = `E2E note ${Date.now()}`;
     await page.fill("textarea", noteText);
     await page.keyboard.press("Control+Enter");
-    await page.waitForTimeout(600);
 
     await expect(page.locator(`text=${noteText}`)).toBeVisible({ timeout: 5_000 });
   });
@@ -84,7 +79,6 @@ test.describe("Traces — detail actions", () => {
 
     // The Download button is in the Raw JSON tab
     await page.locator(".insp-tab", { hasText: "Raw JSON" }).click();
-    await page.waitForTimeout(200);
 
     await page.locator("button", { hasText: "Download" }).click();
 
@@ -104,9 +98,7 @@ test.describe("Traces — detail actions", () => {
 
     // Open action menu (button with title="More" wraps the ActionMenu)
     await page.locator("button[title='More']").first().click();
-    await page.waitForTimeout(200);
     await page.locator(".am-item.danger", { hasText: "Delete" }).click();
-    await page.waitForTimeout(600);
 
     // Should redirect away from the trace page
     await expect(page).not.toHaveURL(new RegExp(`/traces/${ids[0]}`), { timeout: 5_000 });
@@ -143,7 +135,6 @@ test.describe("Traces — bulk delete", () => {
     const deleteBtn = page.locator("button[title='Delete selected']");
     await expect(deleteBtn).toBeVisible({ timeout: 5_000 });
     await deleteBtn.click();
-    await page.waitForTimeout(600);
 
     await expect(page.locator(".list-row:not(.head)")).toHaveCount(0, { timeout: 5_000 });
   });

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { register, makeEmail, DEFAULT_PASSWORD } from "./helpers";
+import { register, makeEmail, DEFAULT_PASSWORD, waitForApi } from "./helpers";
 
 test.describe("Invite flow", () => {
   test("invited user can accept invite and appears in members list", async ({ browser }) => {
@@ -18,8 +18,10 @@ test.describe("Invite flow", () => {
 
       const inviteeEmail = makeEmail();
       await ownerPage.locator('input[placeholder="teammate@company.com"]').fill(inviteeEmail);
-      await ownerPage.locator("button", { hasText: "+ Invite" }).click();
-      await ownerPage.waitForTimeout(800);
+      await Promise.all([
+        waitForApi(ownerPage, "POST", "/members/invite"),
+        ownerPage.locator("button", { hasText: "+ Invite" }).click(),
+      ]);
 
       const inviteUrl = await ownerPage.locator("input[readonly]").inputValue();
       expect(inviteUrl).toContain("/invite/");
@@ -31,8 +33,10 @@ test.describe("Invite flow", () => {
       // Accept the invite if button is present
       const acceptBtn = inviteePage.locator("button", { hasText: /accept/i });
       if (await acceptBtn.isVisible({ timeout: 3_000 }).catch(() => false)) {
-        await acceptBtn.click();
-        await inviteePage.waitForTimeout(600);
+        await Promise.all([
+          waitForApi(inviteePage, "POST", "/accept"),
+          acceptBtn.click(),
+        ]);
       }
 
       // Owner reloads and sees invitee in members list

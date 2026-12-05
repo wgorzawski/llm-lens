@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { registerAndSeed, seedTrace } from "./helpers";
+import { registerAndSeed, seedTrace, waitForApi } from "./helpers";
 
 test.describe("Trace detail — Inspector tab", () => {
   test("shows provider and model in inspector", async ({ page }) => {
@@ -34,7 +34,6 @@ test.describe("Trace detail — Timeline tab", () => {
     await page.waitForLoadState("networkidle");
 
     await page.locator(".insp-tab", { hasText: "Timeline" }).click();
-    await page.waitForTimeout(300);
 
     await expect(page.locator(".insp-tab", { hasText: "Timeline" })).toHaveClass(/active/);
     await expect(page.locator(".tl-row")).toHaveCount(1, { timeout: 5_000 });
@@ -48,8 +47,10 @@ test.describe("Trace detail — Replay", () => {
     await page.goto(`/traces/${ids[0]}`);
     await page.waitForLoadState("networkidle");
 
-    await page.locator("button", { hasText: "Replay" }).click();
-    await page.waitForTimeout(2_000);
+    await Promise.all([
+      waitForApi(page, "POST", "/replay"),
+      page.locator("button", { hasText: "Replay" }).click(),
+    ]);
 
     // In test environment there's no API key — expect an error message or stay on same page
     const hasError = await page.locator(".action-error").isVisible().catch(() => false);

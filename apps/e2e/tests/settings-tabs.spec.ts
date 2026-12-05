@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { register } from "./helpers";
+import { register, waitForApi } from "./helpers";
 
 test.describe("Settings — Notifications tab", () => {
   test("navigates to Notifications and shows toggles", async ({ page }) => {
@@ -21,8 +21,10 @@ test.describe("Settings — Notifications tab", () => {
     // Weekly recap is off by default — toggle it on
     const weeklyToggle = page.locator("button.toggle").nth(1);
     const wasOn = await weeklyToggle.evaluate((el) => el.classList.contains("on"));
-    await weeklyToggle.click();
-    await page.waitForTimeout(600);
+    await Promise.all([
+      waitForApi(page, "PATCH", "/users/me/preferences"),
+      weeklyToggle.click(),
+    ]);
 
     await page.reload({ waitUntil: "networkidle" });
     await page.locator(".set-nav-item", { hasText: "Notifications" }).click();

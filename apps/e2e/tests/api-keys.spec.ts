@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { register } from "./helpers";
+import { register, waitForApi } from "./helpers";
 
 test.describe("API keys page (/keys)", () => {
   test("navigates to /keys when API keys is clicked in sidebar", async ({ page }) => {
@@ -20,7 +20,6 @@ test.describe("API keys page (/keys)", () => {
 
     await page.locator(".keys-name-input").fill("production");
     await page.locator(".create-btn").click();
-    await page.waitForTimeout(800);
 
     await expect(page.locator(".keys-reveal")).toBeVisible({ timeout: 5_000 });
     const keyText = await page.locator(".keys-reveal-val code").textContent();
@@ -34,7 +33,6 @@ test.describe("API keys page (/keys)", () => {
 
     await page.locator(".keys-name-input").fill("staging");
     await page.locator(".create-btn").click();
-    await page.waitForTimeout(800);
 
     await expect(page.locator(".key-row")).toHaveCount(1, { timeout: 5_000 });
     await expect(page.locator(".key-name")).toHaveText("staging");
@@ -46,11 +44,9 @@ test.describe("API keys page (/keys)", () => {
 
     await page.locator(".keys-name-input").fill("to-revoke");
     await page.locator(".create-btn").click();
-    await page.waitForTimeout(800);
     await expect(page.locator(".key-row")).toHaveCount(1, { timeout: 5_000 });
 
     await page.locator("button[title='Revoke']").first().click();
-    await page.waitForTimeout(600);
     await expect(page.locator(".key-row")).toHaveCount(0, { timeout: 5_000 });
     await expect(page.locator(".keys-empty")).toBeVisible({ timeout: 5_000 });
   });
@@ -61,8 +57,10 @@ test.describe("API keys page (/keys)", () => {
 
     for (const name of ["key-one", "key-two"]) {
       await page.locator(".keys-name-input").fill(name);
-      await page.locator(".create-btn").click();
-      await page.waitForTimeout(600);
+      await Promise.all([
+        waitForApi(page, "POST", "/keys"),
+        page.locator(".create-btn").click(),
+      ]);
     }
 
     await expect(page.locator(".key-row")).toHaveCount(2, { timeout: 5_000 });
@@ -73,8 +71,10 @@ test.describe("API keys page (/keys)", () => {
     await page.goto("/keys", { waitUntil: "networkidle" });
 
     await page.locator(".keys-name-input").fill("persistent");
-    await page.locator(".create-btn").click();
-    await page.waitForTimeout(600);
+    await Promise.all([
+      waitForApi(page, "POST", "/keys"),
+      page.locator(".create-btn").click(),
+    ]);
 
     // Navigate to home and back
     await page.locator(".sb-item", { hasText: "Traces" }).click();

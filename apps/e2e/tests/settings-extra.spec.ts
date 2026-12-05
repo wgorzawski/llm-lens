@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { register, login, DEFAULT_PASSWORD, makeEmail, registerAndSeed, seedTrace } from "./helpers";
+import { register, login, DEFAULT_PASSWORD, makeEmail, registerAndSeed, seedTrace, waitForApi } from "./helpers";
 
 test.describe("Settings — Sessions revoke", () => {
   test("revoking a second session removes it from the list", async ({ browser }) => {
@@ -34,7 +34,6 @@ test.describe("Settings — Sessions revoke", () => {
       const revokeBtn = page3.locator("button[title='Revoke']").first();
       await expect(revokeBtn).toBeVisible({ timeout: 5_000 });
       await revokeBtn.click();
-      await page3.waitForTimeout(600);
 
       await expect(page3.locator(".session-row")).toHaveCount(2, { timeout: 5_000 });
     } finally {
@@ -53,12 +52,8 @@ test.describe("Settings — Appearance", () => {
     await page.waitForLoadState("networkidle");
 
     await page.locator("button", { hasText: "Light" }).click();
-    await page.waitForTimeout(500);
 
-    const theme = await page.evaluate(() =>
-      document.documentElement.getAttribute("data-theme")
-    );
-    expect(theme).toBe("light");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   });
 
   test("changing density to Compact applies data-density attribute", async ({ page }) => {
@@ -69,12 +64,8 @@ test.describe("Settings — Appearance", () => {
     await page.waitForLoadState("networkidle");
 
     await page.locator("button", { hasText: "Compact" }).click();
-    await page.waitForTimeout(500);
 
-    const density = await page.evaluate(() =>
-      document.documentElement.getAttribute("data-density")
-    );
-    expect(density).toBe("compact");
+    await expect(page.locator("html")).toHaveAttribute("data-density", "compact");
   });
 
   test("appearance settings persist after reload", async ({ page }) => {
@@ -85,7 +76,6 @@ test.describe("Settings — Appearance", () => {
     await page.waitForLoadState("networkidle");
 
     await page.locator("button", { hasText: "Light" }).click();
-    await page.waitForTimeout(300);
 
     await page.reload({ waitUntil: "networkidle" });
     await page.locator(".set-nav-item", { hasText: "Appearance" }).click();

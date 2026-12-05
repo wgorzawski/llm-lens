@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { register, makeEmail, DEFAULT_PASSWORD } from "./helpers";
+import { register, makeEmail, DEFAULT_PASSWORD, waitForApi } from "./helpers";
 
 // Minimal 1×1 transparent PNG for file upload tests
 const TINY_PNG = Buffer.from(
@@ -19,7 +19,6 @@ test.describe("Settings — Email change", () => {
     await page.locator('input[type="password"]').last().fill(password);
     await page.locator("button", { hasText: "Save new email" }).click();
 
-    await page.waitForTimeout(600);
 
     const emailField = page.locator(".field-input input[readonly].mono").first();
     await expect(emailField).toHaveValue(newEmail, { timeout: 5_000 });
@@ -72,7 +71,6 @@ test.describe("Settings — Avatar upload", () => {
       buffer: TINY_PNG,
     });
 
-    await page.waitForTimeout(800);
     await expect(page.locator(".profile-avatar img")).toBeVisible({ timeout: 5_000 });
   });
 
@@ -86,11 +84,9 @@ test.describe("Settings — Avatar upload", () => {
       mimeType: "image/png",
       buffer: TINY_PNG,
     });
-    await page.waitForTimeout(800);
     await expect(page.locator(".profile-avatar img")).toBeVisible({ timeout: 5_000 });
 
     await page.locator("button", { hasText: "Remove" }).first().click();
-    await page.waitForTimeout(600);
     await expect(page.locator(".profile-avatar img")).not.toBeVisible({ timeout: 5_000 });
   });
 });
@@ -110,7 +106,6 @@ test.describe("Settings — Org logo upload", () => {
       buffer: TINY_PNG,
     });
 
-    await page.waitForTimeout(800);
     await expect(page.locator(".org-logo img")).toBeVisible({ timeout: 5_000 });
   });
 
@@ -123,11 +118,9 @@ test.describe("Settings — Org logo upload", () => {
 
     const fileInput = page.locator('input[type="file"][accept*="svg"]').first();
     await fileInput.setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: TINY_PNG });
-    await page.waitForTimeout(800);
     await expect(page.locator(".org-logo img")).toBeVisible({ timeout: 5_000 });
 
     await page.locator("button", { hasText: "Remove" }).first().click();
-    await page.waitForTimeout(600);
     await expect(page.locator(".org-logo img")).not.toBeVisible({ timeout: 5_000 });
   });
 });
@@ -144,8 +137,10 @@ test.describe("Settings — Sign-in alerts toggle", () => {
 
     // default is on — click to turn off
     await expect(toggle).toHaveClass(/on/, { timeout: 5_000 });
-    await toggle.click();
-    await page.waitForTimeout(600);
+    await Promise.all([
+      waitForApi(page, "PATCH", "/users/me/preferences"),
+      toggle.click(),
+    ]);
     await expect(toggle).not.toHaveClass(/on/);
 
     await page.reload({ waitUntil: "networkidle" });
@@ -162,10 +157,14 @@ test.describe("Settings — Sign-in alerts toggle", () => {
     await page.waitForLoadState("networkidle");
 
     const toggle = page.locator("button.toggle[role='switch']").last();
-    await toggle.click(); // off
-    await page.waitForTimeout(400);
-    await toggle.click(); // back on
-    await page.waitForTimeout(600);
+    await Promise.all([
+      waitForApi(page, "PATCH", "/users/me/preferences"),
+      toggle.click(),
+    ]); // off
+    await Promise.all([
+      waitForApi(page, "PATCH", "/users/me/preferences"),
+      toggle.click(),
+    ]); // back on
 
     await page.reload({ waitUntil: "networkidle" });
     await page.locator("text=Account & security").click();
@@ -186,7 +185,6 @@ test.describe("Settings — PagerDuty integration", () => {
     const keyInput = page.locator('input[placeholder*="PagerDuty"]');
     await keyInput.fill("test-pagerduty-key-abc123");
     await page.locator("button", { hasText: "Save" }).last().click();
-    await page.waitForTimeout(600);
 
     await expect(page.locator(".kpill.ok").last()).toBeVisible({ timeout: 5_000 });
   });
@@ -198,8 +196,10 @@ test.describe("Settings — PagerDuty integration", () => {
     await page.waitForLoadState("networkidle");
 
     await page.locator('input[placeholder*="PagerDuty"]').fill("my-pd-key-xyz");
-    await page.locator("button", { hasText: "Save" }).last().click();
-    await page.waitForTimeout(600);
+    await Promise.all([
+      waitForApi(page, "PATCH", "/users/me/preferences"),
+      page.locator("button", { hasText: "Save" }).last().click(),
+    ]);
 
     await page.reload({ waitUntil: "networkidle" });
     await page.locator("text=Notifications").click();
@@ -215,11 +215,12 @@ test.describe("Settings — PagerDuty integration", () => {
     await page.waitForLoadState("networkidle");
 
     await page.locator('input[placeholder*="PagerDuty"]').fill("pd-key-to-remove");
-    await page.locator("button", { hasText: "Save" }).last().click();
-    await page.waitForTimeout(600);
+    await Promise.all([
+      waitForApi(page, "PATCH", "/users/me/preferences"),
+      page.locator("button", { hasText: "Save" }).last().click(),
+    ]);
 
     await page.locator("button.danger", { hasText: "Disconnect" }).last().click();
-    await page.waitForTimeout(600);
 
     await expect(page.locator(".kpill.ok").last()).not.toBeVisible({ timeout: 5_000 });
   });

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { makeEmail, DEFAULT_PASSWORD, register, login, getToken, API_BASE } from "./helpers";
+import { makeEmail, DEFAULT_PASSWORD, register, login, getToken, API_BASE, waitForApi } from "./helpers";
 
 test.describe("Auth — register", () => {
   test("registers new user and lands on home", async ({ page }) => {
@@ -56,8 +56,10 @@ test.describe("Auth — 2FA", () => {
     await page.locator("text=Account & security").click();
     await page.waitForLoadState("networkidle");
 
-    await page.locator("button", { hasText: "Enable" }).first().click();
-    await page.waitForTimeout(600);
+    await Promise.all([
+      waitForApi(page, "POST", "/me/2fa/setup"),
+      page.locator("button", { hasText: "Enable" }).first().click(),
+    ]);
 
     // Setup dialog should show a secret (base32 string)
     const secret = await page.locator(".mono").first().textContent().catch(() => null);
@@ -91,7 +93,7 @@ test.describe("Auth — 2FA", () => {
     await page.locator('input[type="email"]').fill(email);
     await page.locator('input[type="password"]').fill(password);
     await page.locator('button[type="submit"]').click();
-    await page.waitForTimeout(800);
+    await expect.poll(async () => (await page.locator('input[placeholder="123456"]').isVisible()) || !page.url().includes("login")).toBe(true);
 
     const isOn2FA = await page.locator('input[placeholder="123456"]').isVisible().catch(() => false);
     const isOnHome = !page.url().includes("login");

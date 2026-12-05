@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { register, login, makeEmail, DEFAULT_PASSWORD } from "./helpers";
+import { register, login, makeEmail, DEFAULT_PASSWORD, waitForApi } from "./helpers";
 
 test.describe("Settings — Profile", () => {
   test("updates display name and persists after reload", async ({ page }) => {
@@ -39,7 +39,6 @@ test.describe("Settings — Password change", () => {
     await inputs.nth(1).fill(newPassword);
     await inputs.nth(2).fill(newPassword);
     await page.locator("button", { hasText: "Update password" }).click();
-    await page.waitForTimeout(600);
     await expect(page.locator(".set-saved")).toBeVisible({ timeout: 5_000 });
 
     // Verify new password works
@@ -60,7 +59,6 @@ test.describe("Settings — Organization", () => {
     const orgNameInput = page.locator('.set-row input[type="text"]').first();
     await orgNameInput.fill("My Test Org");
     await page.locator("button", { hasText: "Save changes" }).click();
-    await page.waitForTimeout(600);
     await expect(page.locator(".set-saved")).toBeVisible({ timeout: 5_000 });
 
     await page.reload({ waitUntil: "networkidle" });
@@ -87,8 +85,10 @@ test.describe("Settings — Members", () => {
 
     const inviteeEmail = makeEmail();
     await page.locator('input[placeholder="teammate@company.com"]').fill(inviteeEmail);
-    await page.locator("button", { hasText: "+ Invite" }).click();
-    await page.waitForTimeout(800);
+    await Promise.all([
+      waitForApi(page, "POST", "/members/invite"),
+      page.locator("button", { hasText: "+ Invite" }).click(),
+    ]);
 
     const inviteInput = page.locator("input[readonly]");
     const inviteUrl = await inviteInput.inputValue().catch(() => null);

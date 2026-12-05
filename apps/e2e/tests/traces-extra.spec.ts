@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { register, registerAndSeed, seedTrace } from "./helpers";
+import { register, registerAndSeed, seedTrace, waitForApi } from "./helpers";
 
 test.describe("Traces — empty state", () => {
   test("shows empty state when user has no traces", async ({ page }) => {
@@ -20,9 +20,7 @@ test.describe("Traces — model filter", () => {
     await expect(page.locator(".list-row:not(.head)")).toHaveCount(2, { timeout: 8_000 });
 
     await page.locator(".chip-wrap", { hasText: "Model" }).locator(".chip").click();
-    await page.waitForTimeout(200);
     await page.locator(".menu-item", { hasText: "claude-haiku-4-5" }).click();
-    await page.waitForTimeout(600);
 
     await expect(page.locator(".list-row:not(.head)")).toHaveCount(1, { timeout: 8_000 });
     const row = page.locator(".list-row:not(.head)").first();
@@ -39,9 +37,7 @@ test.describe("Traces — latency filter", () => {
     await expect(page.locator(".list-row:not(.head)")).toHaveCount(2, { timeout: 8_000 });
 
     await page.locator(".chip", { hasText: "Latency" }).first().click();
-    await page.waitForTimeout(200);
     await page.locator(".menu-item", { hasText: "Fast" }).click();
-    await page.waitForTimeout(600);
 
     await expect(page.locator(".list-row:not(.head)")).toHaveCount(1, { timeout: 8_000 });
   });
@@ -54,9 +50,7 @@ test.describe("Traces — latency filter", () => {
     await expect(page.locator(".list-row:not(.head)")).toHaveCount(2, { timeout: 8_000 });
 
     await page.locator(".chip", { hasText: "Latency" }).first().click();
-    await page.waitForTimeout(200);
     await page.locator(".menu-item", { hasText: "Slow" }).click();
-    await page.waitForTimeout(600);
 
     await expect(page.locator(".list-row:not(.head)")).toHaveCount(1, { timeout: 8_000 });
   });
@@ -69,15 +63,15 @@ test.describe("Traces — row actions from list", () => {
 
     const moreBtn = page.locator(".list-row:not(.head) button[title='More']");
     await moreBtn.click();
-    await page.waitForTimeout(200);
 
-    await page.locator(".am-item", { hasText: "Star" }).click();
-    await page.waitForTimeout(600);
+    await Promise.all([
+      waitForApi(page, "PATCH", "/traces/"),
+      page.locator(".am-item", { hasText: "Star" }).click(),
+    ]);
 
     // Reload to confirm persistence: star should now be toggleable to Unstar
     await page.reload({ waitUntil: "networkidle" });
     await page.locator(".list-row:not(.head) button[title='More']").click();
-    await page.waitForTimeout(200);
     await expect(page.locator(".am-item", { hasText: "Unstar" })).toBeVisible({ timeout: 5_000 });
   });
 
@@ -87,9 +81,7 @@ test.describe("Traces — row actions from list", () => {
 
     const moreBtn = page.locator(".list-row:not(.head) button[title='More']").first();
     await moreBtn.click();
-    await page.waitForTimeout(200);
     await page.locator(".am-item.danger", { hasText: "Delete" }).click();
-    await page.waitForTimeout(600);
 
     await expect(page.locator(".list-row:not(.head)")).toHaveCount(1, { timeout: 5_000 });
   });

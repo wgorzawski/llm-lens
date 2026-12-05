@@ -7,7 +7,6 @@ test.describe("Traces — view switching", () => {
 
     // Click the Table segmented button
     await page.locator(".segmented button", { hasText: "Table" }).click();
-    await page.waitForTimeout(300);
 
     // Table renders <thead> and <tbody> with real rows
     await expect(page.locator("tbody tr")).toHaveCount(2, { timeout: 6_000 });
@@ -17,7 +16,6 @@ test.describe("Traces — view switching", () => {
     await registerAndSeed(page, 2);
 
     await page.locator(".segmented button", { hasText: "Cards" }).click();
-    await page.waitForTimeout(300);
 
     await expect(page.locator(".card")).toHaveCount(2, { timeout: 6_000 });
   });
@@ -26,7 +24,6 @@ test.describe("Traces — view switching", () => {
     await registerAndSeed(page, 1);
 
     await page.locator(".segmented button", { hasText: "Table" }).click();
-    await page.waitForTimeout(300);
     // Table view is active
     await expect(page.locator(".segmented button", { hasText: "Table" })).toHaveClass(/active/);
 
@@ -48,11 +45,9 @@ test.describe("Traces — filters", () => {
     // Open the provider chip (first chip-wrap, no label text)
     const providerChip = page.locator(".chip-wrap").first();
     await providerChip.locator(".chip").click();
-    await page.waitForTimeout(200);
 
     // Select "Anthropic" from dropdown
     await page.locator(".menu-item", { hasText: "Anthropic" }).click();
-    await page.waitForTimeout(600);
 
     await expect(page.locator(".list-row:not(.head)")).toHaveCount(1, { timeout: 8_000 });
   });
@@ -67,9 +62,7 @@ test.describe("Traces — filters", () => {
 
     // Status chip — label "Status:"
     await page.locator(".chip", { hasText: "Status" }).first().click();
-    await page.waitForTimeout(200);
     await page.locator(".menu-item", { hasText: "Warning" }).click();
-    await page.waitForTimeout(600);
 
     await expect(page.locator(".list-row:not(.head)")).toHaveCount(1, { timeout: 8_000 });
   });
@@ -81,9 +74,7 @@ test.describe("Traces — sort", () => {
 
     // Sort chip is on the right
     await page.locator(".chip", { hasText: "Sort" }).click();
-    await page.waitForTimeout(200);
     await page.locator(".menu-item", { hasText: "Latency (desc)" }).click();
-    await page.waitForTimeout(600);
 
     // Sort chip now shows active state (value != default)
     await expect(page.locator(".chip", { hasText: "Sort" })).toHaveClass(/active/);
@@ -93,9 +84,7 @@ test.describe("Traces — sort", () => {
     await registerAndSeed(page, 2);
 
     await page.locator(".chip", { hasText: "Sort" }).click();
-    await page.waitForTimeout(200);
     await page.locator(".menu-item", { hasText: "Cost (desc)" }).click();
-    await page.waitForTimeout(600);
 
     await expect(page.locator(".chip", { hasText: "Sort" })).toHaveClass(/active/);
     await expect(page.locator(".list-row:not(.head)")).toHaveCount(2, { timeout: 8_000 });

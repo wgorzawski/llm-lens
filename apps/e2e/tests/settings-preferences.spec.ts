@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { register, registerAndSeed } from "./helpers";
+import { register, registerAndSeed, waitForApi } from "./helpers";
 
 test.describe("Settings — PII masking toggle", () => {
   test("toggles on and persists after reload", async ({ page }) => {
@@ -12,8 +12,10 @@ test.describe("Settings — PII masking toggle", () => {
     const toggle = page.locator("button.toggle[role='switch']").nth(0);
     await expect(toggle).not.toHaveClass(/on/, { timeout: 5_000 }); // default off
 
-    await toggle.click();
-    await page.waitForTimeout(500);
+    await Promise.all([
+      waitForApi(page, "PATCH", "/users/me/preferences"),
+      toggle.click(),
+    ]);
     await expect(toggle).toHaveClass(/on/);
 
     await page.reload({ waitUntil: "networkidle" });
@@ -30,10 +32,14 @@ test.describe("Settings — PII masking toggle", () => {
     await page.waitForLoadState("networkidle");
 
     const toggle = page.locator("button.toggle[role='switch']").nth(0);
-    await toggle.click(); // on
-    await page.waitForTimeout(400);
-    await toggle.click(); // back off
-    await page.waitForTimeout(500);
+    await Promise.all([
+      waitForApi(page, "PATCH", "/users/me/preferences"),
+      toggle.click(),
+    ]); // on
+    await Promise.all([
+      waitForApi(page, "PATCH", "/users/me/preferences"),
+      toggle.click(),
+    ]); // back off
 
     await page.reload({ waitUntil: "networkidle" });
     await page.locator(".set-nav-item", { hasText: "Data retention" }).click();
@@ -73,7 +79,6 @@ test.describe("Settings — Appearance: Mono ligatures", () => {
     const toggle = page.locator("button.toggle[role='switch']").nth(0);
     await expect(toggle).toHaveClass(/on/, { timeout: 5_000 }); // default true
     await toggle.click();
-    await page.waitForTimeout(400);
     await expect(toggle).not.toHaveClass(/on/);
 
     await page.reload({ waitUntil: "networkidle" });
@@ -94,7 +99,6 @@ test.describe("Settings — Appearance: Show shortcuts", () => {
     const toggle = page.locator("button.toggle[role='switch']").nth(1);
     await expect(toggle).toHaveClass(/on/, { timeout: 5_000 }); // default true
     await toggle.click();
-    await page.waitForTimeout(400);
 
     await page.reload({ waitUntil: "networkidle" });
     await page.locator(".set-nav-item", { hasText: "Appearance" }).click();
@@ -114,7 +118,6 @@ test.describe("Settings — Appearance: Vim-style nav", () => {
     const toggle = page.locator("button.toggle[role='switch']").nth(2);
     await expect(toggle).not.toHaveClass(/on/, { timeout: 5_000 }); // default false
     await toggle.click();
-    await page.waitForTimeout(400);
     await expect(toggle).toHaveClass(/on/);
 
     await page.reload({ waitUntil: "networkidle" });
@@ -133,7 +136,6 @@ test.describe("Settings — Appearance: Vim-style nav", () => {
 
     // Enable vim nav
     await page.locator("button.toggle[role='switch']").nth(2).click();
-    await page.waitForTimeout(400);
 
     // Go to trace list
     await page.goto("/", { waitUntil: "networkidle" });
@@ -160,7 +162,6 @@ test.describe("Settings — Appearance: Vim-style nav", () => {
     await page.locator(".set-nav-item", { hasText: "Appearance" }).click();
     await page.waitForLoadState("networkidle");
     await page.locator("button.toggle[role='switch']").nth(2).click();
-    await page.waitForTimeout(400);
 
     await page.goto("/", { waitUntil: "networkidle" });
     await expect(page.locator(".list-row:not(.head)").first()).toBeVisible({ timeout: 5_000 });
@@ -182,7 +183,6 @@ test.describe("Settings — Outbound webhook", () => {
 
     await page.locator('input[placeholder*="webhook"]').fill("https://example.com/hook");
     await page.locator("button", { hasText: "Save" }).last().click();
-    await page.waitForTimeout(600);
 
     await expect(page.locator(".kpill.ok").last()).toBeVisible({ timeout: 5_000 });
   });
@@ -194,8 +194,10 @@ test.describe("Settings — Outbound webhook", () => {
     await page.waitForLoadState("networkidle");
 
     await page.locator('input[placeholder*="webhook"]').fill("https://example.com/hook");
-    await page.locator("button", { hasText: "Save" }).last().click();
-    await page.waitForTimeout(600);
+    await Promise.all([
+      waitForApi(page, "PATCH", "/users/me/preferences"),
+      page.locator("button", { hasText: "Save" }).last().click(),
+    ]);
 
     await page.reload({ waitUntil: "networkidle" });
     await page.locator(".set-nav-item", { hasText: "Notifications" }).click();
@@ -211,11 +213,12 @@ test.describe("Settings — Outbound webhook", () => {
     await page.waitForLoadState("networkidle");
 
     await page.locator('input[placeholder*="webhook"]').fill("https://example.com/hook");
-    await page.locator("button", { hasText: "Save" }).last().click();
-    await page.waitForTimeout(600);
+    await Promise.all([
+      waitForApi(page, "PATCH", "/users/me/preferences"),
+      page.locator("button", { hasText: "Save" }).last().click(),
+    ]);
 
     await page.locator("button.danger", { hasText: "Disconnect" }).last().click();
-    await page.waitForTimeout(500);
 
     await expect(page.locator(".kpill.ok").last()).not.toBeVisible({ timeout: 5_000 });
   });
