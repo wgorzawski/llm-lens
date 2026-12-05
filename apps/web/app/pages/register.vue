@@ -6,7 +6,7 @@ useHead({ htmlAttrs: { 'data-theme': 'dark' } })
 const { register } = useAuth()
 const route = useRoute()
 const config = useRuntimeConfig()
-const apiBase = config.public.apiBase as string
+const apiBase = config.public.apiBase
 const registrationEnabled = config.public.registrationEnabled !== false
 
 const name = ref('')

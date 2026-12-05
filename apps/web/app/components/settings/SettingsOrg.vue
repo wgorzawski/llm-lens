@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const { org, updateOrg, uploadLogo, removeLogo } = useOrg();
-const apiBase = useRuntimeConfig().public.apiBase as string;
+const apiBase = useRuntimeConfig().public.apiBase;
 const { blockedInDemo } = useDemoGuard();
 
 const logoInput = ref<HTMLInputElement | null>(null);

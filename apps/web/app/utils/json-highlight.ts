@@ -19,7 +19,7 @@ export function highlightJson(obj: unknown, indent = 0): string {
     return `<span class="j-punct">[</span>\n${items}${pad}<span class="j-punct">]</span>`;
   }
   if (typeof obj === "object" && obj !== null) {
-    const keys = Object.keys(obj as Record<string, unknown>);
+    const keys = Object.keys(obj);
     if (!keys.length) return '<span class="j-punct">{}</span>';
     const items = keys.map((k, i) => {
       const v = (obj as Record<string, unknown>)[k];

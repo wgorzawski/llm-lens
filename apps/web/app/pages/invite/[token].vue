@@ -5,7 +5,7 @@ useHead({ htmlAttrs: { "data-theme": "dark" } });
 const route = useRoute();
 const inviteToken = route.params.token as string;
 const config = useRuntimeConfig();
-const apiBase = config.public.apiBase as string;
+const apiBase = config.public.apiBase;
 const { isAuthenticated, token, email: currentEmail } = useAuth();
 
 interface InvitePreview { orgSlug: string; orgName: string; email: string; role: string }

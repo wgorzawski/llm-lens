@@ -36,7 +36,7 @@ export function useMe() {
 
   async function updateProfile(update: ProfileUpdate): Promise<Me> {
     const updated = await apiFetch<Me>("/users/me", { method: "PATCH", body: update });
-    me.value = { ...me.value, ...updated } as Me;
+    me.value = { ...me.value, ...updated };
     return updated;
   }
 
@@ -55,7 +55,7 @@ export function useMe() {
 
   async function changeEmail(email: string, password: string): Promise<Me> {
     const updated = await apiFetch<Me>("/users/me/email", { method: "PATCH", body: { email, password } });
-    me.value = { ...me.value, ...updated } as Me;
+    me.value = { ...me.value, ...updated };
     return updated;
   }
 

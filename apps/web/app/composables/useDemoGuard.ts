@@ -4,7 +4,7 @@
 export const DEMO_EMAIL = "demo@llmlens.dev";
 
 export function useDemoGuard() {
-  const demoMode = useRuntimeConfig().public.demoMode as boolean;
+  const demoMode = useRuntimeConfig().public.demoMode;
   const { me } = useMe();
   const toast = useToast();
 

@@ -10,7 +10,7 @@ function getOrCreate(storage: Storage, key: string): string {
 
 export default defineNuxtPlugin(() => {
   const config = useRuntimeConfig();
-  const apiBase = config.public.apiBase as string;
+  const apiBase = config.public.apiBase;
 
   const visitorId = getOrCreate(localStorage, "llmlens_visitor_id");
   const sessionId = getOrCreate(sessionStorage, "llmlens_session_id");

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const { me, updateProfile, changeEmail, uploadAvatar, removeAvatar } = useMe();
 const { members } = useOrgMembers();
-const apiBase = useRuntimeConfig().public.apiBase as string;
+const apiBase = useRuntimeConfig().public.apiBase;
 
 const avatarInput = ref<HTMLInputElement | null>(null);
 const toast = useToast();

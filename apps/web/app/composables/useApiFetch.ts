@@ -19,7 +19,7 @@ export function useApiFetch() {
     try {
       return await $fetch<T>(`${apiBase}${path}`, {
         ...options,
-        headers: { ...authHeaders(), ...(options?.headers as Record<string, string> ?? {}) },
+        headers: { ...authHeaders(), ...(options?.headers ?? {}) },
       });
     } catch (err: unknown) {
       const status = (err as { status?: number; statusCode?: number })?.status
@@ -42,6 +42,6 @@ export function useApiFetch() {
 
 /** API base URL: the server-side one during SSR when configured, the public one otherwise */
 export function apiBaseFor(config: ReturnType<typeof useRuntimeConfig>): string {
-  if (import.meta.server && config.apiBaseServer) return config.apiBaseServer as string;
-  return config.public.apiBase as string;
+  if (import.meta.server && config.apiBaseServer) return config.apiBaseServer;
+  return config.public.apiBase;
 }

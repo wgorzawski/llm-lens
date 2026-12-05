@@ -6,7 +6,7 @@ export function useAuth() {
     secure: useRequestURL().protocol === "https:",
   });
   const config = useRuntimeConfig();
-  const apiBase = config.public.apiBase as string;
+  const apiBase = config.public.apiBase;
 
   const isAuthenticated = computed(() => !!token.value);
 

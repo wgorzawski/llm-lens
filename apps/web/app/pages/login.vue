@@ -5,8 +5,8 @@ useHead({ htmlAttrs: { 'data-theme': 'dark' } })
 
 const { login, loginTwoFactor } = useAuth()
 const config = useRuntimeConfig()
-const apiBase = config.public.apiBase as string
-const demoMode = config.public.demoMode as boolean
+const apiBase = config.public.apiBase
+const demoMode = config.public.demoMode
 
 const DEMO_PASSWORD = 'demo1234'
 
