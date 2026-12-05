@@ -16,7 +16,10 @@
   },
   "lint-staged": {
     "apps/web/**/*.{ts,vue}": "apps/web/node_modules/.bin/eslint --fix --no-warn-ignored",
-    "apps/api/src/**/*.ts": "apps/api/node_modules/.bin/eslint --fix --no-warn-ignored"
+    "apps/api/src/**/*.ts": "apps/api/node_modules/.bin/eslint --fix --no-warn-ignored",
+    "packages/instrument/src/**/*.ts": "packages/instrument/node_modules/.bin/eslint --fix --no-warn-ignored",
+    "packages/parsers/src/**/*.ts": "packages/parsers/node_modules/.bin/eslint --fix --no-warn-ignored",
+    "packages/types/src/**/*.ts": "packages/types/node_modules/.bin/eslint --fix --no-warn-ignored"
   },
   "devDependencies": {
     "concurrently": "9.2.5",
