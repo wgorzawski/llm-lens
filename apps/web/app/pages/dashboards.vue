@@ -78,33 +78,29 @@ const heroBody = computed(() => {
   return { type: "bars", vals: S.errs };
 });
 
+/** First, last and two inner labels, spread evenly along the x-axis */
+function xTicks(labels: string[]): string[] {
+  const n = labels.length;
+  return [0, Math.floor(n / 3), Math.floor((2 * n) / 3), n - 1]
+    .map((i) => labels[i])
+    .filter((l): l is string => Boolean(l));
+}
+
+/** Top, middle and bottom labels of a y-axis that starts at zero */
+function yTicks(max: number, fmt: (v: number) => string = (v) => String(Math.round(v)), zero = "0"): string[] {
+  return [fmt(max), fmt(max / 2), zero];
+}
+
 const heroYTicks = computed(() => {
   if (!stats.value) return ["", "", ""];
   const S = stats.value.series;
-  if (metric.value === "cost") {
-    const mx = Math.max(...S.cost, 0.01);
-    return [`$${mx.toFixed(2)}`, `$${(mx / 2).toFixed(2)}`, "$0"];
-  }
-  if (metric.value === "reqs") {
-    const totals = S.split.map(sumSplit);
-    const mx = Math.max(...totals, 1);
-    return [String(mx), String(Math.round(mx / 2)), "0"];
-  }
-  if (metric.value === "latency") {
-    const mx = Math.max(...S.p99, 1);
-    return [fmtMs(mx), fmtMs(Math.round(mx / 2)), "0"];
-  }
-  const mx = Math.max(...S.errs, 1);
-  return [String(mx), String(Math.round(mx / 2)), "0"];
+  if (metric.value === "cost") return yTicks(Math.max(...S.cost, 0.01), (v) => `$${v.toFixed(2)}`, "$0");
+  if (metric.value === "reqs") return yTicks(Math.max(...S.split.map(sumSplit), 1));
+  if (metric.value === "latency") return yTicks(Math.max(...S.p99, 1), fmtMs);
+  return yTicks(Math.max(...S.errs, 1));
 });
 
-const heroXTicks = computed(() => {
-  if (!stats.value) return [];
-  const labels = stats.value.series.labels;
-  const n = labels.length;
-  if (n === 0) return [];
-  return [labels[0], labels[Math.floor(n / 3)], labels[Math.floor(2 * n / 3)], labels[n - 1]].filter(Boolean) as string[];
-});
+const heroXTicks = computed(() => xTicks(stats.value?.series.labels ?? []));
 
 const heroSub = computed(() => ({
   cost: "Hourly spend across all providers",
@@ -151,19 +147,10 @@ function errorBarsPath() {
 }
 
 // ── app usage (page views) ──────────────────────────────────────────────────────
-const usageYTicks = computed(() => {
-  if (!usageStats.value) return ["", "", ""];
-  const mx = Math.max(...usageStats.value.series.views, 1);
-  return [String(mx), String(Math.round(mx / 2)), "0"];
-});
-
-const usageXTicks = computed(() => {
-  if (!usageStats.value) return [];
-  const labels = usageStats.value.series.labels;
-  const n = labels.length;
-  if (n === 0) return [];
-  return [labels[0], labels[Math.floor(n / 3)], labels[Math.floor(2 * n / 3)], labels[n - 1]].filter(Boolean) as string[];
-});
+const usageYTicks = computed(() =>
+  usageStats.value ? yTicks(Math.max(...usageStats.value.series.views, 1)) : ["", "", ""],
+);
+const usageXTicks = computed(() => xTicks(usageStats.value?.series.labels ?? []));
 
 // ── donut ─────────────────────────────────────────────────────────────────────
 const donutSegments = computed(() => {
