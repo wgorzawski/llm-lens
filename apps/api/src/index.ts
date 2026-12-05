@@ -7,7 +7,6 @@ import multipart from "@fastify/multipart";
 import staticPlugin from "@fastify/static";
 import oauth2Plugin, { type OAuth2Namespace } from "@fastify/oauth2";
 import { mkdirSync } from "node:fs";
-import path from "node:path";
 import { bootstrap } from "fastify-decorators";
 import { initDb, db, users, client } from "./db/index";
 import { initAlertState, checkUserAlerts, checkUserDigests, ALERT_CHECK_INTERVAL_MS } from "./services/alerts";
@@ -29,6 +28,7 @@ import { runBackupIfDue, backupsEnabled } from "./services/backup";
 import { apiKeyRouteAllowed } from "./services/api-key-scopes";
 import { checkTokenPayload } from "./services/auth-tokens";
 import { checkRole } from "./services/roles";
+import { UPLOADS_DIR } from "./services/uploads";
 import { RETENTION_CHECK_INTERVAL_MS, DEMO_REFRESH_INTERVAL_MS, DEMO_MIN_RETENTION_DAYS, BACKUP_CHECK_INTERVAL_MS } from "./constants";
 
 declare module "fastify" {
@@ -70,10 +70,9 @@ await server.register(cors, {
 });
 await server.register(rateLimit, { global: false });
 await server.register(multipart, { limits: { fileSize: 2 * 1024 * 1024 } });
-const uploadsDir = path.resolve(process.env["UPLOADS_DIR"] ?? "./uploads");
-mkdirSync(uploadsDir, { recursive: true });
+mkdirSync(UPLOADS_DIR, { recursive: true });
 await server.register(staticPlugin, {
-  root: uploadsDir,
+  root: UPLOADS_DIR,
   prefix: "/uploads/",
   setHeaders: (res) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
