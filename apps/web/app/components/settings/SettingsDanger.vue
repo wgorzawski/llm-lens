@@ -1,8 +1,7 @@
 <script setup lang="ts">
 const { org, fetchOrg } = useOrg();
 const router = useRouter();
-const apiBase = useRuntimeConfig().public.apiBase as string;
-const { token } = useAuth();
+const { apiFetch } = useApiFetch();
 
 const orgSlug = computed(() => org.value?.slug ?? "");
 const { blockedInDemo } = useDemoGuard();
@@ -18,15 +17,7 @@ async function doTransfer() {
   transferError.value = null;
   transferring.value = true;
   try {
-    const res = await fetch(`${apiBase}/orgs/me/owner`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token.value}` },
-      body: JSON.stringify({ email: transferEmail.value }),
-    });
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      throw new Error((data as { error?: string }).error ?? "Transfer failed");
-    }
+    await apiFetch("/orgs/me/owner", { method: "PATCH", body: { email: transferEmail.value } });
     toast.success(`Ownership transferred to ${transferEmail.value}`);
     transferEmail.value = "";
     showTransfer.value = false;
@@ -48,14 +39,7 @@ async function doWipe() {
   wipeError.value = null;
   wiping.value = true;
   try {
-    const res = await fetch(`${apiBase}/orgs/me/traces`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${token.value}` },
-    });
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      throw new Error((data as { error?: string }).error ?? "Wipe failed");
-    }
+    await apiFetch("/orgs/me/traces", { method: "DELETE" });
     toast.success("All traces deleted");
     wipeConfirm.value = "";
     showWipe.value = false;
@@ -76,14 +60,7 @@ async function doDelete() {
   deleteError.value = null;
   deleting.value = true;
   try {
-    const res = await fetch(`${apiBase}/orgs/me`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${token.value}` },
-    });
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      throw new Error((data as { error?: string }).error ?? "Delete failed");
-    }
+    await apiFetch("/orgs/me", { method: "DELETE" });
     await router.push("/");
     toast.success("Organization deleted");
   } catch (err) {
