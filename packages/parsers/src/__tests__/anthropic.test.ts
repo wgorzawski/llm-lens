@@ -111,20 +111,20 @@ describe("parseAnthropicLog", () => {
     if (!result.success) throw new Error(result.error);
     const { messages } = result.trace;
     expect(messages).toHaveLength(2);
-    expect(messages[0]!.role).toBe("user");
-    expect(messages[1]!.role).toBe("assistant");
+    expect(messages[0].role).toBe("user");
+    expect(messages[1].role).toBe("assistant");
   });
 
   it("handles string content on user message", () => {
     const result = parseAnthropicLog(baseLog);
     if (!result.success) throw new Error(result.error);
-    expect(result.trace.messages[0]!.content).toBe("Hello, what is 2+2?");
+    expect(result.trace.messages[0].content).toBe("Hello, what is 2+2?");
   });
 
   it("normalizes assistant text blocks", () => {
     const result = parseAnthropicLog(baseLog);
     if (!result.success) throw new Error(result.error);
-    const assistantContent = result.trace.messages[1]!.content;
+    const assistantContent = result.trace.messages[1].content;
     expect(Array.isArray(assistantContent)).toBe(true);
     if (Array.isArray(assistantContent)) {
       expect(assistantContent[0]).toEqual({ type: "text", text: "2 + 2 = 4." });
@@ -149,7 +149,7 @@ describe("parseAnthropicLog", () => {
     };
     const result = parseAnthropicLog(log);
     if (!result.success) throw new Error(result.error);
-    const assistant = result.trace.messages[1]!;
+    const assistant = result.trace.messages[1];
     expect(assistant.toolCalls).toHaveLength(1);
     expect(assistant.toolCalls![0]).toEqual({
       id: "toolu_01",
@@ -187,10 +187,10 @@ describe("parseAnthropicLog", () => {
     };
     const result = parseAnthropicLog(log);
     if (!result.success) throw new Error(result.error);
-    const toolResultMsg = result.trace.messages[2]!;
+    const toolResultMsg = result.trace.messages[2];
     expect(Array.isArray(toolResultMsg.content)).toBe(true);
     if (Array.isArray(toolResultMsg.content)) {
-      const block = toolResultMsg.content[0]!;
+      const block = toolResultMsg.content[0];
       expect(block.type).toBe("tool_result");
       if (block.type === "tool_result") {
         expect(block.toolResult.toolCallId).toBe("toolu_01");

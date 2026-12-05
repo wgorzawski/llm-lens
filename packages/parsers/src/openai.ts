@@ -191,7 +191,7 @@ function contentText(content: unknown): string {
   if (typeof content === "string") return content;
   if (Array.isArray(content)) {
     return content
-      .map((p: unknown) => (p && typeof p === "object" && "text" in p ? String((p as { text: unknown }).text) : JSON.stringify(p)))
+      .map((p: unknown) => (p && typeof p === "object" && "text" in p ? String(p.text) : JSON.stringify(p)))
       .join("\n");
   }
   return content == null ? "" : JSON.stringify(content);

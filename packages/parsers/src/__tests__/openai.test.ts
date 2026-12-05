@@ -116,13 +116,13 @@ describe("parseOpenAILog", () => {
   it("normalizes string user content", () => {
     const result = parseOpenAILog(baseLog);
     if (!result.success) throw new Error(result.error);
-    expect(result.trace.messages[0]!.content).toBe("What is 2+2?");
+    expect(result.trace.messages[0].content).toBe("What is 2+2?");
   });
 
   it("normalizes assistant text content as blocks", () => {
     const result = parseOpenAILog(baseLog);
     if (!result.success) throw new Error(result.error);
-    const content = result.trace.messages[1]!.content;
+    const content = result.trace.messages[1].content;
     expect(Array.isArray(content)).toBe(true);
     if (Array.isArray(content)) {
       expect(content[0]).toEqual({ type: "text", text: "2 + 2 = 4." });
@@ -140,7 +140,7 @@ describe("parseOpenAILog", () => {
       ...baseLog,
       response: {
         ...baseLog.response,
-        choices: [{ ...baseLog.response.choices[0]!, finish_reason: "length" }],
+        choices: [{ ...baseLog.response.choices[0], finish_reason: "length" }],
       },
     };
     const result = parseOpenAILog(log);
@@ -210,7 +210,7 @@ describe("parseOpenAILog", () => {
     };
     const result = parseOpenAILog(log);
     if (!result.success) throw new Error(result.error);
-    expect(result.trace.messages.at(-1)!.toolCalls![0]!.input).toEqual({
+    expect(result.trace.messages.at(-1)!.toolCalls![0].input).toEqual({
       _raw: "NOT JSON",
     });
   });
@@ -239,11 +239,11 @@ describe("parseOpenAILog", () => {
     };
     const result = parseOpenAILog(log);
     if (!result.success) throw new Error(result.error);
-    const toolMsg = result.trace.messages[2]!;
+    const toolMsg = result.trace.messages[2];
     expect(toolMsg.role).toBe("tool");
     expect(Array.isArray(toolMsg.content)).toBe(true);
     if (Array.isArray(toolMsg.content)) {
-      const block = toolMsg.content[0]!;
+      const block = toolMsg.content[0];
       expect(block.type).toBe("tool_result");
       if (block.type === "tool_result") {
         expect(block.toolResult.toolCallId).toBe("call_01");
@@ -270,7 +270,7 @@ describe("parseOpenAILog", () => {
     };
     const result = parseOpenAILog(log);
     if (!result.success) throw new Error(result.error);
-    const content = result.trace.messages[0]!.content;
+    const content = result.trace.messages[0].content;
     expect(Array.isArray(content)).toBe(true);
     if (Array.isArray(content)) {
       expect(content[0]).toEqual({ type: "text", text: "Describe this image." });

@@ -122,13 +122,13 @@ describe("parseVercelAILog", () => {
   it("normalizes string user content", () => {
     const result = parseVercelAILog(baseLog);
     if (!result.success) throw new Error(result.error);
-    expect(result.trace.messages[0]!.content).toBe("What is 2+2?");
+    expect(result.trace.messages[0].content).toBe("What is 2+2?");
   });
 
   it("normalizes assistant text as blocks", () => {
     const result = parseVercelAILog(baseLog);
     if (!result.success) throw new Error(result.error);
-    const content = result.trace.messages[1]!.content;
+    const content = result.trace.messages[1].content;
     expect(Array.isArray(content)).toBe(true);
     if (Array.isArray(content)) {
       expect(content[0]).toEqual({ type: "text", text: "2 + 2 = 4." });
@@ -167,7 +167,7 @@ describe("parseVercelAILog", () => {
     };
     const result = parseVercelAILog(log);
     if (!result.success) throw new Error(result.error);
-    expect(result.trace.messages[0]!.content).toBe("Translate: hello");
+    expect(result.trace.messages[0].content).toBe("Translate: hello");
   });
 
   it("normalizes tool-call content parts in user message", () => {
@@ -187,7 +187,7 @@ describe("parseVercelAILog", () => {
     };
     const result = parseVercelAILog(log);
     if (!result.success) throw new Error(result.error);
-    const content = result.trace.messages[0]!.content;
+    const content = result.trace.messages[0].content;
     expect(Array.isArray(content)).toBe(true);
     if (Array.isArray(content)) {
       expect(content[1]).toEqual({
@@ -195,7 +195,7 @@ describe("parseVercelAILog", () => {
         toolCall: { id: "tc1", name: "search", input: { q: "Warsaw" } },
       });
     }
-    expect(result.trace.messages[0]!.toolCalls).toHaveLength(1);
+    expect(result.trace.messages[0].toolCalls).toHaveLength(1);
   });
 
   it("normalizes tool-result content parts", () => {
@@ -214,10 +214,10 @@ describe("parseVercelAILog", () => {
     };
     const result = parseVercelAILog(log);
     if (!result.success) throw new Error(result.error);
-    const content = result.trace.messages[0]!.content;
+    const content = result.trace.messages[0].content;
     expect(Array.isArray(content)).toBe(true);
     if (!Array.isArray(content)) return;
-    const block = content[0]!;
+    const block = content[0];
     expect(block.type).toBe("tool_result");
     if (block.type === "tool_result") {
       expect(block.toolResult.toolCallId).toBe("tc1");
@@ -241,7 +241,7 @@ describe("parseVercelAILog", () => {
     };
     const result = parseVercelAILog(log);
     if (!result.success) throw new Error(result.error);
-    const content = result.trace.messages[0]!.content;
+    const content = result.trace.messages[0].content;
     if (Array.isArray(content)) {
       expect(content[0]).toEqual({ type: "image", mimeType: "image/png", data: "https://example.com/img.png" });
     }
