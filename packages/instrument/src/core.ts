@@ -109,9 +109,13 @@ export function toRawError(err: unknown): RawError {
     (typeof e.error?.message === "string" && e.error.message) ||
     (typeof e.message === "string" && e.message) ||
     String(err);
-  const code = typeof e.code === "string" ? e.code : typeof e.error?.code === "string" ? e.error.code : undefined;
-  const type = typeof e.type === "string" ? e.type : typeof e.error?.type === "string" ? e.error.type : undefined;
+  const code = firstString(e.code, e.error?.code);
+  const type = firstString(e.type, e.error?.type);
   return { status, message, code, type };
+}
+
+function firstString(...values: unknown[]): string | undefined {
+  return values.find((v): v is string => typeof v === "string");
 }
 
 /**
