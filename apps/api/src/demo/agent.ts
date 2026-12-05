@@ -50,7 +50,7 @@ export function randInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 export function pick<T>(items: readonly T[]): T {
-  return items[Math.floor(Math.random() * items.length)]!;
+  return items[Math.floor(Math.random() * items.length)];
 }
 
 /** Rough token estimate (~4 characters per token for English and JSON). */
@@ -139,13 +139,13 @@ export function anthropicLog(script: AgentScript, opts: RenderOptions): Anthropi
       role: "assistant",
       content: [
         ...(turn.say ? [{ type: "text" as const, text: turn.say }] : []),
-        ...turn.calls.map((c, i): AnthropicContentBlock => ({ type: "tool_use", id: ids[i]!, name: c.name, input: c.input })),
+        ...turn.calls.map((c, i): AnthropicContentBlock => ({ type: "tool_use", id: ids[i], name: c.name, input: c.input })),
       ],
     });
     messages.push({
       role: "user",
       content: turn.calls.map((c, i): AnthropicContentBlock => ({
-        type: "tool_result", tool_use_id: ids[i]!, content: resultText(c.result), ...(c.isError ? { is_error: true } : {}),
+        type: "tool_result", tool_use_id: ids[i], content: resultText(c.result), ...(c.isError ? { is_error: true } : {}),
       })),
     });
   }
@@ -201,9 +201,9 @@ export function openaiLog(script: AgentScript, opts: RenderOptions & { reasoning
     messages.push({
       role: "assistant",
       content: turn.say ?? null,
-      tool_calls: turn.calls.map((c, i) => ({ id: ids[i]!, type: "function" as const, function: { name: c.name, arguments: JSON.stringify(c.input) } })),
+      tool_calls: turn.calls.map((c, i) => ({ id: ids[i], type: "function" as const, function: { name: c.name, arguments: JSON.stringify(c.input) } })),
     });
-    turn.calls.forEach((c, i) => messages.push({ role: "tool", tool_call_id: ids[i]!, content: resultText(c.result) }));
+    turn.calls.forEach((c, i) => messages.push({ role: "tool", tool_call_id: ids[i], content: resultText(c.result) }));
   }
 
   const tools: OpenAITool[] | undefined = opts.tools?.map((t) => ({
@@ -261,13 +261,13 @@ export function vercelLog(
       role: "assistant",
       content: [
         ...(turn.say ? [{ type: "text" as const, text: turn.say }] : []),
-        ...turn.calls.map((c, i) => ({ type: "tool-call" as const, toolCallId: ids[i]!, toolName: c.name, args: c.input })),
+        ...turn.calls.map((c, i) => ({ type: "tool-call" as const, toolCallId: ids[i], toolName: c.name, args: c.input })),
       ],
     });
     messages.push({
       role: "tool",
       content: turn.calls.map((c, i) => ({
-        type: "tool-result" as const, toolCallId: ids[i]!, toolName: c.name, result: c.result, ...(c.isError ? { isError: true } : {}),
+        type: "tool-result" as const, toolCallId: ids[i], toolName: c.name, result: c.result, ...(c.isError ? { isError: true } : {}),
       })),
     });
   }

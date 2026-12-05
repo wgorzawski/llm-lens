@@ -37,7 +37,7 @@ async function replayTraceUnsafe(original: UnifiedTrace): Promise<ReplayResult> 
   if (!isTraceProvider(targetId) || !PROVIDERS[targetId].openaiCompatible) {
     return { success: false, error: `Replay not supported for provider "${provider}"` };
   }
-  const target = replayTarget(targetId as OpenAICompatibleProvider);
+  const target = replayTarget(targetId);
   if (!target) return { success: false, error: `Replay is not configured for ${providerLabel(targetId)}` };
   return replayOpenAI(original, promptMessages, target);
 }
@@ -53,7 +53,7 @@ interface OpenAICompatibleTarget {
 /** base + "/chat/completions", keeping a query string such as Azure's ?api-version=... at the end */
 function chatCompletionsUrl(baseUrl: string): string {
   const [path, query] = baseUrl.split("?", 2);
-  return `${path!.replace(/\/$/, "")}/chat/completions${query ? `?${query}` : ""}`;
+  return `${path.replace(/\/$/, "")}/chat/completions${query ? `?${query}` : ""}`;
 }
 
 /**

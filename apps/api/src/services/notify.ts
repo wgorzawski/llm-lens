@@ -88,7 +88,7 @@ export async function notify(
   const sent: string[] = [];
   const failed: Array<{ channel: string; error: string }> = [];
   results.forEach((r, i) => {
-    const channel = jobs[i]![0];
+    const channel = jobs[i][0];
     if (r.status === "fulfilled") sent.push(channel);
     else failed.push({ channel, error: (r.reason as Error)?.message ?? String(r.reason) });
   });

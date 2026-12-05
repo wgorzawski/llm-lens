@@ -389,7 +389,7 @@ export async function getDashboardV2(userId: string, range = "24h"): Promise<Das
   for (const r of curr) {
     const idx = Math.min(cfg.buckets - 1, Math.floor((new Date(r.timestamp).getTime() - bucketStart) / bucketMs));
     if (idx < 0) continue;
-    const b = buckets[idx]!;
+    const b = buckets[idx];
     b.reqs++; b.cost += r.cost; b.inp += r.inp; b.cache += r.cache;
     if (r.status === "err") b.errs++;
     if (r.dur > 0) b.durs.push(r.dur);

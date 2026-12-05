@@ -15,7 +15,7 @@ export const HOUR_MS = 3_600_000;
 
 /** Bucket layout for a dashboard range ("1h", "24h", "7d", "30d"); unknown ranges fall back to 24h */
 export function rangeConfig(range: string): RangeConfig {
-  return RANGES[range] ?? RANGES["24h"]!;
+  return RANGES[range] ?? RANGES["24h"];
 }
 
 /** Axis label for the bucket starting at `startMs`: a date for daily buckets, otherwise a time of day */

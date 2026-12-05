@@ -17,7 +17,7 @@ export async function refreshDemoTimestamps(): Promise<void> {
       sql: `UPDATE traces
             SET timestamp = strftime('%Y-%m-%dT%H:%M:%fZ', timestamp, ?)
             WHERE user_id = ? AND julianday(timestamp) IS NOT NULL`,
-      args: [`+${shiftSeconds.toFixed(3)} seconds`, row["user_id"] as string],
+      args: [`+${shiftSeconds.toFixed(3)} seconds`, row["user_id"]],
     });
   }
 }

@@ -34,7 +34,7 @@ export async function runBackupIfDue(now = new Date()): Promise<string | null> {
   const cutoff = new Date(now.getTime() - keepDays * DAY_MS).toISOString().slice(0, 10);
   for (const name of readdirSync(dir)) {
     const m = FILE_RE.exec(name);
-    if (m && m[1]! < cutoff) unlinkSync(path.join(dir, name));
+    if (m && m[1] < cutoff) unlinkSync(path.join(dir, name));
   }
   return made;
 }

@@ -61,7 +61,7 @@ export class OrgsController {
     const user = await findUserById(request.user.userId);
     if (!user) return reply.status(404).send({ error: "User not found" });
 
-    const { slug, name, defaultEnv, retentionDays } = request.body ?? ({} as OrgUpdate);
+    const { slug, name, defaultEnv, retentionDays } = request.body ?? {};
     let newSlug: string | undefined;
     if (slug !== undefined) {
       if (typeof slug !== "string") return reply.status(400).send({ error: "Slug must be a string" });

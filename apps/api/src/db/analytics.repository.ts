@@ -61,7 +61,7 @@ export async function getStats(range: string): Promise<AnalyticsStats> {
   for (const r of rowsResult.rows) {
     const idx = Math.min(cfg.buckets - 1, Math.floor((Number(r["created_at"]) - bucketStart) / bucketMs));
     if (idx < 0) continue;
-    views[idx]!++;
+    views[idx]++;
   }
 
   const live = await getLiveCount();
