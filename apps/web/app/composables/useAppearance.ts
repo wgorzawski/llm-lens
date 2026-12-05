@@ -27,14 +27,5 @@ export function useAppearance() {
     root.style.setProperty("--accent-border", `color-mix(in srgb, ${accent.value} 35%, transparent)`);
   }
 
-  if (import.meta.client) {
-    watch([theme, accent, density, ligatures], apply);
-
-    if (theme.value === "auto") {
-      const mq = window.matchMedia("(prefers-color-scheme: dark)");
-      mq.addEventListener("change", apply);
-    }
-  }
-
   return { theme, accent, density, ligatures, showKbd, vimNav, apply };
 }
