@@ -8,7 +8,6 @@ const toast = useToast();
 
 await fetchKeys();
 
-// ── constants ─────────────────────────────────────────────────────────────────
 const ENVS = ["production", "staging", "ci", "dev"] as const;
 const SCOPES = [
   { id: "read",   label: "read",   desc: "Read traces, runs, evaluations." },
@@ -18,7 +17,6 @@ const SCOPES = [
   { id: "delete", label: "delete", desc: "Delete traces or projects." },
 ] as const;
 
-// ── filter ────────────────────────────────────────────────────────────────────
 const query = ref("");
 const envFilter = ref("all");
 const statusFilter = ref("all");
@@ -38,7 +36,6 @@ const filtered = computed(() => {
 
 const activeCount = computed(() => apiKeys.value.filter((k) => k.status === "active").length);
 
-// ── create modal ──────────────────────────────────────────────────────────────
 const createOpen = ref(false);
 const createName = ref("");
 const createEnv = ref<string>("production");
@@ -72,7 +69,6 @@ async function submitCreate() {
   }
 }
 
-// ── edit modal ────────────────────────────────────────────────────────────────
 const editOpen = ref(false);
 const editTarget = ref<ApiKey | null>(null);
 const editName = ref("");
@@ -107,7 +103,6 @@ async function submitEdit() {
   }
 }
 
-// ── rotate modal ──────────────────────────────────────────────────────────────
 const rotateOpen = ref(false);
 const rotateTarget = ref<ApiKey | null>(null);
 const rotateResult = ref<CreatedApiKey | null>(null);
@@ -130,7 +125,6 @@ function closeRotate() {
   setTimeout(() => { rotateTarget.value = null; rotateResult.value = null; }, 180);
 }
 
-// ── revoke ────────────────────────────────────────────────────────────────────
 async function onRevoke(k: ApiKey) {
   if (blockedInDemo()) return;
   if (!confirm(`Revoke "${k.name}"? This cannot be undone.`)) return;
@@ -138,27 +132,23 @@ async function onRevoke(k: ApiKey) {
   catch (err) { toast.error(err); }
 }
 
-// ── disable / enable ──────────────────────────────────────────────────────────
 async function toggleStatus(k: ApiKey) {
   const next = k.status === "active" ? "disabled" : "active";
   try { await updateKey(k.id, { status: next }); toast.success(`API key "${k.name}" ${next === "active" ? "enabled" : "disabled"}`); }
   catch (err) { toast.error(err); }
 }
 
-// ── context menu ──────────────────────────────────────────────────────────────
 const openMenu = ref<string | null>(null);
 const keysWrap = useTemplateRef("keysWrap");
 onClickOutside(keysWrap, () => { openMenu.value = null; });
 function toggleMenu(id: string) { openMenu.value = openMenu.value === id ? null : id; }
 
-// ── reveal / copy ─────────────────────────────────────────────────────────────
 const revealed = ref(new Set<string>());
 function toggleReveal(id: string) {
   revealed.value = toggleInSet(revealed.value, id);
 }
 function copyText(text: string) { void copyWithToast(text); }
 
-// ── quickstart ────────────────────────────────────────────────────────────────
 const qsTab = ref<"curl" | "node" | "python">("curl");
 const QS = {
   curl: `curl -X POST https://api.llmlens.dev/v1/traces \\\n  -H "Authorization: Bearer $LLMLENS_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d @trace.json`,
@@ -166,7 +156,6 @@ const QS = {
   python: `from llmlens import LLMLens\n\nlens = LLMLens(\n    api_key=os.environ["LLMLENS_API_KEY"],\n)\n\nlens.trace(response, name="my-trace")`,
 };
 
-// ── webhook secret ────────────────────────────────────────────────────────────
 const whSecret = ref<{ masked: string; prefix: string; tail: string } | null>(null);
 const whRevealed = ref(false);
 const whFull = ref<string | null>(null);
@@ -203,7 +192,6 @@ async function onRotateWebhook() {
   }
 }
 
-// ── utils ─────────────────────────────────────────────────────────────────────
 function fmtDate(ts: number | null) {
   if (!ts) return "—";
   return new Date(ts).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
@@ -230,7 +218,6 @@ onKeyStroke(["n", "N"], (e) => {
   <div ref="keysWrap" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
     <div class="ak-page">
 
-      <!-- ── header ─────────────────────────────────────────────────────────── -->
       <div class="ak-hdr">
         <div class="ak-hdr-left">
           <div class="ak-title">API keys</div>
@@ -247,7 +234,6 @@ onKeyStroke(["n", "N"], (e) => {
         </div>
       </div>
 
-      <!-- ── search bar ──────────────────────────────────────────────────────── -->
       <div class="subbar">
         <div class="ak-search">
           <AppIcon name="search" :size="11" />
@@ -287,7 +273,6 @@ onKeyStroke(["n", "N"], (e) => {
 
       <!-- error -->
 
-      <!-- ── keys table ──────────────────────────────────────────────────────── -->
       <div class="ak-table">
         <div class="ak-head">
           <div>Name</div>
@@ -380,7 +365,6 @@ onKeyStroke(["n", "N"], (e) => {
         </template>
       </div>
 
-      <!-- ── quickstart card ─────────────────────────────────────────────────── -->
       <div class="qs-card">
         <div class="qs-head">
           <div>
@@ -400,7 +384,6 @@ onKeyStroke(["n", "N"], (e) => {
         </div>
       </div>
 
-      <!-- ── webhook signing secret ──────────────────────────────────────────── -->
       <div class="wh-card">
         <div class="wh-head">
           <div>
@@ -436,7 +419,6 @@ onKeyStroke(["n", "N"], (e) => {
 
     </div>
 
-    <!-- ══════════ CREATE KEY MODAL ══════════ -->
     <Teleport to="body">
       <Transition name="modal">
         <div v-if="createOpen" class="modal-scrim" @click.self="closeCreate">
@@ -511,7 +493,6 @@ onKeyStroke(["n", "N"], (e) => {
       </Transition>
     </Teleport>
 
-    <!-- ══════════ EDIT MODAL ══════════ -->
     <Teleport to="body">
       <Transition name="modal">
         <div v-if="editOpen" class="modal-scrim" @click.self="closeEdit">
@@ -548,7 +529,6 @@ onKeyStroke(["n", "N"], (e) => {
       </Transition>
     </Teleport>
 
-    <!-- ══════════ ROTATE MODAL ══════════ -->
     <Teleport to="body">
       <Transition name="modal">
         <div v-if="rotateOpen" class="modal-scrim" @click.self="closeRotate">
