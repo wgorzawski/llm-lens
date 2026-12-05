@@ -1,8 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { register, registerAndSeed } from "./helpers";
 
-// ── Data retention preferences ─────────────────────────────────────────────────
-
 test.describe("Settings — PII masking toggle", () => {
   test("toggles on and persists after reload", async ({ page }) => {
     await register(page);
@@ -44,8 +42,6 @@ test.describe("Settings — PII masking toggle", () => {
     await expect(page.locator("button.toggle[role='switch']").nth(0)).not.toHaveClass(/on/, { timeout: 5_000 });
   });
 });
-
-// ── Appearance preferences ─────────────────────────────────────────────────────
 
 test.describe("Settings — Appearance: Auto theme", () => {
   test("clicking Auto activates the button", async ({ page }) => {
@@ -176,8 +172,6 @@ test.describe("Settings — Appearance: Vim-style nav", () => {
     await page.waitForURL(/\/traces\//, { timeout: 5_000 });
   });
 });
-
-// ── Outbound webhook ───────────────────────────────────────────────────────────
 
 test.describe("Settings — Outbound webhook", () => {
   test("saves webhook URL and shows connected badge", async ({ page }) => {
