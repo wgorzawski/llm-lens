@@ -31,49 +31,30 @@ const configOpen = ref(false);
 
 type Status = "idle" | "loading" | "success" | "error";
 
-const anthropic = reactive<{ status: Status; text: string; error: string }>({
-  status: "idle",
-  text: "",
-  error: "",
-});
+interface Panel { status: Status; text: string; error: string }
 
-const openai = reactive<{ status: Status; text: string; error: string }>({
-  status: "idle",
-  text: "",
-  error: "",
-});
+const anthropic = reactive<Panel>({ status: "idle", text: "", error: "" });
+const openai = reactive<Panel>({ status: "idle", text: "", error: "" });
 
 const canSend = ref(true);
+
+async function runInto(panel: Panel, call: (prompt: string, config: Config) => Promise<string>) {
+  Object.assign(panel, { status: "loading", text: "", error: "" });
+  try {
+    panel.text = await call(prompt.value, config);
+    panel.status = "success";
+  } catch (err) {
+    panel.status = "error";
+    panel.error = err instanceof Error ? err.message : String(err);
+  }
+}
 
 async function send() {
   if (!prompt.value.trim() || !canSend.value) return;
 
   saveConfig();
   canSend.value = false;
-  anthropic.status = "loading";
-  anthropic.text = "";
-  anthropic.error = "";
-  openai.status = "loading";
-  openai.text = "";
-  openai.error = "";
-
-  await Promise.allSettled([
-    callAnthropic(prompt.value, config).then((text) => {
-      anthropic.status = "success";
-      anthropic.text = text;
-    }).catch((err: unknown) => {
-      anthropic.status = "error";
-      anthropic.error = err instanceof Error ? err.message : String(err);
-    }),
-    callOpenAI(prompt.value, config).then((text) => {
-      openai.status = "success";
-      openai.text = text;
-    }).catch((err: unknown) => {
-      openai.status = "error";
-      openai.error = err instanceof Error ? err.message : String(err);
-    }),
-  ]);
-
+  await Promise.all([runInto(anthropic, callAnthropic), runInto(openai, callOpenAI)]);
   canSend.value = true;
 }
 </script>
