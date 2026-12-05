@@ -1,17 +1,15 @@
 import { Controller, GET, PATCH, POST, DELETE } from "fastify-decorators";
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { createWriteStream, mkdirSync } from "node:fs";
-import { unlink } from "node:fs/promises";
+import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { pipeline } from "node:stream/promises";
 import { findUserById, updateUserOrgSlug, listOrgUserIds, privateOrgSlug } from "../db/users.repository";
 import { getOrg, upsertOrg, isOrgSlugTaken, renameOrgEverywhere, updateLogoUrl, deleteOrg, type OrgUpdate } from "../db/orgs.repository";
 import { deleteAllOrgTraces, getDashboardV2 } from "../db/repository";
 import { clearScopeCache } from "../db/scope";
+import { UPLOADS_DIR, saveImageUpload, deleteUpload } from "../services/uploads";
 import { roleOf } from "../services/roles";
 import { defaultRetentionDays } from "../services/instance";
 
-const UPLOADS_DIR = path.resolve(process.env["UPLOADS_DIR"] ?? "./uploads");
 const LOGOS_DIR = path.join(UPLOADS_DIR, "logos");
 mkdirSync(LOGOS_DIR, { recursive: true });
 import {
@@ -106,16 +104,14 @@ export class OrgsController {
     const data = await request.file();
     if (!data) return reply.status(400).send({ error: "No file provided" });
 
-    const ext = path.extname(data.filename).toLowerCase() || ".png";
-    const allowed = [".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg"];
-    if (!allowed.includes(ext)) return reply.status(400).send({ error: "File type not allowed" });
-
-    const filename = `${user.org}${ext}`;
-    const dest = path.join(LOGOS_DIR, filename);
-    await pipeline(data.file, createWriteStream(dest));
+    const saved = await saveImageUpload(data, LOGOS_DIR);
+    if (!saved.ok) return reply.status(saved.status).send({ error: saved.error });
+    const filename = saved.filename;
+    const previous = (await getOrg(user.org))?.logoUrl;
 
     const logoUrl = `/uploads/logos/${filename}`;
     await updateLogoUrl(user.org, logoUrl);
+    await deleteUpload(previous, LOGOS_DIR);
     return { logoUrl };
   }
 
@@ -124,10 +120,7 @@ export class OrgsController {
     const user = await findUserById(request.user.userId);
     if (!user) return reply.status(404).send({ error: "User not found" });
     const org = await getOrg(user.org);
-    if (org?.logoUrl) {
-      const filePath = path.join(UPLOADS_DIR, org.logoUrl.replace("/uploads/", ""));
-      await unlink(filePath).catch(() => null);
-    }
+    await deleteUpload(org?.logoUrl, LOGOS_DIR);
     await updateLogoUrl(user.org, null);
     return reply.status(204).send();
   }

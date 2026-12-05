@@ -4,12 +4,11 @@ import { deleteOtherSessions } from "../db/sessions.repository";
 import { sendSlack, sendPagerDuty, sendWebhook, type Notification, type NotificationPrefs } from "../services/notify";
 import { emailEnabled, sendEmail } from "../services/email";
 import type { FastifyReply, FastifyRequest } from "fastify";
+import { UPLOADS_DIR, saveImageUpload, deleteUpload } from "../services/uploads";
 import bcrypt from "bcryptjs";
 import QRCode from "qrcode";
-import { createWriteStream, mkdirSync } from "node:fs";
-import { unlink } from "node:fs/promises";
+import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { pipeline } from "node:stream/promises";
 import {
   findUserById,
   findUserByEmail,
@@ -41,7 +40,6 @@ async function verifyTotpOrRecovery(user: UserRow, code: string): Promise<boolea
   return consumeRecoveryCode(user.id, hashRecoveryCode(code));
 }
 
-const UPLOADS_DIR = path.resolve(process.env["UPLOADS_DIR"] ?? "./uploads");
 const AVATARS_DIR = path.join(UPLOADS_DIR, "avatars");
 mkdirSync(AVATARS_DIR, { recursive: true });
 
@@ -161,16 +159,14 @@ export class UsersController {
     const data = await request.file();
     if (!data) return reply.status(400).send({ error: "No file provided" });
 
-    const ext = path.extname(data.filename).toLowerCase() || ".jpg";
-    const allowed = [".jpg", ".jpeg", ".png", ".gif", ".webp"];
-    if (!allowed.includes(ext)) return reply.status(400).send({ error: "File type not allowed" });
-
-    const filename = `${user.id}${ext}`;
-    const dest = path.join(AVATARS_DIR, filename);
-    await pipeline(data.file, createWriteStream(dest));
+    const saved = await saveImageUpload(data, AVATARS_DIR);
+    if (!saved.ok) return reply.status(saved.status).send({ error: saved.error });
+    const filename = saved.filename;
+    const previous = user.avatarUrl;
 
     const avatarUrl = `/uploads/avatars/${filename}`;
     await updateAvatarUrl(user.id, avatarUrl);
+    await deleteUpload(previous, AVATARS_DIR);
     return { avatarUrl };
   }
 
@@ -178,10 +174,7 @@ export class UsersController {
   async deleteAvatar(request: FastifyRequest, reply: FastifyReply) {
     const user = await findUserById(request.user.userId);
     if (!user) return reply.status(404).send({ error: "User not found" });
-    if (user.avatarUrl) {
-      const filePath = path.join(UPLOADS_DIR, user.avatarUrl.replace("/uploads/", ""));
-      await unlink(filePath).catch(() => null);
-    }
+    await deleteUpload(user.avatarUrl, AVATARS_DIR);
     await updateAvatarUrl(user.id, null);
     return reply.status(204).send();
   }

@@ -62,7 +62,14 @@ await server.register(rateLimit, { global: false });
 await server.register(multipart, { limits: { fileSize: 2 * 1024 * 1024 } });
 const uploadsDir = path.resolve(process.env["UPLOADS_DIR"] ?? "./uploads");
 mkdirSync(uploadsDir, { recursive: true });
-await server.register(staticPlugin, { root: uploadsDir, prefix: "/uploads/" });
+await server.register(staticPlugin, {
+  root: uploadsDir,
+  prefix: "/uploads/",
+  setHeaders: (res) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
+  },
+});
 const jwtSecret = process.env["JWT_SECRET"];
 if (!jwtSecret) throw new Error("JWT_SECRET environment variable is required");
 
