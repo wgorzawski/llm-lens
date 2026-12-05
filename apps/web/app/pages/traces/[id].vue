@@ -5,14 +5,12 @@ import { highlightJson } from "~/utils/json-highlight";
 
 definePageMeta({ layout: "app" });
 
-// ── route + data ──────────────────────────────────────────────────────────────
 const route = useRoute();
 const id = route.params.id as string;
 const { trace, pending, error, fetchTrace, toggleStar, remove, replay, fetchNotes, addNote } = useTrace(id);
 await fetchTrace();
 const notes = ref<TraceNote[]>(await fetchNotes());
 
-// ── actions: star / replay / delete / diff ────────────────────────────────────
 const toast = useToast();
 const starring = ref(false);
 const replaying = ref(false);
@@ -63,7 +61,6 @@ async function onMenuSelect(action: string) {
   }
 }
 
-// ── notes / annotations ───────────────────────────────────────────────────────
 const noteBody = ref("");
 const postingNote = ref(false);
 
@@ -84,11 +81,9 @@ async function postNote() {
 }
 
 
-// ── ui state ──────────────────────────────────────────────────────────────────
 const inspectorTab = ref<"inspector" | "timeline" | "raw" | "notes">("inspector");
 const { theme } = useAppearance();
 
-// ── message normalization ─────────────────────────────────────────────────────
 type RenderBlock =
   | { type: "text"; text: string }
   | { type: "tool_use"; toolCall: ToolCall }
@@ -144,7 +139,7 @@ const toolNames = computed(() => {
   return [...names];
 });
 
-// ── timeline (approximate from message sequence) ───────────────────────────────
+// Traces only record total duration, so each step gets a fixed share of it
 const timeline = computed(() => {
   if (!trace.value) return [];
   const total = trace.value.metadata.durationMs ?? 1000;
@@ -202,7 +197,6 @@ function downloadJson() {
 
 <template>
 
-      <!-- ── Loading ── -->
       <template v-if="pending">
         <div class="detail-head">
           <div class="dh-crumb">
@@ -218,10 +212,8 @@ function downloadJson() {
         </div>
       </template>
 
-      <!-- ── Error ── -->
       <div v-else-if="error" style="padding:40px 24px;color:var(--danger);font-size:13px">{{ error }}</div>
 
-      <!-- ── Trace ── -->
       <template v-else-if="trace">
 
         <!-- DETAIL HEAD -->
@@ -336,7 +328,6 @@ function downloadJson() {
         <!-- DETAIL BODY -->
         <div class="detail-body">
 
-          <!-- ── THREAD ── -->
           <div class="thread-col">
             <div class="thread">
 
@@ -425,7 +416,6 @@ function downloadJson() {
             </div>
           </div>
 
-          <!-- ── INSPECTOR ── -->
           <div class="inspector">
             <div class="insp-tabs">
               <button class="insp-tab" :class="{ active: inspectorTab === 'inspector' }" @click="inspectorTab = 'inspector'">Inspector</button>
