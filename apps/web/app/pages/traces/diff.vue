@@ -31,8 +31,9 @@ async function loadTrace(id: string): Promise<UnifiedTrace | null> {
 
 pending.value = true;
 const [a, b, cands] = await Promise.all([
-  aId.value ? loadTrace(aId.value) : Promise.resolve(null),
-  bId.value ? loadTrace(bId.value) : Promise.resolve(null),
+  loadTrace(aId.value),
+  loadTrace(bId.value),
+  // Without candidates the pickers are just empty; the diff itself still loads
   apiFetch<TracesPage>("/traces?limit=30&sort=recent").catch(() => null),
 ]);
 traceA.value = a;
