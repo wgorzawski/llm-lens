@@ -10,7 +10,13 @@ interface Props {
   autoFocus?: boolean
 }
 
-const props = withDefaults(defineProps<Props>(), { type: 'text' })
+const props = withDefaults(defineProps<Props>(), {
+  label: undefined,
+  type: 'text',
+  placeholder: undefined,
+  errorMsg: undefined,
+  okMsg: undefined,
+})
 const model = defineModel<string>()
 
 const showPassword = ref(false)
