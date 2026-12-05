@@ -100,19 +100,7 @@ const features = computed(() =>
 }) <span class="com">// every call is now captured</span></pre>
 
 		<!-- python -->
-		<pre v-else class="term-pre"><span class="com"># Send an OpenAI call to LLM Lens</span>
-	<span class="cmd">import</span> os, time, requests
-	<span class="cmd">from</span> openai <span class="cmd">import</span> OpenAI
-
-	request = {<span class="str">"model"</span>: <span class="str">"gpt-4o-mini"</span>, <span class="str">"messages"</span>: [{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: <span class="str">"Hello"</span>}]}
-	started = time.<span class="out">perf_counter</span>()
-	response = OpenAI().chat.completions.<span class="out">create</span>(**request)
-
-	requests.<span class="out">post</span>(
-	    <span class="str">"http://localhost:3001/api/traces/openai"</span>,
-	    json={<span class="str">"request"</span>: request, <span class="str">"response"</span>: response.<span class="out">model_dump</span>(), <span class="str">"durationMs"</span>: <span class="out">round</span>((time.<span class="out">perf_counter</span>() - started) * 1000)},
-	    headers={<span class="str">"Authorization"</span>: <span class="str">"Bearer llmlens_sk_…"</span>},
-	)</pre>
+		<pre v-else class="term-pre"><span class="term-line"><span class="com"># OpenAI call + REST forwarding</span></span><span class="term-line"><span class="cmd">import</span> os, requests</span><span class="term-line"><span class="cmd">from</span> openai <span class="cmd">import</span> OpenAI</span><span class="term-line" /><span class="term-line">request = {<span class="str">"model"</span>: <span class="str">"gpt-4o-mini"</span>, <span class="str">"messages"</span>: [{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: <span class="str">"Hi"</span>}]}</span><span class="term-line">response = OpenAI().chat.completions.<span class="out">create</span>(**request)</span><span class="term-line">requests.<span class="out">post</span>(<span class="str">"http://localhost:3001/api/traces/openai"</span>,</span><span class="term-line">    json={<span class="str">"request"</span>: request, <span class="str">"response"</span>: response.<span class="out">model_dump</span>()},</span><span class="term-line">    headers={<span class="str">"Authorization"</span>: <span class="str">"Bearer "</span> + os.environ[<span class="str">"LLMLENS_API_KEY"</span>]})</span></pre>
 
       </div>
     </div>
@@ -307,7 +295,7 @@ const features = computed(() =>
 
 .term-body {
   padding: 12px 14px;
-  max-height: 180px;
+  max-height: 200px;
   overflow: auto;
   color: var(--text-1);
 }
@@ -318,6 +306,7 @@ const features = computed(() =>
   white-space: pre-wrap;
   word-break: break-word;
 }
+.term-line { display: block; min-height: 1.55em; }
 
 .term-body :deep(.prompt) { color: var(--accent); user-select: none; }
 .term-body :deep(.cmd)    { color: var(--text-0); }
