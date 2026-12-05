@@ -36,10 +36,6 @@ const activeItem = computed(() => {
   return "traces";
 });
 
-function fmtN(n: number) {
-  return n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n);
-}
-
 const sidebarItems1 = [
   { id: "traces",     label: "Traces",         icon: "activity",  to: "/" },
   { id: "dashboards", label: "Dashboards",     icon: "dashboard", to: "/dashboards" },
