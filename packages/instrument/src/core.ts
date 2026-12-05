@@ -88,7 +88,9 @@ export function shouldSkip(config: LLMLensConfig, params: unknown): boolean {
   if ((params as { stream?: unknown }).stream) return true;
   try {
     return config.skip?.(params as Record<string, unknown>) ?? false;
-  } catch {
+  } catch (err) {
+    // A broken skip() must not drop traces silently: report it and keep tracing
+    config.onError?.(err);
     return false;
   }
 }

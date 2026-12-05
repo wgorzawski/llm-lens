@@ -109,6 +109,19 @@ describe("instrumentOpenAI", () => {
     expect(sent).toHaveLength(0);
   });
 
+  it("reports a throwing skip() and still traces the call", async () => {
+    const errors: unknown[] = [];
+    const { client, restore } = makeClient(ok, {
+      skip: () => { throw new Error("bad skip"); },
+      onError: (e: unknown) => errors.push(e),
+    });
+    await client.chat.completions.create({ model: "m", messages: [{ role: "user", content: "hi" }] });
+    await flush();
+    restore();
+    expect(errors).toHaveLength(1);
+    expect(sent).toHaveLength(1);
+  });
+
   it("masks PII before sending when asked", async () => {
     const { client, restore } = makeClient(ok, { maskPII: true });
     await client.chat.completions.create({ model: "m", messages: [{ role: "user", content: "mail me: a.b@example.com, tel 600 700 800" }] });
