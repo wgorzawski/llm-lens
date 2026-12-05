@@ -275,6 +275,56 @@ const groq = instrumentOpenAI(
 );
 ```
 
+### From Python
+
+The SDK is Node-only, but the REST API accepts the raw log from any language. Call OpenAI with the official `openai` package, then post the request and the response to `/api/traces/openai` with an `llmlens_sk_…` key:
+
+```bash
+pip install openai requests
+```
+
+```python
+import os
+import time
+
+import requests
+from openai import OpenAI
+
+LLMLENS_URL = os.environ.get("LLMLENS_URL", "http://localhost:3001")
+LLMLENS_KEY = os.environ["LLMLENS_KEY"]  # llmlens_sk_... with the write scope
+
+client = OpenAI()
+request_body = {
+    "model": "gpt-4o-mini",
+    "messages": [{"role": "user", "content": "Say hello in five words."}],
+}
+
+started = time.time()
+completion = client.chat.completions.create(**request_body)
+
+trace = {
+    "request": request_body,
+    "response": completion.model_dump(mode="json"),
+    "timestamp": int(started * 1000),
+    "durationMs": int((time.time() - started) * 1000),
+    "metadata": {"name": "python-example", "env": "dev", "tags": ["readme", "python"]},
+}
+
+response = requests.post(
+    f"{LLMLENS_URL}/api/traces/openai",
+    json=trace,
+    headers={"Authorization": f"Bearer {LLMLENS_KEY}"},
+    timeout=30,
+)
+response.raise_for_status()
+print(response.json()["id"])
+```
+
+- `metadata.name` is the trace name shown in the list and filterable as "Feature"; `env` is the environment (it defaults to the key's environment when omitted); `tags` are filterable too.
+- The server normalizes the log: the example above comes back with `provider: "openai"`, `model: "gpt-4o-mini"`, a `costUsd` computed from the usage block, and the metadata above.
+- A failed call can be posted with `error: { status, message, code }` instead of `response`.
+- A second post with the same response id returns `409`: the id is the trace id, so a retry does not duplicate a call that was already ingested.
+
 ### Naming calls
 
 Give traces a name (shown in the list and filterable as "Feature"), an environment, tags or a session id - statically with `metadata`, or per call with `context`, e.g. from `AsyncLocalStorage`:
