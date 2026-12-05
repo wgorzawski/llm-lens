@@ -197,23 +197,27 @@ export async function setStarred(id: string, userId: string, starred: boolean): 
   return getTrace(id, userId);
 }
 
+async function deleteTraceSideRows(ids: string[]): Promise<void> {
+  for (const id of ids) {
+    await client.execute({ sql: `DELETE FROM traces_fts WHERE id = ?`, args: [id] });
+    await client.execute({ sql: `DELETE FROM trace_notes WHERE trace_id = ?`, args: [id] });
+  }
+}
+
 export async function deleteTrace(id: string, userId: string): Promise<boolean> {
-  const result = await db
-    .delete(traces)
-    .where(and(eq(traces.id, id), inArray(traces.userId, await visibleUserIds(userId))));
-  await client.execute({ sql: `DELETE FROM traces_fts WHERE id = ?`, args: [id] });
-  return (result.rowsAffected ?? 0) > 0;
+  const deleted = await deleteTraces([id], userId);
+  return deleted > 0;
 }
 
 export async function deleteTraces(ids: string[], userId: string): Promise<number> {
   if (ids.length === 0) return 0;
+  // only ids that were actually removed from the caller's scope get their FTS rows and notes cleaned up
   const result = await db
     .delete(traces)
-    .where(and(inArray(traces.userId, await visibleUserIds(userId)), inArray(traces.id, ids)));
-  for (const id of ids) {
-    await client.execute({ sql: `DELETE FROM traces_fts WHERE id = ?`, args: [id] });
-  }
-  return result.rowsAffected ?? 0;
+    .where(and(inArray(traces.userId, await visibleUserIds(userId)), inArray(traces.id, ids)))
+    .returning({ id: traces.id });
+  await deleteTraceSideRows(result.map((r) => r.id));
+  return result.length;
 }
 
 export async function deleteAllUserTraces(userId: string): Promise<number> {
@@ -546,11 +550,11 @@ export async function getDashboardV2(userId: string, range = "24h"): Promise<Das
   };
 }
 
-export async function listNotes(traceId: string) {
+export async function listNotes(traceId: string, userId: string) {
   return db
     .select()
     .from(traceNotes)
-    .where(eq(traceNotes.traceId, traceId))
+    .where(and(eq(traceNotes.traceId, traceId), inArray(traceNotes.userId, await visibleUserIds(userId))))
     .orderBy(desc(traceNotes.createdAt));
 }
 

@@ -69,7 +69,7 @@ async function ingest(request: FastifyRequest, reply: FastifyReply, result: Pars
     await insertTrace(trace, userId);
   } catch (err) {
     if (String((err as { message?: string })?.message ?? err).includes("UNIQUE")) {
-      return reply.status(409).send({ error: `Trace ${trace.id} already exists` });
+      return reply.status(409).send({ error: "Trace could not be stored" });
     }
     throw err;
   }
@@ -245,7 +245,7 @@ export class TracesController {
   ) {
     const trace = await getTrace(request.params.id, request.user.userId);
     if (!trace) return reply.status(404).send({ error: "Trace not found" });
-    return listNotes(request.params.id);
+    return listNotes(request.params.id, request.user.userId);
   }
 
   @POST("/:id/notes")
