@@ -28,3 +28,25 @@ describe("maskPII", () => {
     expect(masked).toEqual({ id: "a@b.co", messages: [{ content: "me: [email]" }], n: 5 });
   });
 });
+
+describe("maskPII performance", () => {
+  const timeIt = (input: string) => {
+    const start = performance.now();
+    maskPII(input);
+    return performance.now() - start;
+  };
+
+  it("handles 200k chars without '@' in linear time", () => {
+    expect(timeIt("a".repeat(200_000))).toBeLessThan(200);
+  });
+
+  it("handles 200k chars of dotted pieces in linear time", () => {
+    expect(timeIt("a.".repeat(100_000))).toBeLessThan(200);
+    expect(timeIt("a@a.".repeat(50_000))).toBeLessThan(200);
+  });
+
+  it("handles long digit and separator runs in linear time", () => {
+    expect(timeIt("1".repeat(200_000))).toBeLessThan(200);
+    expect(timeIt("1 ".repeat(100_000))).toBeLessThan(200);
+  });
+});
