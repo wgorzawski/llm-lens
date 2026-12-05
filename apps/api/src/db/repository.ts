@@ -115,7 +115,7 @@ export async function insertTrace(
 }
 
 export async function listTraces(opts: ListOptions): Promise<ListResult> {
-  const limit = Math.min(opts.limit ?? 50, 200);
+  const limit = Math.min(Math.max(opts.limit ?? 50, 1), 500);
   const offset = opts.offset ?? 0;
 
   let matchingIds: string[] | undefined;

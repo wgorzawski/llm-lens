@@ -35,33 +35,6 @@
       ]
     },
     {
-      "description": "minor and patch updates of stable (>=1.0) packages merge themselves once CI is green; majors and 0.x stay manual",
-      "matchUpdateTypes": [
-        "minor",
-        "patch",
-        "pin",
-        "digest"
-      ],
-      "matchCurrentVersion": "!/^v?0\\./",
-      "automerge": true
-    },
-    {
-      "matchUpdateTypes": [
-        "lockFileMaintenance"
-      ],
-      "automerge": true
-    },
-    {
-      "matchManagers": [
-        "github-actions"
-      ],
-      "matchUpdateTypes": [
-        "minor",
-        "patch"
-      ],
-      "automerge": true
-    },
-    {
       "description": "engines are minimum supported versions, not pins - and Node/pnpm majors are bumped by hand (.nvmrc, server)",
       "matchDepTypes": [
         "engines"

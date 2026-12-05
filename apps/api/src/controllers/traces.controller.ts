@@ -105,8 +105,10 @@ export class TracesController {
     }>
   ) {
     const userId = request.user.userId;
-    const limit = request.query.limit ? parseInt(request.query.limit, 10) : 50;
-    const offset = request.query.offset ? parseInt(request.query.offset, 10) : 0;
+    const parsedLimit = Number.parseInt(request.query.limit ?? "", 10);
+    const parsedOffset = Number.parseInt(request.query.offset ?? "", 10);
+    const limit = Number.isFinite(parsedLimit) ? Math.min(Math.max(parsedLimit, 1), 500) : 50;
+    const offset = Number.isFinite(parsedOffset) ? Math.max(parsedOffset, 0) : 0;
     const provider = request.query.provider as TraceProvider | undefined;
     const model = request.query.model || undefined;
     const status = TRACE_STATUSES.includes(request.query.status as TraceStatus)
