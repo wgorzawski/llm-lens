@@ -55,9 +55,8 @@ const { page, pending, error, fetchTraces, deleteOne, deleteMany, setStarred } =
   get status() { return filterStatus.value === "all" ? undefined : filterStatus.value; },
   get latency() { return filterLatency.value === "any" ? undefined : filterLatency.value; },
   get from() {
-    return filterRange.value === "custom"
-      ? (customFrom.value ? new Date(customFrom.value).toISOString() : undefined)
-      : rangeToFrom(filterRange.value);
+    if (filterRange.value !== "custom") return rangeToFrom(filterRange.value);
+    return customFrom.value ? new Date(customFrom.value).toISOString() : undefined;
   },
   get to() {
     return filterRange.value === "custom" && customTo.value
