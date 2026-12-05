@@ -271,13 +271,14 @@ export const ANALYST_TOOLS: ToolDef[] = [
 export const analystScripts: Array<() => AgentScript> = [
   () => {
     const rows = [["organic", randInt(380, 520)], ["paid_search", randInt(210, 330)], ["referral", randInt(90, 160)], ["partner", randInt(30, 80)]] as const;
+    const conversion = { organic: 0.12, paid_search: 0.08, referral: 0.21, partner: 0.26 } as const;
     return {
       user: "Which acquisition channels brought in the most signups in the last 4 weeks, and how many converted to paid?",
       turns: [
         { calls: [{ name: "get_schema", input: { tables: ["signups", "subscriptions"] }, result: { signups: ["id", "created_at", "channel", "org_id"], subscriptions: ["org_id", "plan", "started_at", "status"] } }] },
-        { calls: [{ name: "run_sql", input: { query: "SELECT s.channel, count(*) AS signups, count(sub.org_id) AS paid\nFROM signups s\nLEFT JOIN subscriptions sub ON sub.org_id = s.org_id AND sub.plan <> 'trial'\nWHERE s.created_at >= now() - interval '28 days'\nGROUP BY 1 ORDER BY 2 DESC;" }, result: rows.map(([channel, n]) => ({ channel, signups: n, paid: Math.round(n * (channel === "referral" ? 0.21 : channel === "partner" ? 0.26 : channel === "organic" ? 0.12 : 0.08)) })) }] },
+        { calls: [{ name: "run_sql", input: { query: "SELECT s.channel, count(*) AS signups, count(sub.org_id) AS paid\nFROM signups s\nLEFT JOIN subscriptions sub ON sub.org_id = s.org_id AND sub.plan <> 'trial'\nWHERE s.created_at >= now() - interval '28 days'\nGROUP BY 1 ORDER BY 2 DESC;" }, result: rows.map(([channel, n]) => ({ channel, signups: n, paid: Math.round(n * conversion[channel]) })) }] },
       ],
-      final: `| Channel | Signups | Paid | Conversion |\n|---|---|---|---|\n${rows.map(([c, n]) => { const r = c === "referral" ? 0.21 : c === "partner" ? 0.26 : c === "organic" ? 0.12 : 0.08; return `| ${c} | ${n} | ${Math.round(n * r)} | ${Math.round(r * 100)}% |`; }).join("\n")}\n\n**Organic** brings the most signups, but **referral and partner** convert two to three times better. **Paid search** has the weakest conversion (8%) - worth checking the cost per paid customer before increasing that budget.`,
+      final: `| Channel | Signups | Paid | Conversion |\n|---|---|---|---|\n${rows.map(([c, n]) => { const r = conversion[c]; return `| ${c} | ${n} | ${Math.round(n * r)} | ${Math.round(r * 100)}% |`; }).join("\n")}\n\n**Organic** brings the most signups, but **referral and partner** convert two to three times better. **Paid search** has the weakest conversion (8%) - worth checking the cost per paid customer before increasing that budget.`,
     };
   },
   () => ({
