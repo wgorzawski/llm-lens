@@ -3,9 +3,9 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { findUserById, updateUserOrgSlug, listOrgUserIds, privateOrgSlug } from "../db/users.repository";
-import { getOrg, upsertOrg, isOrgSlugTaken, renameOrgEverywhere, updateLogoUrl, deleteOrg, type OrgUpdate } from "../db/orgs.repository";
+import { getOrg, upsertOrg, isOrgSlugTaken, renameOrgEverywhere, updateLogoUrl, dissolveOrg, type OrgUpdate } from "../db/orgs.repository";
 import { deleteAllOrgTraces, getDashboardV2 } from "../db/repository";
-import { clearScopeCache } from "../db/scope";
+import { clearScopeCache, visibleUserIds } from "../db/scope";
 import { UPLOADS_DIR, saveImageUpload, deleteUpload } from "../services/uploads";
 import { roleOf } from "../services/roles";
 import { defaultRetentionDays } from "../services/instance";
@@ -22,7 +22,6 @@ import {
   acceptInvite,
   updateMemberRole,
   removeMember,
-  removeAllOrgMembers,
   type MemberRole,
 } from "../db/org-members.repository";
 
@@ -170,12 +169,8 @@ export class OrgsController {
   async deleteOrganization(request: FastifyRequest, reply: FastifyReply) {
     const user = await findUserById(request.user.userId);
     if (!user) return reply.status(404).send({ error: "User not found" });
-    await deleteAllOrgTraces(user.id);
     // everyone in the org (owner included) gets a fresh private org of their own
-    const orgUsers = await listOrgUserIds(user.org);
-    for (const id of orgUsers) await updateUserOrgSlug(id, privateOrgSlug(id));
-    await removeAllOrgMembers(user.org);
-    await deleteOrg(user.org);
+    await dissolveOrg(user.org, await listOrgUserIds(user.org), await visibleUserIds(user.id));
     clearScopeCache();
     return reply.status(204).send();
   }

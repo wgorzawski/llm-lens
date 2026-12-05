@@ -1,6 +1,8 @@
 import { eq } from "drizzle-orm";
 import { db, orgs, orgMembers, users } from "./index";
 import { defaultRetentionDays } from "../services/instance";
+import { deleteTracesOfUsersTx } from "./repository";
+import { privateOrgSlug } from "./users.repository";
 
 export async function getOrg(slug: string) {
   const rows = await db.select().from(orgs).where(eq(orgs.slug, slug)).limit(1);
@@ -70,5 +72,17 @@ export async function renameOrgEverywhere(oldSlug: string, newSlug: string) {
     await tx.update(users).set({ org: newSlug }).where(eq(users.org, oldSlug));
     await tx.update(orgMembers).set({ orgSlug: newSlug }).where(eq(orgMembers.orgSlug, oldSlug));
     await tx.update(orgs).set({ slug: newSlug }).where(eq(orgs.slug, oldSlug));
+  });
+}
+
+/** Delete an org in one go: its traces, its settings and memberships; every member moves to a fresh private org */
+export async function dissolveOrg(slug: string, memberIds: string[], traceOwnerIds: string[]) {
+  await db.transaction(async (tx) => {
+    await deleteTracesOfUsersTx(tx, traceOwnerIds);
+    for (const id of memberIds) {
+      await tx.update(users).set({ org: privateOrgSlug(id) }).where(eq(users.id, id));
+    }
+    await tx.delete(orgMembers).where(eq(orgMembers.orgSlug, slug));
+    await tx.delete(orgs).where(eq(orgs.slug, slug));
   });
 }
