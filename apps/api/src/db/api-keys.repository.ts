@@ -141,8 +141,6 @@ export async function deleteApiKey(id: string, userId: string): Promise<boolean>
   return (result.rowsAffected ?? 0) > 0;
 }
 
-// ── webhook secret ─────────────────────────────────────────────────────────────
-
 export async function getOrCreateWebhookSecret(orgSlug: string): Promise<string> {
   const row = await client.execute({
     sql: `SELECT webhook_secret FROM orgs WHERE slug = ?`,
