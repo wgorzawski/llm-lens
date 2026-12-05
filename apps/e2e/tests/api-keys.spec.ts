@@ -1,5 +1,20 @@
 import { test, expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { register, waitForApi } from "./helpers";
+
+async function createKey(page: Page, name: string) {
+  await page.getByRole("button", { name: /Create new key/ }).click();
+  await page.getByPlaceholder("server-prod").fill(name);
+  await Promise.all([
+    waitForApi(page, "POST", "/keys"),
+    page.getByRole("button", { name: "Generate key" }).click(),
+  ]);
+}
+
+async function closeCreateModal(page: Page) {
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.locator(".modal")).toHaveCount(0);
+}
 
 test.describe("API keys page (/keys)", () => {
   test("navigates to /keys when API keys is clicked in sidebar", async ({ page }) => {
@@ -9,8 +24,8 @@ test.describe("API keys page (/keys)", () => {
     await page.waitForURL("**/keys", { timeout: 8_000 });
     await page.waitForLoadState("networkidle");
 
-    await expect(page.locator(".keys-title")).toBeVisible({ timeout: 5_000 });
-    await expect(page.locator(".keys-title")).toHaveText("API keys");
+    await expect(page.locator(".ak-title")).toBeVisible({ timeout: 5_000 });
+    await expect(page.locator(".ak-title")).toHaveText("API keys");
     expect(page.url()).toContain("/keys");
   });
 
@@ -18,11 +33,10 @@ test.describe("API keys page (/keys)", () => {
     await register(page);
     await page.goto("/keys", { waitUntil: "networkidle" });
 
-    await page.locator(".keys-name-input").fill("production");
-    await page.locator(".create-btn").click();
+    await createKey(page, "production");
 
-    await expect(page.locator(".keys-reveal")).toBeVisible({ timeout: 5_000 });
-    const keyText = await page.locator(".keys-reveal-val code").textContent();
+    await expect(page.getByText("This is the only time you'll see the full token")).toBeVisible({ timeout: 5_000 });
+    const keyText = await page.locator(".created-token code").textContent();
     expect(keyText).toBeTruthy();
     expect(keyText!.length).toBeGreaterThan(10);
   });
@@ -31,24 +45,26 @@ test.describe("API keys page (/keys)", () => {
     await register(page);
     await page.goto("/keys", { waitUntil: "networkidle" });
 
-    await page.locator(".keys-name-input").fill("staging");
-    await page.locator(".create-btn").click();
+    await createKey(page, "staging");
+    await closeCreateModal(page);
 
-    await expect(page.locator(".key-row")).toHaveCount(1, { timeout: 5_000 });
-    await expect(page.locator(".key-name")).toHaveText("staging");
+    await expect(page.locator(".ak-row")).toHaveCount(1, { timeout: 5_000 });
+    await expect(page.locator(".ak-row").getByText("staging", { exact: true })).toBeVisible();
   });
 
   test("revokes an API key", async ({ page }) => {
     await register(page);
     await page.goto("/keys", { waitUntil: "networkidle" });
 
-    await page.locator(".keys-name-input").fill("to-revoke");
-    await page.locator(".create-btn").click();
-    await expect(page.locator(".key-row")).toHaveCount(1, { timeout: 5_000 });
+    await createKey(page, "to-revoke");
+    await closeCreateModal(page);
+    await expect(page.locator(".ak-row")).toHaveCount(1, { timeout: 5_000 });
 
-    await page.locator("button[title='Revoke']").first().click();
-    await expect(page.locator(".key-row")).toHaveCount(0, { timeout: 5_000 });
-    await expect(page.locator(".keys-empty")).toBeVisible({ timeout: 5_000 });
+    page.once("dialog", (d) => void d.accept());
+    await page.locator("button[title='More']").first().click();
+    await page.locator(".ctx-item", { hasText: "Revoke key" }).click();
+    await expect(page.locator(".ak-row")).toHaveCount(0, { timeout: 5_000 });
+    await expect(page.getByText("No matching keys")).toBeVisible({ timeout: 5_000 });
   });
 
   test("can create multiple keys", async ({ page }) => {
@@ -56,25 +72,19 @@ test.describe("API keys page (/keys)", () => {
     await page.goto("/keys", { waitUntil: "networkidle" });
 
     for (const name of ["key-one", "key-two"]) {
-      await page.locator(".keys-name-input").fill(name);
-      await Promise.all([
-        waitForApi(page, "POST", "/keys"),
-        page.locator(".create-btn").click(),
-      ]);
+      await createKey(page, name);
+      await closeCreateModal(page);
     }
 
-    await expect(page.locator(".key-row")).toHaveCount(2, { timeout: 5_000 });
+    await expect(page.locator(".ak-row")).toHaveCount(2, { timeout: 5_000 });
   });
 
   test("key is persisted after navigating away and back", async ({ page }) => {
     await register(page);
     await page.goto("/keys", { waitUntil: "networkidle" });
 
-    await page.locator(".keys-name-input").fill("persistent");
-    await Promise.all([
-      waitForApi(page, "POST", "/keys"),
-      page.locator(".create-btn").click(),
-    ]);
+    await createKey(page, "persistent");
+    await closeCreateModal(page);
 
     // Navigate to home and back
     await page.locator(".sb-item", { hasText: "Traces" }).click();
@@ -85,6 +95,6 @@ test.describe("API keys page (/keys)", () => {
     await page.waitForURL("**/keys", { timeout: 5_000 });
     await page.waitForLoadState("networkidle");
 
-    await expect(page.locator(".key-row")).toHaveCount(1, { timeout: 5_000 });
+    await expect(page.locator(".ak-row")).toHaveCount(1, { timeout: 5_000 });
   });
 });

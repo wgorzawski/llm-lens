@@ -50,7 +50,7 @@ test.describe("Traces — latency filter", () => {
     await expect(page.locator(".list-row:not(.head)")).toHaveCount(2, { timeout: 8_000 });
 
     await page.locator(".chip", { hasText: "Latency" }).first().click();
-    await page.locator(".menu-item", { hasText: "Slow" }).click();
+    await page.getByRole("option", { name: "Slow", exact: false }).filter({ hasNotText: "Very" }).click();
 
     await expect(page.locator(".list-row:not(.head)")).toHaveCount(1, { timeout: 8_000 });
   });

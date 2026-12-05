@@ -99,7 +99,7 @@ test.describe("Settings — Org logo upload", () => {
     await page.locator(".set-nav-item", { hasText: "Organization" }).click();
     await page.waitForLoadState("networkidle");
 
-    const fileInput = page.locator('input[type="file"][accept*="svg"]').first();
+    const fileInput = page.locator('input[type="file"][accept*="png"]').first();
     await fileInput.setInputFiles({
       name: "logo.png",
       mimeType: "image/png",
@@ -116,7 +116,7 @@ test.describe("Settings — Org logo upload", () => {
     await page.locator(".set-nav-item", { hasText: "Organization" }).click();
     await page.waitForLoadState("networkidle");
 
-    const fileInput = page.locator('input[type="file"][accept*="svg"]').first();
+    const fileInput = page.locator('input[type="file"][accept*="png"]').first();
     await fileInput.setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: TINY_PNG });
     await expect(page.locator(".org-logo img")).toBeVisible({ timeout: 5_000 });
 
@@ -182,11 +182,11 @@ test.describe("Settings — PagerDuty integration", () => {
     await page.locator("text=Notifications").click();
     await page.waitForLoadState("networkidle");
 
-    const keyInput = page.locator('input[placeholder*="PagerDuty"]');
-    await keyInput.fill("test-pagerduty-key-abc123");
-    await page.locator("button", { hasText: "Save" }).last().click();
+    const pdRow = page.locator(".set-row", { hasText: "PagerDuty" });
+    await pdRow.getByPlaceholder("Integration key").fill("test-pagerduty-key-abc123");
+    await pdRow.getByRole("button", { name: "Save" }).click();
 
-    await expect(page.locator(".kpill.ok").last()).toBeVisible({ timeout: 5_000 });
+    await expect(pdRow.locator(".kpill.ok")).toBeVisible({ timeout: 5_000 });
   });
 
   test("persists PagerDuty key after reload", async ({ page }) => {
@@ -195,17 +195,18 @@ test.describe("Settings — PagerDuty integration", () => {
     await page.locator("text=Notifications").click();
     await page.waitForLoadState("networkidle");
 
-    await page.locator('input[placeholder*="PagerDuty"]').fill("my-pd-key-xyz");
+    const pdRow = page.locator(".set-row", { hasText: "PagerDuty" });
+    await pdRow.getByPlaceholder("Integration key").fill("my-pd-key-xyz");
     await Promise.all([
       waitForApi(page, "PATCH", "/users/me/preferences"),
-      page.locator("button", { hasText: "Save" }).last().click(),
+      pdRow.getByRole("button", { name: "Save" }).click(),
     ]);
 
     await page.reload({ waitUntil: "networkidle" });
     await page.locator("text=Notifications").click();
     await page.waitForLoadState("networkidle");
 
-    await expect(page.locator(".kpill.ok").last()).toBeVisible({ timeout: 5_000 });
+    await expect(page.locator(".set-row", { hasText: "PagerDuty" }).locator(".kpill.ok")).toBeVisible({ timeout: 5_000 });
   });
 
   test("disconnects PagerDuty and hides connected badge", async ({ page }) => {
@@ -214,14 +215,19 @@ test.describe("Settings — PagerDuty integration", () => {
     await page.locator("text=Notifications").click();
     await page.waitForLoadState("networkidle");
 
-    await page.locator('input[placeholder*="PagerDuty"]').fill("pd-key-to-remove");
+    const pdRow = page.locator(".set-row", { hasText: "PagerDuty" });
+    await pdRow.getByPlaceholder("Integration key").fill("pd-key-to-remove");
     await Promise.all([
       waitForApi(page, "PATCH", "/users/me/preferences"),
-      page.locator("button", { hasText: "Save" }).last().click(),
+      pdRow.getByRole("button", { name: "Save" }).click(),
+    ]);
+    await expect(pdRow.locator(".kpill.ok")).toBeVisible({ timeout: 5_000 });
+
+    await Promise.all([
+      waitForApi(page, "PATCH", "/users/me/preferences"),
+      pdRow.locator("button.danger", { hasText: "Disconnect" }).click(),
     ]);
 
-    await page.locator("button.danger", { hasText: "Disconnect" }).last().click();
-
-    await expect(page.locator(".kpill.ok").last()).not.toBeVisible({ timeout: 5_000 });
+    await expect(pdRow.locator(".kpill.ok")).not.toBeVisible({ timeout: 5_000 });
   });
 });

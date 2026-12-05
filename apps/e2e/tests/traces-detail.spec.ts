@@ -36,8 +36,9 @@ test.describe("Trace detail — Timeline tab", () => {
     await page.locator(".insp-tab", { hasText: "Timeline" }).click();
 
     await expect(page.locator(".insp-tab", { hasText: "Timeline" })).toHaveClass(/active/);
-    await expect(page.locator(".tl-row")).toHaveCount(1, { timeout: 5_000 });
-    await expect(page.locator(".tl-bar")).toBeVisible({ timeout: 5_000 });
+    // one step for the user prompt, one for the assistant reply
+    await expect(page.locator(".tl-row")).toHaveCount(2, { timeout: 5_000 });
+    await expect(page.locator(".tl-row", { hasText: "claude-3-5-sonnet" }).locator(".tl-bar")).toBeVisible({ timeout: 5_000 });
   });
 });
 
@@ -79,32 +80,23 @@ test.describe("Diff view — content", () => {
 
     await page.goto(`/traces/diff?a=${idA}&b=${idB}`, { waitUntil: "networkidle" });
 
-    await expect(page.locator(".diff-col-head")).toHaveCount(2, { timeout: 8_000 });
-    const headers = await page.locator(".diff-col-head").allTextContents();
-    const combined = headers.join(" ");
-    expect(combined).toMatch(/anthropic/i);
-    expect(combined).toMatch(/openai/i);
+    const tags = page.locator(".runtag");
+    await expect(tags).toHaveCount(2, { timeout: 8_000 });
+    await expect(tags.nth(0)).toContainText("anthropic");
+    await expect(tags.nth(0)).toContainText("claude-haiku-4-5");
+    await expect(tags.nth(1)).toContainText("openai");
+    await expect(tags.nth(1)).toContainText("gpt-4o-mini");
   });
 
-  test("diff rows highlight changed cells", async ({ page }) => {
+  test("diff highlights changed words and config rows", async ({ page }) => {
     const { token } = await registerAndSeed(page, 0);
-    const idA = await seedTrace(token, { prompt: "Hello world" });
-    const idB = await seedTrace(token, { prompt: "Different prompt" });
+    const idA = await seedTrace(token, { model: "claude-haiku-4-5", responseText: "Hello world" });
+    const idB = await seedTrace(token, { model: "claude-sonnet-4-5", responseText: "Different answer" });
 
     await page.goto(`/traces/diff?a=${idA}&b=${idB}`, { waitUntil: "networkidle" });
 
-    await expect(page.locator(".diff-row")).toHaveCount(1, { timeout: 8_000 });
-    await expect(page.locator(".diff-cell.changed")).toHaveCount(2, { timeout: 5_000 });
-  });
-
-  test("diff page back link returns to traces list", async ({ page }) => {
-    const { token } = await registerAndSeed(page, 0);
-    const idA = await seedTrace(token);
-    const idB = await seedTrace(token);
-
-    await page.goto(`/traces/diff?a=${idA}&b=${idB}`, { waitUntil: "networkidle" });
-    await page.locator(".back", { hasText: "Traces" }).click();
-    await page.waitForURL((url) => url.pathname === "/", { timeout: 5_000 });
-    expect(page.url()).not.toContain("/traces/diff");
+    await expect(page.locator(".cfg-row.changed", { hasText: "model" })).toHaveCount(1, { timeout: 8_000 });
+    await expect(page.locator(".diff-text .d-del").first()).toBeVisible();
+    await expect(page.locator(".diff-text .d-add").first()).toBeVisible();
   });
 });

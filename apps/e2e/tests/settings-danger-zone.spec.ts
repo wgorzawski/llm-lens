@@ -84,11 +84,11 @@ test.describe("Settings — Danger zone: Wipe all traces", () => {
     await page.locator("input.mono").first().fill(slug);
     await page.locator("button", { hasText: "Delete all traces" }).click();
 
-    await expect(page.locator(".set-saved").last()).toBeVisible({ timeout: 6_000 });
+    await expect(page.getByText("All traces deleted")).toBeVisible({ timeout: 6_000 });
 
     // Navigate to trace list and confirm it's empty
     await page.goto("/", { waitUntil: "networkidle" });
-    await expect(page.locator(".list-row:not(.head)")).toHaveCount(0, { timeout: 5_000 });
+    await expect(page.getByText("No traces yet")).toBeVisible({ timeout: 5_000 });
   });
 
   test("collapses wipe form on cancel", async ({ page }) => {

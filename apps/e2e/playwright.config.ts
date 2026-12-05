@@ -34,6 +34,7 @@ export default defineConfig({
         JWT_SECRET: process.env["JWT_SECRET"] ?? "e2e-test-secret",
         DATABASE_URL: process.env["E2E_DATABASE_URL"] ?? "file:./test-smoke.db",
         AUTH_RATE_LIMIT_MAX: "1000",
+        FRONTEND_URL: BASE_URL,
       },
     },
     {

@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 export const API_BASE = process.env.E2E_API_URL
   ? `${process.env.E2E_API_URL}/api`
@@ -35,7 +35,7 @@ export async function getToken(page: Page): Promise<string> {
 
 export async function seedTrace(
   token: string,
-  opts: { model?: string; prompt?: string; provider?: "anthropic" | "openai"; durationMs?: number; status?: "ok" | "warn" | "error" } = {},
+  opts: { model?: string; prompt?: string; responseText?: string; provider?: "anthropic" | "openai"; durationMs?: number; status?: "ok" | "warn" | "error" } = {},
 ) {
   const uid = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
   const provider = opts.provider ?? "anthropic";
@@ -61,7 +61,7 @@ export async function seedTrace(
         model,
         choices: [{
           index: 0,
-          message: { role: "assistant", content: "Hello! How can I help?" },
+          message: { role: "assistant", content: opts.responseText ?? "Hello! How can I help?" },
           finish_reason: "stop",
         }],
         usage: { prompt_tokens: 7, completion_tokens: 10, total_tokens: 17 },
@@ -83,7 +83,7 @@ export async function seedTrace(
         id: anthropicId,
         type: "message",
         role: "assistant",
-        content: [{ type: "text", text: "Hello! How can I help you today?" }],
+        content: [{ type: "text", text: opts.responseText ?? "Hello! How can I help you today?" }],
         model,
         stop_reason: "end_turn",
         stop_sequence: null,
@@ -108,6 +108,14 @@ export async function seedTrace(
   return data.id;
 }
 
+// The traces page defaults to the cards view; most tests assert on list rows.
+// The choice is stored in a cookie, so it survives reloads and navigation.
+export async function showListView(page: Page) {
+  const listBtn = page.locator(".segmented button", { hasText: "List" });
+  await listBtn.click();
+  await expect(listBtn).toHaveClass(/active/);
+}
+
 export async function registerAndSeed(page: Page, count = 2) {
   const { email, password } = await register(page);
   const token = await getToken(page);
@@ -115,6 +123,7 @@ export async function registerAndSeed(page: Page, count = 2) {
   for (let i = 0; i < count; i++) {
     ids.push(await seedTrace(token, { prompt: `Test prompt ${i + 1}` }));
   }
+  await showListView(page);
   await page.reload({ waitUntil: "networkidle" });
   return { email, password, token, ids };
 }
