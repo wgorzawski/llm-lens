@@ -42,19 +42,19 @@ pending.value = false;
 async function changeA(id: string) {
   aId.value = id;
   traceA.value = await loadTrace(id);
-  router.replace({ query: { ...route.query, a: id } });
+  await router.replace({ query: { ...route.query, a: id } });
 }
 async function changeB(id: string) {
   bId.value = id;
   traceB.value = await loadTrace(id);
-  router.replace({ query: { ...route.query, b: id } });
+  await router.replace({ query: { ...route.query, b: id } });
 }
 function swapAB() {
   const oldA = aId.value, oldB = bId.value;
   const tA = traceA.value, tB = traceB.value;
   aId.value = oldB; bId.value = oldA;
   traceA.value = tB; traceB.value = tA;
-  router.replace({ query: { ...route.query, a: oldB, b: oldA } });
+  void router.replace({ query: { ...route.query, a: oldB, b: oldA } });
 }
 
 const pickerAOpen = ref(false);

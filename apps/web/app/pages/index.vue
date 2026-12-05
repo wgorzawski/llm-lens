@@ -80,8 +80,8 @@ watch(
   [filterProvider, filterModel, filterStatus, filterLatency, sort, filterName, filterEnv, filterSession, debouncedQuery],
   () => fetchTraces(0),
 );
-watch(filterRange, () => { if (filterRange.value !== "custom") fetchTraces(0); });
-watch([customFrom, customTo], () => { if (filterRange.value === "custom") fetchTraces(0); });
+watch(filterRange, () => { if (filterRange.value !== "custom") void fetchTraces(0); });
+watch([customFrom, customTo], () => { if (filterRange.value === "custom") void fetchTraces(0); });
 watch(() => route.query.sessionId, (v) => { filterSession.value = typeof v === "string" ? v : ""; });
 function clearSession() {
   filterSession.value = "";
@@ -119,14 +119,14 @@ const pageNumbers = computed<Array<number | null>>(() => {
   return pages;
 });
 
-function goToPage(p: number) { fetchTraces((p - 1) * page.value.limit); }
+function goToPage(p: number) { void fetchTraces((p - 1) * page.value.limit); }
 
 function toggleSelect(id: string) {
   selected.value = toggleInSet(selected.value, id);
 }
 
 function openTrace(id: string) {
-  navigateTo(`/traces/${id}`);
+  void navigateTo(`/traces/${id}`);
 }
 
 const toast = useToast();
@@ -167,7 +167,7 @@ function exportSelected() {
 
 function compareDiff() {
   const [a, b] = [...selected.value];
-  if (a && b) navigateTo(`/traces/diff?a=${a}&b=${b}`);
+  if (a && b) void navigateTo(`/traces/diff?a=${a}&b=${b}`);
 }
 
 const providerOptions = [

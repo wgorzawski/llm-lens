@@ -58,7 +58,7 @@ async function submit() {
 }
 
 function onKeydown(e: KeyboardEvent) {
-  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') submit()
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') void submit()
 }
 </script>
 

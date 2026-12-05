@@ -88,7 +88,7 @@ async function submitTwoFactor() {
 
 function onKeydown(e: KeyboardEvent) {
   if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-    if (pendingToken.value) submitTwoFactor(); else submit();
+    if (pendingToken.value) void submitTwoFactor(); else void submit();
   }
 }
 </script>

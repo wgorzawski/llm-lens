@@ -39,7 +39,7 @@ async function onReplay() {
 }
 
 function onDiff() {
-  navigateTo(`/?select=${id}`);
+  void navigateTo(`/?select=${id}`);
 }
 
 const { blockedInDemo } = useDemoGuard();
