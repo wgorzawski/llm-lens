@@ -4,14 +4,12 @@ import { fmtMs, fmtUsd } from "~/utils/trace-format";
 
 definePageMeta({ layout: "app" });
 
-// ── routing ─────────────────────────────────────────────────────────────────
 const route  = useRoute();
 const router = useRouter();
 
 const aId = ref(String(route.query.a ?? ""));
 const bId = ref(String(route.query.b ?? ""));
 
-// ── fetch ────────────────────────────────────────────────────────────────────
 const { apiFetch } = useApiFetch();
 
 const traceA   = ref<UnifiedTrace | null>(null);
@@ -59,16 +57,13 @@ function swapAB() {
   router.replace({ query: { ...route.query, a: oldB, b: oldA } });
 }
 
-// ── picker dropdowns ─────────────────────────────────────────────────────────
 const pickerAOpen = ref(false);
 const pickerBOpen = ref(false);
 const pickerWrap  = useTemplateRef("pickerWrap");
 onClickOutside(pickerWrap, () => { pickerAOpen.value = false; pickerBOpen.value = false; });
 
-// ── view toggle ───────────────────────────────────────────────────────────────
 const view = ref<"split" | "unified">("split");
 
-// ── trace utilities ───────────────────────────────────────────────────────────
 function lastAssistantText(t: UnifiedTrace): string {
   const msgs = t.messages.filter((m) => m.role === "assistant");
   const last  = msgs[msgs.length - 1];
@@ -88,7 +83,7 @@ function shortDate(iso: string): string {
   return new Date(iso).toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
-// ── LCS word-level diff ──────────────────────────────────────────────────────
+// Word-level diff via longest common subsequence
 interface DiffTok { t: string; s: "same" | "add" | "del" }
 
 function tokenize(text: string): string[] {
@@ -130,7 +125,6 @@ function renderDiff(diff: DiffTok[], side?: "a" | "b"): string {
   }).join("");
 }
 
-// ── derived diffs ─────────────────────────────────────────────────────────────
 const respDiff = computed(() =>
   traceA.value && traceB.value
     ? diffTokens(lastAssistantText(traceA.value), lastAssistantText(traceB.value))
@@ -151,7 +145,6 @@ const delW = computed(() =>
   sysDiff.value.filter((d) => d.s === "del" && !isWs(d.t)).length,
 );
 
-// ── scoreboard ────────────────────────────────────────────────────────────────
 function pctDelta(a: number | undefined, b: number | undefined) {
   if (!a || !b) return null;
   return ((b - a) / a) * 100;
@@ -185,7 +178,6 @@ function deltaTone(cell: ScoreCell): string {
   return better ? "good" : "bad";
 }
 
-// ── config diff rows ──────────────────────────────────────────────────────────
 const configRows = computed(() => {
   const A = traceA.value, B = traceB.value;
   if (!A || !B) return [];
@@ -200,7 +192,6 @@ const configRows = computed(() => {
   ].map((r) => ({ ...r, changed: String(r.av) !== String(r.bv) }));
 });
 
-// ── header summary ───────────────────────────────────────────────────────────
 const costDelta  = computed(() => traceA.value && traceB.value ? pctDelta(traceA.value.metadata.costUsd, traceB.value.metadata.costUsd) : null);
 const latDelta   = computed(() => traceA.value && traceB.value ? pctDelta(traceA.value.metadata.durationMs, traceB.value.metadata.durationMs) : null);
 const modelShift = computed(() => {
@@ -215,7 +206,6 @@ const modelShift = computed(() => {
 <template>
   <div ref="pickerWrap" class="content">
 
-    <!-- ── header ──────────────────────────────────────────────────────────── -->
     <div class="content-header">
       <div class="content-title-row">
         <div class="content-title">Compare &amp; diff</div>
@@ -239,7 +229,6 @@ const modelShift = computed(() => {
       </div>
     </div>
 
-    <!-- ── subbar ──────────────────────────────────────────────────────────── -->
     <div class="subbar cmp-subbar">
       <!-- picker A -->
       <div class="rp" style="position:relative">
@@ -299,7 +288,6 @@ v-for="c in candidates" :key="c.id"
       <button class="chip"><AppIcon name="docs" :size="11" /> Export</button>
     </div>
 
-    <!-- ── states ─────────────────────────────────────────────────────────── -->
     <div v-if="pending"  class="cmp-state">Loading…</div>
     <div v-else-if="loadErr" class="cmp-state err">{{ loadErr }}</div>
     <div v-else-if="!traceA && !traceB" class="cmp-empty">
@@ -308,7 +296,6 @@ v-for="c in candidates" :key="c.id"
       <div class="cmp-empty-sub">Use the dropdowns above or navigate here from a trace detail page.</div>
     </div>
 
-    <!-- ── main body ──────────────────────────────────────────────────────── -->
     <template v-else-if="traceA && traceB">
       <div class="cmp-body">
 
@@ -336,7 +323,6 @@ v-for="c in candidates" :key="c.id"
         <!-- two-column layout -->
         <div class="cmp-cols">
 
-          <!-- ── left column ─────────────────────────────────────────────── -->
           <div class="cmp-left">
 
             <!-- config diff -->
@@ -421,7 +407,6 @@ v-for="c in candidates" :key="c.id"
 
           </div><!-- end cmp-left -->
 
-          <!-- ── right column (hero) ─────────────────────────────────────── -->
           <div class="cmp-right">
             <div class="cmp-panel hero">
               <div class="cmp-panel-head">
