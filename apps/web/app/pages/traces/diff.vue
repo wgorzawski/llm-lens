@@ -121,15 +121,11 @@ function diffTokens(aStr: string, bStr: string): DiffTok[] {
 
 function isWs(t: string) { return /^\s+$/.test(t); }
 
-function esc(s: string) {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
 function renderDiff(diff: DiffTok[], side?: "a" | "b"): string {
   return diff.map((d) => {
     if (side === "a" && d.s === "add") return "";
     if (side === "b" && d.s === "del") return "";
-    const txt = esc(d.t).replace(/\n/g, "<br>");
+    const txt = escHtml(d.t).replace(/\n/g, "<br>");
     if (isWs(d.t)) return txt;
     if (d.s === "add") return `<span class="d-add">${txt}</span>`;
     if (d.s === "del") return `<span class="d-del">${txt}</span>`;
