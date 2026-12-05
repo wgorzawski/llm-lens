@@ -131,7 +131,6 @@ function relativeTime(iso: string): string {
 </script>
 
 <template>
-  <!-- ── Password ── -->
   <section class="set-section">
     <div class="set-section-head"><div>
       <div class="set-section-title">Password</div>
@@ -160,7 +159,6 @@ function relativeTime(iso: string): string {
     </div>
   </section>
 
-  <!-- ── 2FA ── -->
   <section class="set-section">
     <div class="set-section-head"><div>
       <div class="set-section-title">Two-factor authentication</div>
@@ -228,7 +226,6 @@ function relativeTime(iso: string): string {
     </div>
   </section>
 
-  <!-- ── Sessions ── -->
   <section class="set-section">
     <div class="set-section-head"><div>
       <div class="set-section-title">Active sessions</div>
