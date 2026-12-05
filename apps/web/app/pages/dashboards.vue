@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { UnifiedTrace } from "@llm-lens/types";
+import { extractMessageSnippet } from "@llm-lens/parsers";
 definePageMeta({ layout: "app" });
 
 const { stats, range, pending, fetchStats } = useDashboard();
@@ -217,11 +218,7 @@ function topMetric(t: UnifiedTrace): { label: string; cls: string } {
 }
 
 function traceSnippet(t: UnifiedTrace): string {
-  const msgs = t.messages as Array<{ role: string; content: unknown }>;
-  const user = msgs.find((m) => m.role === "user");
-  const c = user?.content;
-  const text = typeof c === "string" ? c : Array.isArray(c) ? (c[0] as { text?: string })?.text ?? "" : "";
-  return text.slice(0, 60) || t.metadata.model;
+  return extractMessageSnippet(t.messages, 60) || t.metadata.model;
 }
 
 // ── sparkline ─────────────────────────────────────────────────────────────────
