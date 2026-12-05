@@ -99,18 +99,20 @@ const features = computed(() =>
   apiKey: process.env.<span class="str">LLMLENS_API_KEY</span>,
 }) <span class="com">// every call is now captured</span></pre>
 
-        <!-- python -->
-        <pre v-else class="term-pre"><span class="com"># pip install llm-lens (coming soon)</span>
-<span class="cmd">import</span> requests, json
+		<!-- python -->
+		<pre v-else class="term-pre"><span class="com"># Send an OpenAI call to LLM Lens</span>
+	<span class="cmd">import</span> os, time, requests
+	<span class="cmd">from</span> openai <span class="cmd">import</span> OpenAI
 
-<span class="cmd">with</span> <span class="out">open</span>(<span class="str">"trace.json"</span>) <span class="cmd">as</span> f:
-    data = json.<span class="out">load</span>(f)
+	request = {<span class="str">"model"</span>: <span class="str">"gpt-4o-mini"</span>, <span class="str">"messages"</span>: [{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: <span class="str">"Hello"</span>}]}
+	started = time.<span class="out">perf_counter</span>()
+	response = OpenAI().chat.completions.<span class="out">create</span>(**request)
 
-requests.<span class="out">post</span>(
-    <span class="str">"http://localhost:3001/api/traces/openai"</span>,
-    json=data,
-    headers={<span class="str">"Authorization"</span>: <span class="str">f"Bearer {apiKey}"</span>}
-)</pre>
+	requests.<span class="out">post</span>(
+	    <span class="str">"http://localhost:3001/api/traces/openai"</span>,
+	    json={<span class="str">"request"</span>: request, <span class="str">"response"</span>: response.<span class="out">model_dump</span>(), <span class="str">"durationMs"</span>: <span class="out">round</span>((time.<span class="out">perf_counter</span>() - started) * 1000)},
+	    headers={<span class="str">"Authorization"</span>: <span class="str">"Bearer llmlens_sk_…"</span>},
+	)</pre>
 
       </div>
     </div>
