@@ -30,6 +30,11 @@ function envShort(env: string): string {
   return "dev";
 }
 
+function newKeyMaterial(prefix: string): { raw: string; keyHash: string; tail: string } {
+  const raw = `${prefix}${randomBytes(24).toString("base64url")}`;
+  return { raw, keyHash: hashKey(raw), tail: raw.slice(-4) };
+}
+
 function rowToPublic(r: ApiKeyRow): ApiKeyPublic {
   let scopes: string[];
   try { scopes = JSON.parse(r.scopes); } catch { scopes = ["read", "write"]; }
@@ -54,9 +59,7 @@ export async function createApiKey(
 ): Promise<CreateApiKeyResult> {
   const id = crypto.randomUUID();
   const prefix = `llmlens_sk_${envShort(env)}_`;
-  const raw = `${prefix}${randomBytes(24).toString("base64url")}`;
-  const keyHash = hashKey(raw);
-  const tail = raw.slice(-4);
+  const { raw, keyHash, tail } = newKeyMaterial(prefix);
 
   await db.insert(apiKeys).values({
     id, userId, name, keyHash,
@@ -108,9 +111,7 @@ export async function rotateApiKey(id: string, userId: string): Promise<CreateAp
   if (!rows[0]) return null;
   const existing = rows[0];
 
-  const raw = `${existing.prefix}${randomBytes(24).toString("base64url")}`;
-  const keyHash = hashKey(raw);
-  const tail = raw.slice(-4);
+  const { raw, keyHash, tail } = newKeyMaterial(existing.prefix);
 
   await db.update(apiKeys).set({ keyHash, tail }).where(eq(apiKeys.id, id));
 
