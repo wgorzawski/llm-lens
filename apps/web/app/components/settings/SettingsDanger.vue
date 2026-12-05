@@ -7,7 +7,6 @@ const orgSlug = computed(() => org.value?.slug ?? "");
 const { blockedInDemo } = useDemoGuard();
 const toast = useToast();
 
-// ── Transfer ownership ────────────────────────────────────────────────────────
 const showTransfer = ref(false);
 const transferEmail = ref("");
 const transferring = ref(false);
@@ -29,7 +28,6 @@ async function doTransfer() {
   }
 }
 
-// ── Wipe traces ───────────────────────────────────────────────────────────────
 const showWipe = ref(false);
 const wipeConfirm = ref("");
 const wiping = ref(false);
@@ -50,7 +48,6 @@ async function doWipe() {
   }
 }
 
-// ── Delete organization ───────────────────────────────────────────────────────
 const showDelete = ref(false);
 const deleteConfirm = ref("");
 const deleting = ref(false);
