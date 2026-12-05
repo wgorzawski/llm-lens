@@ -79,10 +79,6 @@ function lastAssistantText(t: UnifiedTrace): string {
     .join("\n");
 }
 
-function systemPromptText(t: UnifiedTrace): string {
-  return t.metadata.systemPrompt ?? "";
-}
-
 function allToolCalls(t: UnifiedTrace): ToolCall[] {
   return t.messages.flatMap((m) => m.toolCalls ?? []);
 }
@@ -141,7 +137,7 @@ const respDiff = computed(() =>
 );
 const sysDiff = computed(() =>
   traceA.value && traceB.value
-    ? diffTokens(systemPromptText(traceA.value), systemPromptText(traceB.value))
+    ? diffTokens(traceA.value.metadata.systemPrompt ?? "", traceB.value.metadata.systemPrompt ?? "")
     : [],
 );
 
