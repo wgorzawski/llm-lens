@@ -78,5 +78,5 @@ export function traceStatus(t: UnifiedTrace): { ok: boolean; label: string } {
     if (code === 599) return { ok: false, label: "Network error" };
     return { ok: false, label: `${code} ${t.metadata.errorCode ?? "Error"}` };
   }
-  return { ok: code < 400, label: `${code} ${code < 400 ? "OK" : "Error"}` };
+  return { ok: true, label: `${code} OK` };
 }
