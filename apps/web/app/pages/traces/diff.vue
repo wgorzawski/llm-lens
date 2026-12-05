@@ -464,10 +464,10 @@ v-for="c in candidates" :key="c.id"
 </template>
 
 <style scoped>
-/* ── content shell ── */
+/* content shell */
 .content { flex: 1; overflow-y: auto; display: flex; flex-direction: column; padding: 0; }
 
-/* ── header ── */
+/* header */
 .content-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 20px 24px 0; flex-wrap: wrap; flex-shrink: 0; }
 .content-title-row { display: flex; flex-direction: column; gap: 4px; }
 .content-title { font-size: 1rem; font-weight: 600; color: var(--text-0); }
@@ -483,11 +483,11 @@ v-for="c in candidates" :key="c.id"
 .sum-stat .bad  { color: var(--danger); }
 .sum-stat .flat { color: var(--text-1); }
 
-/* ── subbar ── */
+/* subbar */
 .subbar { display: flex; align-items: center; gap: 6px; padding: 10px 24px; background: var(--bg-2); border-bottom: 1px solid var(--border-0); border-top: 1px solid var(--border-0); margin-top: 16px; flex-shrink: 0; }
 .cmp-subbar { flex-wrap: wrap; }
 
-/* ── pickers ── */
+/* pickers */
 .rp { display: flex; align-items: center; gap: 6px; }
 .rp-slot { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; font-size: .62rem; font-weight: 700; flex-shrink: 0; }
 .rp-slot.a { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); }
@@ -522,17 +522,17 @@ v-for="c in candidates" :key="c.id"
 .chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: var(--radius-sm); background: var(--bg-3); border: 1px solid var(--border-1); font-size: .72rem; color: var(--text-1); cursor: pointer; }
 .chip:hover { background: var(--bg-4); }
 
-/* ── states ── */
+/* states */
 .cmp-state { flex: 1; display: flex; align-items: center; justify-content: center; font-size: .80rem; color: var(--text-2); }
 .cmp-state.err { color: var(--danger); }
 .cmp-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 60px 20px; }
 .cmp-empty-title { font-size: .88rem; font-weight: 500; color: var(--text-1); }
 .cmp-empty-sub { font-size: .72rem; color: var(--text-2); text-align: center; max-width: 360px; }
 
-/* ── body ── */
+/* body */
 .cmp-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 18px 24px; }
 
-/* ── scoreboard ── */
+/* scoreboard */
 .scoreboard { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; flex-shrink: 0; }
 @media (max-width: 1100px) { .scoreboard { grid-template-columns: repeat(3, 1fr); } }
 .ms-cell { background: var(--bg-2); border: 1px solid var(--border-0); border-radius: var(--radius-md); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
@@ -546,13 +546,13 @@ v-for="c in candidates" :key="c.id"
 .ms-delta.bad  { color: var(--danger); }
 .ms-delta.flat { color: var(--text-3); }
 
-/* ── cmp columns ── */
+/* cmp columns */
 .cmp-cols { display: grid; grid-template-columns: 320px 1fr; gap: 14px; flex: 1; min-height: 0; }
 @media (max-width: 900px) { .cmp-cols { grid-template-columns: 1fr; } }
 .cmp-left { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .cmp-right { min-width: 0; display: flex; flex-direction: column; }
 
-/* ── panel ── */
+/* panel */
 .cmp-panel { background: var(--bg-2); border: 1px solid var(--border-0); border-radius: var(--radius-md); overflow: hidden; display: flex; flex-direction: column; }
 .cmp-panel.hero { flex: 1; }
 .cmp-panel-head { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--border-0); flex-shrink: 0; flex-wrap: wrap; }
@@ -568,7 +568,7 @@ v-for="c in candidates" :key="c.id"
 
 .resp-meta { font-size: .68rem; color: var(--text-2); font-family: var(--font-mono); white-space: nowrap; }
 
-/* ── config diff table ── */
+/* config diff table */
 .cfg-diff { display: flex; flex-direction: column; gap: 0; }
 .cfg-row { display: grid; grid-template-columns: 90px 1fr 14px 1fr; gap: 6px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--border-0); font-size: .70rem; }
 .cfg-row:last-child { border-bottom: none; }
@@ -580,7 +580,7 @@ v-for="c in candidates" :key="c.id"
 .cfg-arrow { color: var(--text-3); }
 .cfg-eq { font-size: .65rem; color: var(--text-3); text-align: center; }
 
-/* ── tool calls ── */
+/* tool calls */
 .tc-compare { display: flex; flex-direction: column; gap: 4px; }
 .tc-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border-0); }
 .tc-row:last-of-type { border-bottom: none; }
@@ -589,14 +589,14 @@ v-for="c in candidates" :key="c.id"
 .tc-diff { font-size: .65rem; color: var(--warn); white-space: nowrap; }
 .tc-foot { font-size: .68rem; color: var(--text-2); margin-top: 4px; }
 
-/* ── split view ── */
+/* split view */
 .split2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
 .split2.resp { height: 100%; }
 .split-col { display: flex; flex-direction: column; min-width: 0; }
 .split-col.b { border-left: 1px solid var(--border-0); padding-left: 12px; margin-left: -1px; }
 .split-head { font-size: .62rem; font-weight: 700; text-transform: uppercase; color: var(--text-3); letter-spacing: .06em; margin-bottom: 8px; }
 
-/* ── run tag ── */
+/* run tag */
 .runtag { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
 .runtag-slot { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; font-size: .60rem; font-weight: 700; flex-shrink: 0; }
 .runtag-slot.a { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); }
@@ -604,7 +604,7 @@ v-for="c in candidates" :key="c.id"
 .runtag-model { font-size: .68rem; color: var(--text-1); }
 .runtag-meta  { font-size: .62rem; color: var(--text-3); }
 
-/* ── provider badges ── */
+/* provider badges */
 .prov { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-mono); font-size: .62rem; padding: 1px 5px; border-radius: 3px; text-transform: lowercase; }
 .prov::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
 .prov-anthropic { color: var(--provider-anthropic); background: var(--provider-anthropic-bg); }
@@ -612,7 +612,7 @@ v-for="c in candidates" :key="c.id"
 .prov-vercel-ai { color: var(--provider-vercel);    background: var(--provider-vercel-bg); }
 .prov-groq      { color: var(--provider-groq);      background: var(--provider-groq-bg); }
 
-/* ── diff text ── */
+/* diff text */
 .diff-text { font-size: .75rem; line-height: 1.7; white-space: pre-wrap; word-break: break-word; color: var(--text-1); }
 :deep(.d-add) { background: color-mix(in srgb, var(--success) 18%, transparent); color: var(--success); border-radius: 2px; padding: 0 1px; }
 :deep(.d-del) { background: color-mix(in srgb, var(--danger) 18%, transparent);  color: var(--danger);  border-radius: 2px; padding: 0 1px; text-decoration: line-through; }

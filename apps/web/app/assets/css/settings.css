@@ -1,4 +1,4 @@
-/* ── topbar ──────────────────────────────────────────────────────────────── */
+/* topbar */
 .set-topbar {
   height: var(--topbar-h);
   display: flex;
@@ -14,7 +14,7 @@
 .set-crumb-sep  { color: var(--text-3); }
 .set-crumb-cur  { color: var(--text-0); font-weight: 500; }
 
-/* ── settings layout ──────────────────────────────────────────────────────── */
+/* settings layout */
 .set-layout {
   display: grid;
   grid-template-columns: 180px 1fr;
@@ -71,7 +71,7 @@
   gap: 24px;
 }
 
-/* ── section ──────────────────────────────────────────────────────────────── */
+/* section */
 .set-section {
   border: 1px solid var(--border-1);
   border-radius: var(--radius-lg);
@@ -91,7 +91,7 @@
 .set-section-sub   { font-size: 12px; color: var(--text-2); margin-top: 2px; }
 .set-section-body  { display: flex; flex-direction: column; }
 
-/* ── row ──────────────────────────────────────────────────────────────────── */
+/* row */
 .set-row {
   display: flex;
   align-items: center;
@@ -109,7 +109,7 @@
 .set-saved { font-size: 12px; color: var(--success); }
 .static-val { font-size: 12px; color: var(--text-1); }
 
-/* ── field-input ──────────────────────────────────────────────────────────── */
+/* field-input */
 .field-input {
   display: flex;
   align-items: center;
@@ -136,7 +136,7 @@
 .lead  { padding: 0 0 0 10px; color: var(--text-2); font-size: 12px; white-space: nowrap; }
 .trail { padding: 0 6px 0 0; }
 
-/* ── select ───────────────────────────────────────────────────────────────── */
+/* select */
 .s-select {
   background: var(--bg-2);
   border: 1px solid var(--border-1);
@@ -154,7 +154,7 @@
 }
 .s-select:focus { border-color: var(--accent-border); }
 
-/* ── segmented ────────────────────────────────────────────────────────────── */
+/* segmented */
 .segmented {
   display: flex;
   background: var(--bg-2);
@@ -180,7 +180,7 @@
 .segmented button.active { background: var(--bg-4); color: var(--text-0); font-weight: 500; }
 .segmented button:disabled { cursor: default; }
 
-/* ── toggle ───────────────────────────────────────────────────────────────── */
+/* toggle */
 .toggle {
   width: 32px;
   height: 18px;
@@ -213,7 +213,7 @@
   background: #fff;
 }
 
-/* ── buttons ──────────────────────────────────────────────────────────────── */
+/* buttons */
 .s-btn {
   display: inline-flex;
   align-items: center;
@@ -269,7 +269,7 @@
 .icon-btn.xs { width: 22px; height: 22px; }
 .icon-btn:hover { background: var(--bg-3); color: var(--text-0); }
 
-/* ── pills ────────────────────────────────────────────────────────────────── */
+/* pills */
 .kpill {
   display: inline-flex;
   align-items: center;
@@ -289,7 +289,7 @@
 .dot.warn { background: var(--warn); }
 .dot.err  { background: var(--danger); }
 
-/* ── profile ─────────────────────────────────────────────────────────────── */
+/* profile */
 .profile-head {
   display: flex;
   align-items: center;
@@ -313,7 +313,7 @@
 }
 .profile-avatar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-/* ── sessions ────────────────────────────────────────────────────────────── */
+/* sessions */
 .session-list { display: flex; flex-direction: column; }
 .session-row {
   display: flex;
@@ -340,7 +340,7 @@
 .session-meta   { font-size: 11px; color: var(--text-2); margin-top: 2px; font-family: var(--font-mono); }
 .session-time   { font-size: 11px; color: var(--text-2); font-family: var(--font-mono); white-space: nowrap; }
 
-/* ── members ──────────────────────────────────────────────────────────────── */
+/* members */
 .member-table { display: flex; flex-direction: column; }
 .member-head {
   display: grid;
@@ -397,7 +397,7 @@
 .role-member { color: var(--text-1); background: var(--bg-3); border-color: var(--border-1); }
 .role-viewer { color: var(--text-2); background: var(--bg-2); border-color: var(--border-0); }
 
-/* ── billing ──────────────────────────────────────────────────────────────── */
+/* billing */
 .plan-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -444,7 +444,7 @@
 .plan-feats li { font-size: 12px; color: var(--text-1); }
 .plan-feats li::before { content: "✓ "; color: var(--success); }
 
-/* ── usage ────────────────────────────────────────────────────────────────── */
+/* usage */
 .usage-grid { display: flex; flex-direction: column; gap: 0; }
 .usage-row { padding: 12px 20px; border-bottom: 1px solid var(--border-0); }
 .usage-row:last-child { border-bottom: none; }
@@ -462,7 +462,7 @@
 .usage-fill.warn   { background: var(--warn); }
 .usage-fill.danger { background: var(--danger); }
 
-/* ── org logo ─────────────────────────────────────────────────────────────── */
+/* org logo */
 .org-logo {
   width: 32px;
   height: 32px;
@@ -477,7 +477,7 @@
   color: var(--text-0);
 }
 
-/* ── danger zone ──────────────────────────────────────────────────────────── */
+/* danger zone */
 .danger-row {
   display: flex;
   align-items: center;
@@ -490,7 +490,7 @@
 .danger-title { font-size: 12.5px; font-weight: 500; color: var(--text-0); }
 .danger-sub   { font-size: 12px; color: var(--text-2); margin-top: 2px; }
 
-/* ── accent swatches ──────────────────────────────────────────────────────── */
+/* accent swatches */
 .accent-pick { display: flex; gap: 8px; }
 .swatch {
   width: 20px;
@@ -503,7 +503,7 @@
 .swatch:hover { transform: scale(1.15); }
 .swatch.on { border-color: var(--text-0); }
 
-/* ── coming soon badge ─────────────────────────────────────────────────────── */
+/* coming soon badge */
 .cs-badge {
   display: inline-flex;
   align-items: center;
@@ -520,6 +520,6 @@
   flex-shrink: 0;
 }
 
-/* ── utilities ────────────────────────────────────────────────────────────── */
+/* utilities */
 .mono { font-family: var(--font-mono); }
 code.mono { font-family: var(--font-mono); font-size: 11px; background: var(--bg-3); padding: 1px 4px; border-radius: 3px; }

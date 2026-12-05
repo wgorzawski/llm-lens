@@ -467,7 +467,7 @@ const sortOptions = [
 </template>
 
 <style scoped>
-/* ── Topbar ── */
+/* Topbar */
 .topbar {
   height: var(--topbar-h);
   border-bottom: 1px solid var(--border-0);
@@ -512,7 +512,7 @@ const sortOptions = [
 .icon-btn:hover { background: var(--bg-2); color: var(--text-0); }
 .vsep { width: 1px; height: 20px; background: var(--border-1); margin: 0 4px; }
 
-/* ── Subbar ── */
+/* Subbar */
 .subbar {
   height: 42px;
   border-bottom: 1px solid var(--border-0);
@@ -574,7 +574,7 @@ const sortOptions = [
   box-shadow: 0 0 0 1px var(--border-1);
 }
 
-/* ── Content ── */
+/* Content */
 .content {
   flex: 1;
   min-height: 0;
@@ -607,7 +607,7 @@ const sortOptions = [
 }
 .stat-box .val .unit { color: var(--text-2); font-size: 12px; margin: 0 2px; }
 
-/* ── Tip strip ── */
+/* Tip strip */
 .tip-strip {
   display: flex; align-items: center; gap: 10px;
   padding: 8px 12px;
@@ -624,7 +624,7 @@ const sortOptions = [
 .tip-strip .x { margin-left: auto; color: var(--text-3); cursor: pointer; }
 .tip-strip .x:hover { color: var(--text-0); }
 
-/* ── Error strip ── */
+/* Error strip */
 .error-strip {
   margin: 0 20px 12px;
   padding: 10px 14px;
@@ -634,7 +634,7 @@ const sortOptions = [
   font-size: 12px; color: var(--danger);
 }
 
-/* ── Pager ── */
+/* Pager */
 .pager {
   padding: 12px 20px 20px;
   display: flex; align-items: center;
@@ -653,7 +653,7 @@ const sortOptions = [
 .pager-btn.disabled { color: var(--text-3); cursor: not-allowed; }
 .pager-btn.active { background: var(--accent-bg); border-color: var(--accent-border); color: var(--accent); }
 
-/* ── Empty state ── */
+/* Empty state */
 .empty-state {
   display: flex; flex-direction: column; align-items: center;
   padding: 80px 20px; text-align: center;
@@ -668,7 +668,7 @@ const sortOptions = [
   padding: 1px 4px; border-radius: 3px; color: var(--text-0);
 }
 
-/* ── Bulk bar ── */
+/* Bulk bar */
 .bulkbar {
   position: fixed;
   bottom: 12px; left: calc(var(--sidebar-w) + 50%);

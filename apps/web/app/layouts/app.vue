@@ -119,7 +119,7 @@ const sidebarItems2 = [
 </template>
 
 <style scoped>
-/* ── App shell ── */
+/* App shell */
 .app {
   display: grid;
   grid-template-columns: var(--sidebar-w) 1fr;
@@ -135,7 +135,7 @@ const sidebarItems2 = [
   grid-template-columns: 48px 1fr;
 }
 
-/* ── Sidebar ── */
+/* Sidebar */
 .sidebar {
   background: var(--bg-0);
   border-right: 1px solid var(--border-0);
@@ -256,7 +256,7 @@ const sidebarItems2 = [
 .sb-user-name { font-size: 12px; }
 .sb-user-org  { font-size: 10px; color: var(--text-2); }
 
-/* ── Collapse toggle ── */
+/* Collapse toggle */
 .sb-toggle {
   display: flex;
   align-items: center;
@@ -276,7 +276,7 @@ const sidebarItems2 = [
 .sb-toggle:hover { background: var(--bg-2); color: var(--text-1); }
 .collapsed .sb-toggle { justify-content: center; padding: 8px 4px; }
 
-/* ── Main col ── */
+/* Main col */
 .main-col {
   display: flex;
   flex-direction: column;

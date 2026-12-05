@@ -1,4 +1,4 @@
-/* ── Provider badge ── */
+/* Provider badge */
 .prov {
   display: inline-flex; align-items: center; gap: 4px;
   font-family: var(--font-mono); font-size: 10px;
@@ -29,7 +29,7 @@
 .prov-azure-openai { color: var(--provider-azure-openai); background: var(--provider-azure-openai-bg); }
 .model { font-family: var(--font-mono); font-size: 12px; color: var(--text-0); white-space: nowrap; }
 
-/* ── Markers / tags ── */
+/* Markers / tags */
 .markers { display: inline-flex; gap: 4px; align-items: center; }
 .marker {
   display: inline-flex; align-items: center; gap: 3px;
@@ -54,7 +54,7 @@
 .tag.tool { color: var(--warn); border-color: var(--provider-anthropic-bg); }
 .tag.flag { color: var(--danger); border-color: oklch(0.68 0.20 25 / 0.35); }
 
-/* ── Checkbox ── */
+/* Checkbox */
 .cbox {
   width: 14px; height: 14px;
   border: 1px solid var(--border-2);
@@ -72,7 +72,7 @@
   transform: rotate(-45deg) translate(0, -1px);
 }
 
-/* ── Action button ── */
+/* Action button */
 .action-btn {
   width: 22px; height: 22px;
   display: grid; place-items: center;
@@ -80,14 +80,14 @@
 }
 .action-btn:hover { background: var(--bg-3); color: var(--text-0); }
 
-/* ── Dot indicator ── */
+/* Dot indicator */
 .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
 .dot.ok   { background: var(--success); }
 .dot.warn { background: var(--warn); }
 .dot.slow { background: var(--danger); }
 .dot.err  { background: var(--danger); }
 
-/* ── List view ── */
+/* List view */
 .list { display: flex; flex-direction: column; }
 .list-row {
   display: grid;
@@ -123,7 +123,7 @@
 .col-actions { display: flex; gap: 2px; justify-content: flex-end; opacity: 0; transition: opacity 0.1s; }
 .list-row:hover .col-actions { opacity: 1; }
 
-/* ── Table view ── */
+/* Table view */
 .table-wrap { padding: 0 20px 20px; }
 .tbl {
   width: 100%;
@@ -166,7 +166,7 @@
 .latbar.warn { background: var(--warn); }
 .latbar.slow { background: var(--danger); }
 
-/* ── Cards view ── */
+/* Cards view */
 .cards-wrap {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
@@ -217,7 +217,7 @@
 .card-meta .m .v.slow { color: var(--danger); }
 .card-tags { display: flex; gap: 4px; flex-wrap: wrap; }
 
-/* ── Skeleton ── */
+/* Skeleton */
 .sk {
   background: linear-gradient(90deg, var(--bg-2) 0%, var(--bg-3) 50%, var(--bg-2) 100%);
   background-size: 200% 100%;

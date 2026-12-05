@@ -1,6 +1,6 @@
 /* LLM Lens — Dashboard */
 
-/* ── layout ──────────────────────────────────────────────────────────────── */
+/* layout */
 .dash-page-wrap { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
 .dash-subbar {
   display: flex; align-items: center; gap: 6px;
@@ -13,7 +13,7 @@
 .content-title { font-size: 1rem; font-weight: 600; color: var(--text-0); }
 .content-sub { font-size: 0.72rem; color: var(--text-2); }
 
-/* ── chip (filter button) ────────────────────────────────────────────────── */
+/* chip (filter button) */
 .chip {
   display: inline-flex; align-items: center; gap: 5px;
   padding: 4px 10px; border-radius: var(--radius-sm);
@@ -45,7 +45,7 @@
 .dot-run { width: 6px; height: 6px; border-radius: 50%; background: var(--success); animation: blink 1.5s infinite; flex-shrink: 0; }
 @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
 
-/* ── KPI row ─────────────────────────────────────────────────────────────── */
+/* KPI row */
 .kpi-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
 .kpi {
   background: var(--bg-2); border: 1px solid var(--border-0);
@@ -62,12 +62,12 @@
 .kpi-unit { font-size: 0.68rem; color: var(--text-3); }
 .kpi-spark { margin-left: auto; }
 
-/* ── Dashboard grid ──────────────────────────────────────────────────────── */
+/* Dashboard grid */
 .dash-grid { display: grid; gap: 14px; }
 .dash-grid.a { grid-template-columns: 1fr 290px; }
 .dash-grid.b { grid-template-columns: 1fr 1fr; }
 
-/* ── Chart card shell ────────────────────────────────────────────────────── */
+/* Chart card shell */
 .dchart-card {
   background: var(--bg-2); border: 1px solid var(--border-0);
   border-radius: var(--radius-md); padding: 16px 20px;
@@ -84,7 +84,7 @@
 .leg { display: flex; align-items: center; gap: 5px; font-size: 0.70rem; color: var(--text-2); }
 .leg-sw { width: 22px; height: 3px; border-radius: 2px; flex-shrink: 0; }
 
-/* ── Seg tabs ────────────────────────────────────────────────────────────── */
+/* Seg tabs */
 .seg-tabs { display: flex; gap: 1px; background: var(--bg-4); border-radius: var(--radius-sm); padding: 2px; }
 .seg-tabs button {
   font-size: 0.72rem; padding: 3px 9px; border-radius: 3px;
@@ -94,7 +94,7 @@
 .seg-tabs button.active { background: var(--bg-2); color: var(--text-0); }
 .seg-tabs.sm button { font-size: 0.68rem; padding: 2px 7px; }
 
-/* ── Plot area ───────────────────────────────────────────────────────────── */
+/* Plot area */
 .dplot { display: flex; gap: 8px; }
 .dplot-y {
   display: flex; flex-direction: column; justify-content: space-between;
@@ -106,7 +106,7 @@
 .dplot-x { display: flex; justify-content: space-between; padding-top: 4px; }
 .dplot-x span { font-size: 0.62rem; color: var(--text-3); font-family: var(--font-mono); }
 
-/* ── Provider donut ──────────────────────────────────────────────────────── */
+/* Provider donut */
 .donut-wrap { display: flex; align-items: center; gap: 16px; padding: 4px 0; }
 .donut { position: relative; flex-shrink: 0; }
 .donut-track { fill: none; stroke: var(--bg-4); stroke-width: 14; }
@@ -120,7 +120,7 @@
 .dleg-val { font-size: 0.72rem; font-family: var(--font-mono); color: var(--text-0); }
 .dleg-pct { font-size: 0.68rem; color: var(--text-2); width: 30px; text-align: right; }
 
-/* ── Model table ─────────────────────────────────────────────────────────── */
+/* Model table */
 .mtable {}
 .mtable-head {
   display: grid; grid-template-columns: 2fr 70px 70px 70px 110px;
@@ -140,7 +140,7 @@
 .mt-bar { display: block; height: 100%; background: var(--accent); opacity: 0.75; border-radius: 2px; transition: width 0.3s; }
 .mt-cost-val { font-size: 0.72rem; font-family: var(--font-mono); color: var(--text-0); min-width: 40px; text-align: right; }
 
-/* ── Provider badge ──────────────────────────────────────────────────────── */
+/* Provider badge */
 .prov {
   display: inline-flex; align-items: center; border-radius: 3px;
   font-size: 0.62rem; font-weight: 500; padding: 1px 5px; white-space: nowrap; flex-shrink: 0;
@@ -162,13 +162,13 @@
 .prov-lmstudio { color: var(--provider-lmstudio); background: var(--provider-lmstudio-bg); }
 .prov-azure-openai { color: var(--provider-azure-openai); background: var(--provider-azure-openai-bg); }
 
-/* ── Status dot ──────────────────────────────────────────────────────────── */
+/* Status dot */
 .sdot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
 .sdot.ok   { background: var(--success); }
 .sdot.warn { background: var(--warn); }
 .sdot.err  { background: var(--danger); }
 
-/* ── Top traces list ─────────────────────────────────────────────────────── */
+/* Top traces list */
 .toplist { display: flex; flex-direction: column; }
 .top-row {
   display: grid; grid-template-columns: 6px 1fr auto auto; gap: 8px; align-items: center;
@@ -183,7 +183,7 @@
 .top-metric.twarn { color: var(--warn); }
 .top-metric.ok-cost { color: var(--success); }
 
-/* ── Incident feed ───────────────────────────────────────────────────────── */
+/* Incident feed */
 .inc-list { display: flex; flex-direction: column; }
 .inc-row {
   display: grid; grid-template-columns: 38px 90px 1fr auto auto auto; gap: 8px;

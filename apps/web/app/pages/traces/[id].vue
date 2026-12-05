@@ -617,7 +617,7 @@ function downloadJson() {
 </template>
 
 <style scoped>
-/* ── Detail head ── */
+/* Detail head */
 .detail-head {
   padding: 18px 24px 14px;
   border-bottom: 1px solid var(--border-0);
@@ -654,7 +654,7 @@ function downloadJson() {
 .dh-id:hover { color: var(--text-1); border-color: var(--border-2); }
 .dh-actions { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
 
-/* ── Meta strip ── */
+/* Meta strip */
 .trace-error {
   display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 12px;
   border: 1px solid var(--danger); border-radius: 6px; color: var(--danger);
@@ -698,7 +698,7 @@ function downloadJson() {
 .meta-cell .mv.ok   { color: var(--success); }
 .meta-cell .ms { font-size: 10px; color: var(--text-3); font-family: var(--font-mono); }
 
-/* ── Detail body ── */
+/* Detail body */
 .detail-body {
   flex: 1;
   display: grid;
@@ -707,7 +707,7 @@ function downloadJson() {
   overflow: hidden;
 }
 
-/* ── Thread column ── */
+/* Thread column */
 .thread-col {
   overflow-y: auto;
   border-right: 1px solid var(--border-0);
@@ -729,7 +729,7 @@ function downloadJson() {
   content: ""; flex: 1; height: 1px; background: var(--border-0);
 }
 
-/* ── Message row ── */
+/* Message row */
 .msg {
   display: grid;
   grid-template-columns: 28px 1fr 80px;
@@ -785,7 +785,7 @@ function downloadJson() {
 .msg-text.system { background: oklch(0.65 0.15 295 / 0.08); border-color: oklch(0.65 0.15 295 / 0.30); font-family: var(--font-mono); font-size: 12px; font-style: italic; color: var(--text-1); }
 .msg-text :deep(strong) { font-weight: 600; color: var(--text-0); }
 
-/* ── Inspector panel ── */
+/* Inspector panel */
 .inspector {
   background: var(--bg-1);
   display: flex; flex-direction: column;
@@ -822,7 +822,7 @@ function downloadJson() {
 .insp-body::-webkit-scrollbar { width: 6px; }
 .insp-body::-webkit-scrollbar-thumb { background: var(--border-1); border-radius: 3px; }
 
-/* ── Inspector sections ── */
+/* Inspector sections */
 .is-section { margin-bottom: 18px; }
 .is-label {
   font-size: 10px; text-transform: uppercase;
@@ -840,7 +840,7 @@ function downloadJson() {
 .is-row .v.copyable { cursor: copy; }
 .is-row .v.copyable:hover { color: var(--accent); }
 
-/* ── Token bar ── */
+/* Token bar */
 .tokbar {
   display: flex; height: 6px;
   background: var(--bg-3); border-radius: 3px;
@@ -860,14 +860,14 @@ function downloadJson() {
 .tokbar-legend .sw.out   { background: var(--success); }
 .tokbar-legend .sw.cache { background: var(--warn); }
 
-/* ── Cost table ── */
+/* Cost table */
 .cost-tbl { width: 100%; font-size: 11px; border-collapse: collapse; }
 .cost-tbl td { padding: 4px 0; font-family: var(--font-mono); color: var(--text-1); font-feature-settings: "tnum"; }
 .cost-tbl td:last-child { text-align: right; color: var(--text-0); }
 .cost-tbl tr.tot td { border-top: 1px solid var(--border-1); padding-top: 6px; font-weight: 500; }
 .cost-tbl tr.tot td:last-child { color: var(--success); }
 
-/* ── System prompt preview ── */
+/* System prompt preview */
 .sys-preview {
   font-size: 11px; color: var(--text-2); font-family: var(--font-mono);
   padding: 6px 8px; background: var(--bg-2);
@@ -876,7 +876,7 @@ function downloadJson() {
   line-height: 1.5; max-height: 120px; overflow: auto;
 }
 
-/* ── Timeline ── */
+/* Timeline */
 .tl { display: flex; flex-direction: column; gap: 6px; }
 .tl-row {
   display: grid; grid-template-columns: 96px 1fr 50px;
@@ -906,7 +906,7 @@ function downloadJson() {
 }
 .tl-axis .ticks { display: flex; justify-content: space-between; }
 
-/* ── Raw JSON ── */
+/* Raw JSON */
 .json-pre {
   font-family: var(--font-mono); font-size: 11px; line-height: 1.55;
   background: var(--bg-2); border: 1px solid var(--border-1);
@@ -928,7 +928,7 @@ function downloadJson() {
 [data-theme="light"] :deep(.j-num)  { color: oklch(0.55 0.16 75); }
 [data-theme="light"] :deep(.j-bool) { color: oklch(0.46 0.18 295); }
 
-/* ── Notes ── */
+/* Notes */
 .note-composer {
   border: 1px solid var(--border-1); border-radius: var(--radius-md);
   padding: 10px; background: var(--bg-2);
@@ -949,7 +949,7 @@ function downloadJson() {
 .note-item-body { font-size: 12px; color: var(--text-0); white-space: pre-wrap; }
 .note-item-meta { font-size: 10px; color: var(--text-3); font-family: var(--font-mono); margin-top: 4px; }
 
-/* ── Buttons ── */
+/* Buttons */
 .btn {
   display: inline-flex; align-items: center; gap: 6px;
   height: 28px; padding: 0 10px;
@@ -962,7 +962,7 @@ function downloadJson() {
 .btn.primary:hover { filter: brightness(1.15); }
 .btn .kbd { font-family: var(--font-mono); font-size: 10px; color: var(--text-3); margin-left: 2px; }
 
-/* ── Provider badge ── */
+/* Provider badge */
 .prov {
   display: inline-flex; align-items: center; gap: 4px;
   font-family: var(--font-mono); font-size: 10px;
@@ -976,16 +976,16 @@ function downloadJson() {
 .prov-vercel-ai { color: var(--provider-vercel);    background: var(--provider-vercel-bg); }
 .prov-groq      { color: var(--provider-groq);      background: var(--provider-groq-bg); }
 
-/* ── Model name ── */
+/* Model name */
 .model { font-family: var(--font-mono); color: var(--text-0); }
 
-/* ── Dots ── */
+/* Dots */
 .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
 .dot.ok   { background: var(--success); }
 .dot.warn { background: var(--warn); }
 .dot.err  { background: var(--danger); }
 
-/* ── Skeleton ── */
+/* Skeleton */
 .sk {
   background: linear-gradient(90deg, var(--bg-2) 0%, var(--bg-3) 50%, var(--bg-2) 100%);
   background-size: 200% 100%;

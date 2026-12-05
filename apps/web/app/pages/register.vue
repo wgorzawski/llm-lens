@@ -229,7 +229,7 @@ function onKeydown(e: KeyboardEvent) {
 </template>
 
 <style scoped>
-/* ── Layout (same as login) ── */
+/* Layout (same as login) */
 .auth-page {
   min-height: 100vh;
   display: grid;
@@ -314,7 +314,7 @@ function onKeydown(e: KeyboardEvent) {
 .auth-sub a { color: var(--accent); font-weight: 500; }
 .auth-sub a:hover { text-decoration: underline; }
 
-/* ── SSO ── */
+/* SSO */
 .sso-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -365,7 +365,7 @@ function onKeydown(e: KeyboardEvent) {
   background: var(--border-1);
 }
 
-/* ── Error banner ── */
+/* Error banner */
 .error-banner {
   border: 1px solid var(--danger);
   background: oklch(0.68 0.20 25 / 0.08);
@@ -376,7 +376,7 @@ function onKeydown(e: KeyboardEvent) {
   margin-bottom: 8px;
 }
 
-/* ── Workspace prefix ── */
+/* Workspace prefix */
 .ws-prefix {
   color: var(--text-3);
   font-family: var(--font-mono);
@@ -384,7 +384,7 @@ function onKeydown(e: KeyboardEvent) {
   white-space: nowrap;
 }
 
-/* ── Password strength ── */
+/* Password strength */
 .pwd-strength {
   display: flex;
   gap: 4px;
@@ -434,7 +434,7 @@ function onKeydown(e: KeyboardEvent) {
 .pwd-check.ok { color: var(--success); }
 .pwd-check.ok .dot { background: var(--success); }
 
-/* ── Checkboxes ── */
+/* Checkboxes */
 .cbox-row {
   display: flex;
   align-items: flex-start;
@@ -482,7 +482,7 @@ function onKeydown(e: KeyboardEvent) {
   line-height: 1;
 }
 
-/* ── Submit ── */
+/* Submit */
 .btn-submit {
   width: 100%;
   height: 38px;
@@ -515,7 +515,7 @@ function onKeydown(e: KeyboardEvent) {
   margin-left: 2px;
 }
 
-/* ── Confirmation chip ── */
+/* Confirmation chip */
 .jwt-chip {
   margin-top: 12px;
   font-family: var(--font-mono);
@@ -533,7 +533,7 @@ function onKeydown(e: KeyboardEvent) {
 .jwt-chip .comment { color: var(--text-3); }
 .jwt-chip .email-hint { color: var(--text-1); }
 
-/* ── Legal ── */
+/* Legal */
 .auth-legal {
   margin-top: 28px;
   text-align: center;

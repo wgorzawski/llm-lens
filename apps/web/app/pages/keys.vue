@@ -561,10 +561,10 @@ onKeyStroke(["n", "N"], (e) => {
 </template>
 
 <style scoped>
-/* ── layout ── */
+/* layout */
 .ak-page { flex: 1; overflow-y: auto; padding: 24px 28px; display: flex; flex-direction: column; gap: 18px; }
 
-/* ── header ── */
+/* header */
 .ak-hdr { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
 .ak-hdr-left { display: flex; flex-direction: column; gap: 4px; }
 .ak-title { font-size: 1rem; font-weight: 600; color: var(--text-0); }
@@ -575,7 +575,7 @@ onKeyStroke(["n", "N"], (e) => {
 .stat-val { font-size: 1.1rem; font-weight: 600; color: var(--text-0); font-variant-numeric: tabular-nums; }
 .stat-unit { font-size: .72rem; font-weight: 400; color: var(--text-2); }
 
-/* ── subbar ── */
+/* subbar */
 .subbar { display: flex; align-items: center; gap: 6px; padding: 7px 12px; background: var(--bg-2); border: 1px solid var(--border-0); border-radius: var(--radius-md); flex-wrap: wrap; }
 .ak-search { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 180px; color: var(--text-3); }
 .ak-search input { flex: 1; background: none; border: none; outline: none; font-size: .75rem; color: var(--text-0); }
@@ -595,7 +595,7 @@ onKeyStroke(["n", "N"], (e) => {
 .env-ci.env-dot,   .env-ci   { background: var(--bg-4); color: var(--text-2); }
 .env-dev.env-dot,  .env-dev  { background: var(--bg-4); color: var(--text-2); }
 
-/* ── table ── */
+/* table */
 .ak-table { border: 1px solid var(--border-0); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-2); }
 .ak-head { display: grid; grid-template-columns: 2fr 2.5fr 1.5fr 120px 90px 80px; gap: 8px; padding: 8px 16px; font-size: .62rem; color: var(--text-3); text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid var(--border-0); }
 .ak-row { display: grid; grid-template-columns: 2fr 2.5fr 1.5fr 120px 90px 80px; gap: 8px; padding: 11px 16px; align-items: center; border-bottom: 1px solid var(--border-0); transition: background .1s; }
@@ -609,17 +609,17 @@ onKeyStroke(["n", "N"], (e) => {
 .ak-token .dots   { color: var(--text-3); letter-spacing: .08em; }
 .ak-token .tail   { color: var(--text-2); }
 
-/* ── env badge ── */
+/* env badge */
 .env-badge { display: inline-flex; align-items: center; font-size: .62rem; font-weight: 500; padding: 1px 5px; border-radius: 3px; white-space: nowrap; flex-shrink: 0; }
 
-/* ── status pill ── */
+/* status pill */
 .kpill { display: inline-flex; align-items: center; gap: 5px; font-size: .68rem; padding: 2px 8px; border-radius: 20px; background: var(--bg-3); border: 1px solid var(--border-0); color: var(--text-2); white-space: nowrap; }
 .kpill.ok   { background: color-mix(in srgb, var(--success) 10%, transparent); border-color: color-mix(in srgb, var(--success) 25%, transparent); color: var(--success); }
 .kpill.mute { background: var(--bg-3); color: var(--text-3); }
 .dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--text-3); flex-shrink: 0; }
 .dot.ok { background: var(--success); }
 
-/* ── scope badges ── */
+/* scope badges */
 .scope { display: inline-flex; align-items: center; font-size: .62rem; font-weight: 500; padding: 1px 5px; border-radius: 3px; white-space: nowrap; background: var(--bg-4); color: var(--text-2); }
 .scope-read   { background: color-mix(in srgb, var(--accent) 12%, transparent);   color: var(--accent); }
 .scope-write  { background: color-mix(in srgb, var(--success) 12%, transparent);  color: var(--success); }
@@ -627,12 +627,12 @@ onKeyStroke(["n", "N"], (e) => {
 .scope-export { background: var(--bg-4); color: var(--text-2); }
 .scope-delete { background: color-mix(in srgb, var(--danger) 12%, transparent);   color: var(--danger); }
 
-/* ── last-used colors ── */
+/* last-used colors */
 .fresh-text { color: var(--success); }
 .ok-text    { color: var(--text-1); }
 .stale-text { color: var(--text-3); }
 
-/* ── context menu ── */
+/* context menu */
 .ctx-menu { position: absolute; z-index: 200; right: 12px; top: 100%; background: var(--bg-2); border: 1px solid var(--border-1); border-radius: var(--radius-md); padding: 4px; min-width: 180px; box-shadow: 0 8px 24px #00000050; }
 .ctx-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--radius-sm); font-size: .75rem; color: var(--text-1); cursor: pointer; }
 .ctx-item:hover { background: var(--bg-3); color: var(--text-0); }
@@ -640,10 +640,10 @@ onKeyStroke(["n", "N"], (e) => {
 .ctx-item.danger:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); }
 .ctx-divider { height: 1px; background: var(--border-0); margin: 4px 0; }
 
-/* ── error ── */
+/* error */
 .ak-err { font-size: .75rem; color: var(--danger); padding: 8px 12px; background: color-mix(in srgb, var(--danger) 8%, transparent); border: 1px solid color-mix(in srgb, var(--danger) 20%, transparent); border-radius: var(--radius-md); }
 
-/* ── quickstart ── */
+/* quickstart */
 .qs-card { background: var(--bg-2); border: 1px solid var(--border-0); border-radius: var(--radius-md); overflow: hidden; }
 .qs-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--border-0); }
 .qs-title { font-size: .82rem; font-weight: 500; color: var(--text-0); }
@@ -655,14 +655,14 @@ onKeyStroke(["n", "N"], (e) => {
 .segmented button { font-size: .70rem; padding: 3px 9px; border-radius: 3px; color: var(--text-2); background: none; border: none; cursor: pointer; font-family: inherit; transition: background .1s, color .1s; }
 .segmented button.active { background: var(--bg-2); color: var(--text-0); }
 
-/* ── webhook ── */
+/* webhook */
 .wh-card { background: var(--bg-2); border: 1px solid var(--border-0); border-radius: var(--radius-md); padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; }
 .wh-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .wh-title { font-size: .82rem; font-weight: 500; color: var(--text-0); }
 .wh-sub { font-size: .70rem; color: var(--text-2); margin-top: 2px; }
 .wh-row { display: flex; align-items: center; gap: 8px; background: var(--bg-3); border: 1px solid var(--border-0); border-radius: var(--radius-md); padding: 8px 12px; }
 
-/* ── buttons ── */
+/* buttons */
 .btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: var(--radius-md); font-size: .75rem; font-weight: 500; cursor: pointer; background: var(--bg-3); border: 1px solid var(--border-1); color: var(--text-1); font-family: inherit; }
 .btn:hover:not(:disabled) { background: var(--bg-4); color: var(--text-0); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
@@ -670,12 +670,12 @@ onKeyStroke(["n", "N"], (e) => {
 .btn.primary:hover:not(:disabled) { filter: brightness(1.12); }
 .kbd { font-size: .65rem; padding: 1px 4px; border-radius: 3px; background: var(--bg-4); color: var(--text-3); border: 1px solid var(--border-1); font-family: inherit; }
 
-/* ── icon-btn ── */
+/* icon-btn */
 .icon-btn { display: inline-flex; align-items: center; justify-content: center; padding: 5px; border-radius: var(--radius-sm); background: none; border: none; cursor: pointer; color: var(--text-2); }
 .icon-btn:hover { background: var(--bg-4); color: var(--text-0); }
 .icon-btn.xs { padding: 3px; }
 
-/* ── modal ── */
+/* modal */
 .modal-scrim { position: fixed; inset: 0; z-index: 1000; background: #00000060; backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 20px; }
 .modal { background: var(--bg-2); border: 1px solid var(--border-1); border-radius: var(--radius-lg); width: 460px; max-width: 100%; box-shadow: 0 24px 64px #00000060; display: flex; flex-direction: column; max-height: 90vh; overflow: hidden; }
 .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border-0); flex-shrink: 0; }
