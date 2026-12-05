@@ -37,7 +37,7 @@ export function parseOpenAILog(raw: OpenAIRawLog, options: ParseOpenAIOptions = 
     const context = contextMetadata(raw.metadata);
 
     if (!response) {
-      const err = error!;
+      const err = error ?? { message: "" };
       const time = timestamp ? new Date(timestamp) : new Date();
       const trace: UnifiedTrace = {
         id: `err_${crypto.randomUUID()}`,
@@ -166,17 +166,8 @@ function normalizeMessage(msg: OpenAIMessage): TraceMessage {
       return { role: "user", content: blocks };
     }
 
-    case "assistant": {
-      const toolCalls = (msg.tool_calls ?? []).map(normalizeToolCall);
-      const blocks: TraceContentBlock[] = [];
-      const text = contentText(msg.content);
-      if (text) blocks.push({ type: "text", text });
-      for (const tc of toolCalls) blocks.push({ type: "tool_use", toolCall: tc });
-
-      const message: TraceMessage = { role: "assistant", content: blocks };
-      if (toolCalls.length > 0) message.toolCalls = toolCalls;
-      return message;
-    }
+    case "assistant":
+      return normalizeAssistantMessage({ content: contentText(msg.content), tool_calls: msg.tool_calls });
 
     case "tool": {
       return {
@@ -206,11 +197,7 @@ function contentText(content: unknown): string {
   return content == null ? "" : JSON.stringify(content);
 }
 
-function normalizeAssistantMessage(msg: {
-  role: "assistant";
-  content: string | null;
-  tool_calls?: OpenAIToolCall[];
-}): TraceMessage {
+function normalizeAssistantMessage(msg: { content: string | null; tool_calls?: OpenAIToolCall[] }): TraceMessage {
   const toolCalls = (msg.tool_calls ?? []).map(normalizeToolCall);
   const blocks: TraceContentBlock[] = [];
   if (msg.content) blocks.push({ type: "text", text: msg.content });
