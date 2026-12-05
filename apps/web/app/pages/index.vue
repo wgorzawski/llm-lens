@@ -44,20 +44,14 @@ const showTip = ref(true);
 const searchQuery = ref("");
 const { theme } = useAppearance();
 
-const escHandler = (e: KeyboardEvent) => { if (e.key === "Escape") selected.value = new Set(); };
+onKeyStroke("Escape", () => { selected.value = new Set(); });
 onMounted(() => {
-  window.addEventListener("keydown", escHandler);
-  const presel = useRoute().query.select;
+  const presel = route.query.select;
   if (typeof presel === "string") selected.value = new Set([presel]);
 });
-onUnmounted(() => window.removeEventListener("keydown", escHandler));
 
-let searchDebounce: ReturnType<typeof setTimeout> | undefined;
-const debouncedQuery = ref("");
-watch(searchQuery, (v) => {
-  if (searchDebounce) clearTimeout(searchDebounce);
-  searchDebounce = setTimeout(() => { debouncedQuery.value = v.trim(); }, SEARCH_DEBOUNCE_MS);
-});
+const settledQuery = refDebounced(searchQuery, SEARCH_DEBOUNCE_MS);
+const debouncedQuery = computed(() => settledQuery.value.trim());
 
 // ── data ─────────────────────────────────────────────────────────────────────
 
@@ -88,22 +82,17 @@ await Promise.all([fetchTraces(), fetchFacets()]);
 
 const traceCount = useState("trace-count", () => 0);
 watch(page, () => { traceCount.value = page.value.total; }, { immediate: true });
-watch(filterProvider, () => fetchTraces(0));
-watch(filterModel, () => fetchTraces(0));
-watch(filterStatus, () => fetchTraces(0));
-watch(filterLatency, () => fetchTraces(0));
+watch(
+  [filterProvider, filterModel, filterStatus, filterLatency, sort, filterName, filterEnv, filterSession, debouncedQuery],
+  () => fetchTraces(0),
+);
 watch(filterRange, () => { if (filterRange.value !== "custom") fetchTraces(0); });
 watch([customFrom, customTo], () => { if (filterRange.value === "custom") fetchTraces(0); });
-watch(sort, () => fetchTraces(0));
-watch(filterName, () => fetchTraces(0));
-watch(filterEnv, () => fetchTraces(0));
-watch(filterSession, () => fetchTraces(0));
 watch(() => route.query.sessionId, (v) => { filterSession.value = typeof v === "string" ? v : ""; });
 function clearSession() {
   filterSession.value = "";
   void navigateTo({ path: "/", query: { ...route.query, sessionId: undefined } }, { replace: true });
 }
-watch(debouncedQuery, () => fetchTraces(0));
 
 // ── computed ──────────────────────────────────────────────────────────────────
 
@@ -146,8 +135,7 @@ function toggleSelect(id: string) {
   selected.value = toggleInSet(selected.value, id);
 }
 
-function handleRowClick(id: string, isCheckbox = false) {
-  if (isCheckbox) { toggleSelect(id); return; }
+function openTrace(id: string) {
   navigateTo(`/traces/${id}`);
 }
 
@@ -413,7 +401,7 @@ const sortOptions = [
           :selected="selected"
           :pending="pending"
           @toggle-select="toggleSelect"
-          @row-click="handleRowClick"
+          @row-click="openTrace"
           @row-menu-select="onRowMenuSelect"
         />
 
@@ -424,7 +412,7 @@ const sortOptions = [
           :selected="selected"
           :pending="pending"
           @toggle-select="toggleSelect"
-          @row-click="handleRowClick"
+          @row-click="openTrace"
           @row-menu-select="onRowMenuSelect"
         />
 
@@ -435,7 +423,7 @@ const sortOptions = [
           :selected="selected"
           :pending="pending"
           @toggle-select="toggleSelect"
-          @row-click="handleRowClick"
+          @row-click="openTrace"
           @row-menu-select="onRowMenuSelect"
         />
 
