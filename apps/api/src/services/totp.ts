@@ -27,3 +27,15 @@ export function generateRecoveryCodes(count = DEFAULT_RECOVERY_CODE_COUNT): stri
     crypto.randomBytes(5).toString("hex").match(/.{1,5}/g)!.join("-")
   );
 }
+
+/** Time-step of a valid code, or null when the code is wrong */
+export function totpStepOf(code: string, secret: string): number | null {
+  try {
+    const delta = authenticator.checkDelta(code, secret);
+    if (delta === null || delta === undefined) return null;
+    const stepSec = authenticator.allOptions().step ?? 30;
+    return Math.floor(Date.now() / 1000 / stepSec) + delta;
+  } catch {
+    return null;
+  }
+}

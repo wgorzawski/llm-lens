@@ -1,10 +1,10 @@
 import { Controller, GET, POST } from "fastify-decorators";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import bcrypt from "bcryptjs";
-import { createUser, hasAnyUser, findUserByEmail, findUserById, findOrCreateOAuthUser, consumeRecoveryCode } from "../db/users.repository";
+import { createUser, hasAnyUser, findUserByEmail, findUserById, findOrCreateOAuthUser } from "../db/users.repository";
 import { BCRYPT_ROUNDS, PENDING_2FA_TOKEN_TTL, OAUTH_FETCH_TIMEOUT_MS } from "../constants";
 import { issueSessionToken } from "../services/auth-tokens";
-import { verifyTotpCode, hashRecoveryCode } from "../services/totp";
+import { isLocked, recordFail, blockKey, clearFails, tokenKey, userKey, userLocked, recordUserFail, verifyTotpOrRecoveryCode } from "../services/totp-guard";
 import { sendSigninAlert } from "../services/email";
 import { registrationEnabled } from "../services/instance";
 import { hasPendingInvite } from "../db/org-members.repository";
@@ -108,13 +108,13 @@ export class AuthController {
     return { token, user: { id: user.id, email: user.email } };
   }
 
-  @POST("/login/2fa")
+  @POST("/login/2fa", { config: { rateLimit: AUTH_RATE_LIMIT } })
   async loginTwoFactor(
     request: FastifyRequest<{ Body: { pendingToken: string; code: string } }>,
     reply: FastifyReply
   ) {
     const { pendingToken, code } = request.body;
-    if (!pendingToken || !code) {
+    if (typeof pendingToken !== "string" || typeof code !== "string" || !pendingToken || !code) {
       return reply.status(400).send({ error: "pendingToken and code are required" });
     }
 
@@ -133,10 +133,19 @@ export class AuthController {
       return reply.status(401).send({ error: "Two-factor authentication is not enabled" });
     }
 
-    const valid = verifyTotpCode(code, user.totpSecret) || (await consumeRecoveryCode(user.id, hashRecoveryCode(code)));
+    const tKey = tokenKey(pendingToken);
+    if (isLocked(tKey) || userLocked(user.id)) {
+      return reply.status(429).send({ error: "Too many failed attempts - sign in again" });
+    }
+    const valid = await verifyTotpOrRecoveryCode(user, code);
     if (!valid) {
+      recordFail(tKey);
+      recordUserFail(user.id);
       return reply.status(401).send({ error: "Invalid code" });
     }
+    clearFails(userKey(user.id));
+    // a pending token is single-use: block it so it can't be replayed
+    blockKey(tKey);
 
     const token = await issueSessionToken(request, user);
     return { token, user: { id: user.id, email: user.email } };

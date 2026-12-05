@@ -5,6 +5,7 @@ import { sendSlack, sendPagerDuty, sendWebhook, type Notification, type Notifica
 import { emailEnabled, sendEmail } from "../services/email";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { UPLOADS_DIR, saveImageUpload, deleteUpload } from "../services/uploads";
+import { userLocked, recordUserFail, verifyFreshTotp, verifyTotpOrRecoveryCode } from "../services/totp-guard";
 import bcrypt from "bcryptjs";
 import QRCode from "qrcode";
 import { mkdirSync } from "node:fs";
@@ -21,23 +22,24 @@ import {
   setPendingTotpSecret,
   enableTotp,
   disableTotp,
-  consumeRecoveryCode,
   type ProfileUpdate,
 } from "../db/users.repository";
 import {
   generateTotpSecret,
   totpKeyUri,
-  verifyTotpCode,
   hashRecoveryCode,
   generateRecoveryCodes,
 } from "../services/totp";
 
 type UserRow = NonNullable<Awaited<ReturnType<typeof findUserById>>>;
 
+const TOTP_RATE_LIMIT = {
+  max: parseInt(process.env["AUTH_RATE_LIMIT_MAX"] ?? "10", 10),
+  timeWindow: "1 minute",
+};
+
 async function verifyTotpOrRecovery(user: UserRow, code: string): Promise<boolean> {
-  if (!user.totpSecret) return false;
-  if (verifyTotpCode(code, user.totpSecret)) return true;
-  return consumeRecoveryCode(user.id, hashRecoveryCode(code));
+  return verifyTotpOrRecoveryCode(user, code);
 }
 
 const AVATARS_DIR = path.join(UPLOADS_DIR, "avatars");
@@ -192,7 +194,7 @@ export class UsersController {
     return { secret, uri, qrCode };
   }
 
-  @POST("/me/2fa/verify")
+  @POST("/me/2fa/verify", { config: { rateLimit: TOTP_RATE_LIMIT } })
   async verifyTotp(
     request: FastifyRequest<{ Body: { code: string } }>,
     reply: FastifyReply
@@ -201,7 +203,9 @@ export class UsersController {
     if (!user) return reply.status(404).send({ error: "User not found" });
     if (!user.totpSecret) return reply.status(400).send({ error: "Start setup first" });
 
-    if (!verifyTotpCode(request.body.code ?? "", user.totpSecret)) {
+    if (userLocked(user.id)) return reply.status(429).send({ error: "Too many failed attempts - try again later" });
+    if (!(await verifyFreshTotp(user, String(request.body?.code ?? "")))) {
+      recordUserFail(user.id);
       return reply.status(400).send({ error: "Invalid code" });
     }
 
@@ -210,7 +214,7 @@ export class UsersController {
     return { recoveryCodes };
   }
 
-  @POST("/me/2fa/disable")
+  @POST("/me/2fa/disable", { config: { rateLimit: TOTP_RATE_LIMIT } })
   async disable(
     request: FastifyRequest<{ Body: { code: string } }>,
     reply: FastifyReply
@@ -219,14 +223,16 @@ export class UsersController {
     if (!user) return reply.status(404).send({ error: "User not found" });
     if (!user.totpEnabled) return reply.status(400).send({ error: "Two-factor authentication is not enabled" });
 
-    if (!(await verifyTotpOrRecovery(user, request.body.code ?? ""))) {
+    if (userLocked(user.id)) return reply.status(429).send({ error: "Too many failed attempts - try again later" });
+    if (!(await verifyTotpOrRecovery(user, String(request.body?.code ?? "")))) {
+      recordUserFail(user.id);
       return reply.status(400).send({ error: "Invalid code" });
     }
     await disableTotp(user.id);
     return reply.status(204).send();
   }
 
-  @POST("/me/2fa/recovery-codes/regenerate")
+  @POST("/me/2fa/recovery-codes/regenerate", { config: { rateLimit: TOTP_RATE_LIMIT } })
   async regenerateRecoveryCodes(
     request: FastifyRequest<{ Body: { code: string } }>,
     reply: FastifyReply
@@ -236,7 +242,9 @@ export class UsersController {
     if (!user.totpEnabled || !user.totpSecret) {
       return reply.status(400).send({ error: "Two-factor authentication is not enabled" });
     }
-    if (!verifyTotpCode(request.body.code ?? "", user.totpSecret)) {
+    if (userLocked(user.id)) return reply.status(429).send({ error: "Too many failed attempts - try again later" });
+    if (!(await verifyFreshTotp(user, String(request.body?.code ?? "")))) {
+      recordUserFail(user.id);
       return reply.status(400).send({ error: "Invalid code" });
     }
 

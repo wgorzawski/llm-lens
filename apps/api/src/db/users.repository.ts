@@ -1,4 +1,4 @@
-import { eq, and, ne } from "drizzle-orm";
+import { eq, and, ne, or, isNull, lt } from "drizzle-orm";
 import { db, users } from "./index";
 
 /** A user's own, unshared org slug */
@@ -78,7 +78,7 @@ export async function updatePreferences(userId: string, preferences: Record<stri
 }
 
 export async function setPendingTotpSecret(userId: string, secret: string) {
-  await db.update(users).set({ totpSecret: secret, totpEnabled: false }).where(eq(users.id, userId));
+  await db.update(users).set({ totpSecret: secret, totpEnabled: false, totpLastStep: null }).where(eq(users.id, userId));
 }
 
 export async function enableTotp(userId: string, recoveryCodeHashes: string[]) {
@@ -93,6 +93,15 @@ export async function disableTotp(userId: string) {
     .update(users)
     .set({ totpEnabled: false, totpSecret: null, totpRecoveryCodes: "[]" })
     .where(eq(users.id, userId));
+}
+
+/** Records a used TOTP time-step; false when that step (or a later one) was already used */
+export async function claimTotpStep(userId: string, step: number): Promise<boolean> {
+  const result = await db
+    .update(users)
+    .set({ totpLastStep: step })
+    .where(and(eq(users.id, userId), or(isNull(users.totpLastStep), lt(users.totpLastStep, step))));
+  return (result.rowsAffected ?? 0) > 0;
 }
 
 export async function updateEmail(userId: string, email: string) {

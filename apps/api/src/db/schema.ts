@@ -19,6 +19,7 @@ export const users = sqliteTable("users", {
   totpSecret: text("totp_secret"),
   totpEnabled: integer("totp_enabled", { mode: "boolean" }).notNull().default(false),
   totpRecoveryCodes: text("totp_recovery_codes").notNull().default("[]"),
+  totpLastStep: integer("totp_last_step"),
   createdAt: integer("created_at").notNull().default(sql`(unixepoch('now') * 1000)`),
 });
 
