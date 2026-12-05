@@ -31,7 +31,6 @@ async function toggleNotif(key: keyof typeof notifs) {
   }
 }
 
-// ── thresholds ───────────────────────────────────────────────────────────────
 const savedThresholds = (me.value?.preferences?.alertThresholds as Record<string, number> | undefined) ?? {};
 const thresholds = reactive({
   errorRatePct: savedThresholds.errorRatePct ?? 5,
@@ -58,7 +57,6 @@ async function saveThresholds() {
   }
 }
 
-// ── channels ─────────────────────────────────────────────────────────────────
 type Channel = "slack" | "pagerduty" | "webhook" | "email";
 const prefKey: Record<Exclude<Channel, "email">, string> = {
   slack: "slackWebhookUrl",
