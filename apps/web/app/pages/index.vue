@@ -6,8 +6,6 @@ const SEARCH_DEBOUNCE_MS = 300;
 
 definePageMeta({ layout: "app" });
 
-// ── helpers ───────────────────────────────────────────────────────────────────
-
 const RANGE_MS: Record<string, number> = {
   "15m": 15 * 60 * 1000,
   "1h": 60 * 60 * 1000,
@@ -20,8 +18,6 @@ function rangeToFrom(range: string): string | undefined {
   const ms = RANGE_MS[range];
   return ms ? new Date(Date.now() - ms).toISOString() : undefined;
 }
-
-// ── ui state ─────────────────────────────────────────────────────────────────
 
 const variant = useCookie<"list" | "table" | "cards">("llm-lens:traces-variant", {
   default: () => "cards",
@@ -52,8 +48,6 @@ onMounted(() => {
 
 const settledQuery = refDebounced(searchQuery, SEARCH_DEBOUNCE_MS);
 const debouncedQuery = computed(() => settledQuery.value.trim());
-
-// ── data ─────────────────────────────────────────────────────────────────────
 
 const { page, pending, error, fetchTraces, deleteOne, deleteMany, setStarred } = useTraces({
   get provider() { return filterProvider.value === "all" ? undefined : filterProvider.value; },
@@ -94,8 +88,6 @@ function clearSession() {
   void navigateTo({ path: "/", query: { ...route.query, sessionId: undefined } }, { replace: true });
 }
 
-// ── computed ──────────────────────────────────────────────────────────────────
-
 const traces = computed(() => page.value.traces);
 
 const stats = computed(() => {
@@ -126,8 +118,6 @@ const pageNumbers = computed<Array<number | null>>(() => {
   pages.push(total);
   return pages;
 });
-
-// ── actions ───────────────────────────────────────────────────────────────────
 
 function goToPage(p: number) { fetchTraces((p - 1) * page.value.limit); }
 
@@ -394,7 +384,6 @@ const sortOptions = [
         <!-- error -->
         <div v-if="error" class="error-strip">{{ error }}</div>
 
-        <!-- ── LIST VIEW ── -->
         <TracesListView
           v-if="variant === 'list'"
           :traces="traces"
@@ -405,7 +394,6 @@ const sortOptions = [
           @row-menu-select="onRowMenuSelect"
         />
 
-        <!-- ── TABLE VIEW ── -->
         <TracesTableView
           v-else-if="variant === 'table'"
           :traces="traces"
@@ -416,7 +404,6 @@ const sortOptions = [
           @row-menu-select="onRowMenuSelect"
         />
 
-        <!-- ── CARDS VIEW ── -->
         <TracesCardsView
           v-else-if="variant === 'cards'"
           :traces="traces"
@@ -459,7 +446,6 @@ const sortOptions = [
 
       </div><!-- /content -->
 
-    <!-- ══════════════════════ BULK BAR ══════════════════════ -->
     <div v-if="selected.size > 0" class="bulkbar">
       <span class="count">{{ selected.size }}</span>
       <span style="color:var(--text-1)">selected</span>
