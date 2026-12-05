@@ -1,5 +1,5 @@
 import { Controller, GET, POST } from "fastify-decorators";
-import type { FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyBaseLogger, FastifyReply, FastifyRequest } from "fastify";
 import bcrypt from "bcryptjs";
 import { createUser, hasAnyUser, findUserByEmail, findUserById, findOrCreateOAuthUser } from "../db/users.repository";
 import { BCRYPT_ROUNDS, OAUTH_FETCH_TIMEOUT_MS } from "../constants";
@@ -163,6 +163,7 @@ export class AuthController {
     const tokenSet = await request.server.googleOAuth2.getAccessTokenFromAuthorizationCodeFlow(request, reply);
 
     const profile = await fetchWithTimeout<{ id: string; email: string; verified_email?: boolean; email_verified?: boolean }>(
+      request.log,
       "https://www.googleapis.com/userinfo/v2/me",
       { headers: { Authorization: `Bearer ${tokenSet.token.access_token}` } },
     );
@@ -188,12 +189,14 @@ export class AuthController {
     };
 
     const profile = await fetchWithTimeout<{ id: number; email: string | null }>(
+      request.log,
       "https://api.github.com/user",
       { headers: ghHeaders },
     );
 
     // the public profile email is not guaranteed to be verified - use only the primary verified one
     const emails = await fetchWithTimeout<Array<{ email: string; primary: boolean; verified: boolean }>>(
+      request.log,
       "https://api.github.com/user/emails",
       { headers: ghHeaders },
     );
@@ -228,16 +231,17 @@ async function finishOAuth(
 }
 
 // Fetch with a hard timeout so OAuth provider slowness doesn't hang the server.
-async function fetchWithTimeout<T>(url: string, init?: RequestInit): Promise<T | null> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), OAUTH_FETCH_TIMEOUT_MS);
+// A failed call yields null (the caller redirects with an error) and is logged.
+async function fetchWithTimeout<T>(log: FastifyBaseLogger, url: string, init?: RequestInit): Promise<T | null> {
   try {
-    const res = await fetch(url, { ...init, signal: controller.signal });
-    if (!res.ok) return null;
-    return res.json() as Promise<T>;
-  } catch {
+    const res = await fetch(url, { ...init, signal: AbortSignal.timeout(OAUTH_FETCH_TIMEOUT_MS) });
+    if (!res.ok) {
+      log.warn({ url, status: res.status }, "OAuth provider request failed");
+      return null;
+    }
+    return (await res.json()) as T;
+  } catch (err) {
+    log.warn({ err, url }, "OAuth provider request failed");
     return null;
-  } finally {
-    clearTimeout(timer);
   }
 }
