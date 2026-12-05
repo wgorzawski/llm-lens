@@ -1,5 +1,5 @@
 import { Controller, GET, POST, PATCH, DELETE } from "fastify-decorators";
-import type { FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyBaseLogger, FastifyReply, FastifyRequest } from "fastify";
 import { parseAnthropicLog, parseOpenAILog, parseVercelAILog, maskPIIDeep, type ParseResult } from "@llm-lens/parsers";
 import { OPENAI_COMPATIBLE_PROVIDERS } from "@llm-lens/types";
 import type { AnthropicRawLog, OpenAIRawLog, VercelAIRawLog, TraceProvider, UnifiedTrace, OpenAICompatibleProvider } from "@llm-lens/types";
@@ -21,23 +21,23 @@ import { replayTrace } from "../services/replay";
 import { safeFetch } from "../services/safe-fetch";
 import { findUserById } from "../db/users.repository";
 
-async function fireWebhookIfConfigured(userId: string, trace: unknown) {
-  const user = await findUserById(userId);
-  const url = userPreferences(user)["outboundWebhookUrl"] as string | undefined;
-  if (!url) return;
+function userPreferences(user: { preferences: string } | null): Record<string, unknown> {
+  try {
+    return JSON.parse(user?.preferences || "{}") as Record<string, unknown>;
+  } catch {
+    return {};
+  }
+}
+
+/** Delivery is best effort: a failing endpoint must not fail the ingest, so errors are only logged */
+function fireWebhook(url: string, trace: UnifiedTrace, log: FastifyBaseLogger): void {
   safeFetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ event: "trace.created", trace }),
-  }).then((res) => res.body?.cancel()).catch(() => null);
-}
-
-function userPreferences(user: { preferences?: unknown } | null): Record<string, unknown> {
-  try {
-    return JSON.parse((user?.preferences as string) || "{}") as Record<string, unknown>;
-  } catch {
-    return {};
-  }
+  })
+    .then((res) => res.body?.cancel())
+    .catch((err: unknown) => log.warn({ err }, "outbound webhook delivery failed"));
 }
 
 /**
@@ -50,8 +50,8 @@ async function ingest(request: FastifyRequest, reply: FastifyReply, result: Pars
   let trace: UnifiedTrace = result.trace;
   if (!trace.metadata.env && apiKeyEnv) trace = { ...trace, metadata: { ...trace.metadata, env: apiKeyEnv } };
 
-  const user = await findUserById(userId);
-  if (userPreferences(user)["maskPII"] === true) {
+  const prefs = userPreferences(await findUserById(userId));
+  if (prefs["maskPII"] === true) {
     trace = {
       ...trace,
       messages: maskPIIDeep(trace.messages),
@@ -73,7 +73,8 @@ async function ingest(request: FastifyRequest, reply: FastifyReply, result: Pars
     }
     throw err;
   }
-  void fireWebhookIfConfigured(userId, trace);
+  const webhookUrl = prefs["outboundWebhookUrl"];
+  if (typeof webhookUrl === "string" && webhookUrl) fireWebhook(webhookUrl, trace, request.log);
   return reply.status(201).send(trace);
 }
 
