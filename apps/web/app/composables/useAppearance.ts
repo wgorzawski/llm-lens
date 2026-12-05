@@ -10,7 +10,7 @@ export function useAppearance() {
   const vimNav = useCookie<boolean>("llm-lens:vim-nav", { default: () => false, sameSite: "lax" });
 
   function resolvedTheme(): "dark" | "light" {
-    if (theme.value !== "auto") return theme.value as "dark" | "light";
+    if (theme.value !== "auto") return theme.value;
     return typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches
       ? "dark"
       : "light";
