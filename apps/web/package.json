@@ -27,6 +27,6 @@
     "eslint": "10.16.0",
     "nuxt-hydration": "0.6.4",
     "typescript": "5.9.3",
-    "vue-tsc": "2.2.12"
+    "vue-tsc": "3.3.14"
   }
 }
