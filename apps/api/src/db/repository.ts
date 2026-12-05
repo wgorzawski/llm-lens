@@ -91,7 +91,8 @@ export async function insertTrace(
   userId: string,
   replayOf?: string
 ): Promise<UnifiedTrace> {
-  await db.insert(traces).values({
+  await db.transaction(async (tx) => {
+    await tx.insert(traces).values({
     id: trace.id,
     userId,
     timestamp: trace.timestamp,
@@ -103,15 +104,12 @@ export async function insertTrace(
     usage: JSON.stringify(trace.usage),
     metadata: JSON.stringify(trace.metadata),
     raw: trace.raw !== undefined ? JSON.stringify(trace.raw) : null,
-  });
-  await client.execute({
-    sql: `INSERT INTO traces_fts (id, model, snippet) VALUES (?, ?, ?)`,
+    });
     // the trace name rides along in the model column so search finds "recipe.generate" too
-    args: [
-      trace.id,
-      [trace.metadata.model, trace.metadata.name].filter(Boolean).join(" "),
-      extractMessageSnippet(trace.messages),
-    ],
+    const searchable = [trace.metadata.model, trace.metadata.name].filter(Boolean).join(" ");
+    await tx.run(
+      sql`INSERT INTO traces_fts (id, model, snippet) VALUES (${trace.id}, ${searchable}, ${extractMessageSnippet(trace.messages)})`
+    );
   });
   return trace;
 }
@@ -199,11 +197,16 @@ export async function setStarred(id: string, userId: string, starred: boolean): 
   return getTrace(id, userId);
 }
 
-async function deleteTraceSideRows(ids: string[]): Promise<void> {
-  for (const id of ids) {
-    await client.execute({ sql: `DELETE FROM traces_fts WHERE id = ?`, args: [id] });
-    await client.execute({ sql: `DELETE FROM trace_notes WHERE trace_id = ?`, args: [id] });
-  }
+export type DbTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+// SQLite caps bound parameters per statement, so big bulk deletes go in slices
+const DELETE_CHUNK = 500;
+
+async function deleteTraceSideRows(tx: DbTx, ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  const idList = sql.join(ids.map((id) => sql`${id}`), sql`, `);
+  await tx.run(sql`DELETE FROM traces_fts WHERE id IN (${idList})`);
+  await tx.run(sql`DELETE FROM trace_notes WHERE trace_id IN (${idList})`);
 }
 
 export async function deleteTrace(id: string, userId: string): Promise<boolean> {
@@ -213,13 +216,21 @@ export async function deleteTrace(id: string, userId: string): Promise<boolean> 
 
 export async function deleteTraces(ids: string[], userId: string): Promise<number> {
   if (ids.length === 0) return 0;
-  // only ids that were actually removed from the caller's scope get their FTS rows and notes cleaned up
-  const result = await db
-    .delete(traces)
-    .where(and(inArray(traces.userId, await visibleUserIds(userId)), inArray(traces.id, ids)))
-    .returning({ id: traces.id });
-  await deleteTraceSideRows(result.map((r) => r.id));
-  return result.length;
+  const scopeIds = await visibleUserIds(userId);
+  let deleted = 0;
+  for (let i = 0; i < ids.length; i += DELETE_CHUNK) {
+    const chunk = ids.slice(i, i + DELETE_CHUNK);
+    deleted += await db.transaction(async (tx) => {
+      // only ids that were actually removed from the caller's scope get their FTS rows and notes cleaned up
+      const removed = await tx
+        .delete(traces)
+        .where(and(inArray(traces.userId, scopeIds), inArray(traces.id, chunk)))
+        .returning({ id: traces.id });
+      await deleteTraceSideRows(tx, removed.map((r) => r.id));
+      return removed.length;
+    });
+  }
+  return deleted;
 }
 
 export async function deleteAllUserTraces(userId: string): Promise<number> {
@@ -232,12 +243,18 @@ export async function deleteAllOrgTraces(userId: string): Promise<number> {
 }
 
 async function deleteTracesOfUsers(userIds: string[]): Promise<number> {
-  const result = await db.delete(traces).where(inArray(traces.userId, userIds));
+  return db.transaction((tx) => deleteTracesOfUsersTx(tx, userIds));
+}
+
+/** Same as deleteTracesOfUsers, inside a caller's transaction */
+export async function deleteTracesOfUsersTx(tx: DbTx, userIds: string[]): Promise<number> {
+  if (userIds.length === 0) return 0;
+  const result = await tx.delete(traces).where(inArray(traces.userId, userIds));
   const deleted = result.rowsAffected ?? 0;
   if (deleted > 0) {
     // one statement instead of one per trace
-    await client.execute(`DELETE FROM traces_fts WHERE id NOT IN (SELECT id FROM traces)`);
-    await client.execute(`DELETE FROM trace_notes WHERE trace_id NOT IN (SELECT id FROM traces)`);
+    await tx.run(sql`DELETE FROM traces_fts WHERE id NOT IN (SELECT id FROM traces)`);
+    await tx.run(sql`DELETE FROM trace_notes WHERE trace_id NOT IN (SELECT id FROM traces)`);
   }
   return deleted;
 }
