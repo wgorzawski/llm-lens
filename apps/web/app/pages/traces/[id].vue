@@ -196,14 +196,7 @@ function copyJson() {
 function downloadJson() {
   if (!trace.value) return;
   const blob = new Blob([JSON.stringify(trace.value, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `${traceName(trace.value)}.json`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadBlob(blob, `${traceName(trace.value)}.json`);
 }
 </script>
 

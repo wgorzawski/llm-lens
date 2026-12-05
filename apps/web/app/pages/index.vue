@@ -185,12 +185,7 @@ async function deleteSelected() {
 function exportSelected() {
   const rows = traces.value.filter(t => selected.value.has(t.id));
   const blob = new Blob([JSON.stringify(rows, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `traces-export-${Date.now()}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
+  downloadBlob(blob, `traces-export-${Date.now()}.json`);
   toast.success(`Exported ${rows.length} ${rows.length === 1 ? "trace" : "traces"}`);
 }
 

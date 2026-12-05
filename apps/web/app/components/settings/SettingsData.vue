@@ -32,43 +32,21 @@ async function setRetention(days: number) {
   }
 }
 
-async function downloadTracesExport() {
+async function downloadExport(path: string, filename: string, message: string) {
   try {
-    const res = await fetch(`${useRuntimeConfig().public.apiBase}/export/traces`, {
+    const res = await fetch(`${useRuntimeConfig().public.apiBase}${path}`, {
       headers: { Authorization: `Bearer ${token.value}` },
     });
     if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? "Export failed");
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "traces.jsonl.gz";
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("Traces export downloaded");
+    downloadBlob(await res.blob(), filename);
+    toast.success(message);
   } catch (err) {
     toast.error(err);
   }
 }
 
-async function downloadUsageExport() {
-  try {
-    const res = await fetch(`${useRuntimeConfig().public.apiBase}/export/usage`, {
-      headers: { Authorization: `Bearer ${token.value}` },
-    });
-    if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? "Export failed");
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "usage.csv";
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("Usage report downloaded");
-  } catch (err) {
-    toast.error(err);
-  }
-}
+const downloadTracesExport = () => downloadExport("/export/traces", "traces.jsonl.gz", "Traces export downloaded");
+const downloadUsageExport = () => downloadExport("/export/usage", "usage.csv", "Usage report downloaded");
 </script>
 
 <template>
@@ -99,7 +77,7 @@ async function downloadUsageExport() {
           <div class="set-row-hint">Replace e-mails, phone numbers and card numbers with placeholders in new traces, before they are stored.</div>
         </div>
         <div class="set-row-control">
-          <button class="toggle" :class="{ on: maskPII }" role="switch" @click="maskPII = !maskPII as boolean"><span class="thumb" /></button>
+          <button class="toggle" :class="{ on: maskPII }" role="switch" @click="maskPII = !maskPII"><span class="thumb" /></button>
         </div>
       </div>
     </div>
