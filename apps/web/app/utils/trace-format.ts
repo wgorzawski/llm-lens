@@ -54,7 +54,8 @@ export function renderMd(text: string): string {
 
 export function traceName(t: UnifiedTrace): string {
   if (t.metadata.name) return t.metadata.name;
-  return `${t.metadata.model.split("/").pop()!.split("-")[0]}_${t.id.slice(-8)}`;
+  const modelName = t.metadata.model.split("/").pop() ?? "";
+  return `${modelName.split("-")[0]}_${t.id.slice(-8)}`;
 }
 
 /** Short failure label for list markers, e.g. "429" or "ERR" - null for successful traces */

@@ -94,20 +94,24 @@ function diffTokens(aStr: string, bStr: string): DiffTok[] {
   const a = tokenize(aStr), b = tokenize(bStr);
   const n = a.length, m = b.length;
   const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0) as number[]);
-  for (let i = n - 1; i >= 0; i--)
+  for (let i = n - 1; i >= 0; i--) {
+    const row = dp[i] ?? [];
+    const nextRow = dp[i + 1] ?? [];
     for (let j = m - 1; j >= 0; j--)
-      dp[i]![j] = a[i] === b[j]
-        ? (dp[i + 1]![j + 1]! + 1)
-        : Math.max(dp[i + 1]![j]!, dp[i]![j + 1]!);
+      row[j] = a[i] === b[j]
+        ? (nextRow[j + 1] ?? 0) + 1
+        : Math.max(nextRow[j] ?? 0, row[j + 1] ?? 0);
+  }
   const out: DiffTok[] = [];
   let i = 0, j = 0;
   while (i < n && j < m) {
-    if (a[i] === b[j]) { out.push({ t: a[i]!, s: "same" }); i++; j++; }
-    else if (dp[i + 1]![j]! >= dp[i]![j + 1]!) { out.push({ t: a[i]!, s: "del" }); i++; }
-    else { out.push({ t: b[j]!, s: "add" }); j++; }
+    const ai = a[i] ?? "", bj = b[j] ?? "";
+    if (ai === bj) { out.push({ t: ai, s: "same" }); i++; j++; }
+    else if ((dp[i + 1]?.[j] ?? 0) >= (dp[i]?.[j + 1] ?? 0)) { out.push({ t: ai, s: "del" }); i++; }
+    else { out.push({ t: bj, s: "add" }); j++; }
   }
-  while (i < n) { out.push({ t: a[i++]!, s: "del" }); }
-  while (j < m) { out.push({ t: b[j++]!, s: "add" }); }
+  while (i < n) { out.push({ t: a[i++] ?? "", s: "del" }); }
+  while (j < m) { out.push({ t: b[j++] ?? "", s: "add" }); }
   return out;
 }
 

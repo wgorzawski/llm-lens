@@ -22,10 +22,15 @@ export default withNuxt(
       "@typescript-eslint/no-floating-promises": "error",
       "@typescript-eslint/no-misused-promises": "error",
       "@typescript-eslint/no-unnecessary-type-assertion": "error",
-      "@typescript-eslint/no-non-null-assertion": "warn",
+      "@typescript-eslint/no-non-null-assertion": "error",
       "no-nested-ternary": "error",
       "no-empty": ["error", { allowEmptyCatch: false }],
       eqeqeq: ["error", "smart"],
     },
+  },
+  {
+    // security-sensitive; not refactored
+    files: ["app/composables/useAuth.ts"],
+    rules: { "@typescript-eslint/no-non-null-assertion": "warn" },
   },
 );

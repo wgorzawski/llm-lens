@@ -14,11 +14,16 @@ export default tseslint.config(
       "@typescript-eslint/no-floating-promises": "error",
       "@typescript-eslint/no-misused-promises": "error",
       "@typescript-eslint/no-unnecessary-type-assertion": "error",
-      "@typescript-eslint/no-non-null-assertion": "warn",
+      "@typescript-eslint/no-non-null-assertion": "error",
       "no-console": "error",
       "no-nested-ternary": "error",
       "no-empty": ["error", { allowEmptyCatch: false }],
       eqeqeq: ["error", "smart"],
     },
+  },
+  {
+    // security-sensitive; not refactored
+    files: ["src/services/totp.ts", "src/services/totp-guard.ts"],
+    rules: { "@typescript-eslint/no-non-null-assertion": "warn" },
   },
 );
