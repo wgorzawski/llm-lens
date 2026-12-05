@@ -15,7 +15,6 @@ onMounted(async () => {
   if (isAdmin.value) await fetchUsageStats();
 });
 
-// ── formatting ────────────────────────────────────────────────────────────────
 /** Whole cents, unlike the global fmtUsd which keeps sub-cent precision for single traces */
 function fmtSpend(v: number) {
   if (v === 0) return "$0";
@@ -47,7 +46,6 @@ const splitProviders = computed(() => {
 });
 const sumSplit = (s: Record<string, number>) => Object.values(s).reduce((a, b) => a + b, 0);
 
-// ── subbar range dropdown ─────────────────────────────────────────────────────
 const rangeOpen = ref(false);
 const RANGES = [
   { id: "1h", label: "last 1h" },
@@ -59,7 +57,6 @@ function setRange(r: string) { range.value = r; rangeOpen.value = false; }
 const rangeLabel = computed(() => RANGES.find((r) => r.id === range.value)?.label ?? range.value);
 onClickOutside(useTemplateRef("rangeBtn"), () => { rangeOpen.value = false; });
 
-// ── hero chart ────────────────────────────────────────────────────────────────
 const METRICS = [
   { id: "cost", label: "Cost" },
   { id: "reqs", label: "Requests" },
@@ -155,13 +152,11 @@ function errorBarsPath() {
   }));
 }
 
-// ── app usage (page views) ──────────────────────────────────────────────────────
 const usageYTicks = computed(() =>
   usageStats.value ? yTicks(Math.max(...usageStats.value.series.views, 1)) : ["", "", ""],
 );
 const usageXTicks = computed(() => xTicks(usageStats.value?.series.labels ?? []));
 
-// ── donut ─────────────────────────────────────────────────────────────────────
 const providerTotal = computed(() => stats.value?.providers.reduce((s, p) => s + p.cost, 0) ?? 0);
 
 const donutSegments = computed(() => {
@@ -177,7 +172,6 @@ const donutSegments = computed(() => {
   });
 });
 
-// ── top traces ────────────────────────────────────────────────────────────────
 const topTab = ref<"cost" | "slow" | "risk">("cost");
 const topTraces = ref<UnifiedTrace[]>([]);
 const topPending = ref(false);
@@ -226,7 +220,6 @@ function traceSnippet(t: UnifiedTrace): string {
   return extractMessageSnippet(t.messages, 60) || t.metadata.model;
 }
 
-// ── sparkline ─────────────────────────────────────────────────────────────────
 function sparkPath(vals: number[], w = 62, h = 18): string {
   if (!vals.length) return "";
   const max = Math.max(...vals, 0.001), min = 0;
@@ -237,7 +230,6 @@ function sparkPath(vals: number[], w = 62, h = 18): string {
 
 <template>
   <div class="dash-page-wrap">
-    <!-- ── subbar ──────────────────────────────────────────────────────────── -->
     <div class="dash-subbar">
       <!-- range chip -->
       <div ref="rangeBtn" class="chip-dropdown">
@@ -269,7 +261,6 @@ function sparkPath(vals: number[], w = 62, h = 18): string {
       <button class="chip"><AppIcon name="export" :size="11" /> Export</button>
     </div>
 
-    <!-- ── content ─────────────────────────────────────────────────────────── -->
     <div class="dash-content">
       <div class="content-title-row">
         <div class="content-title">Dashboard</div>
@@ -279,7 +270,6 @@ function sparkPath(vals: number[], w = 62, h = 18): string {
       <div v-if="pending && !stats" style="color:var(--text-2);font-size:.85rem;padding:40px 0">Loading…</div>
 
       <template v-else-if="stats">
-        <!-- ── KPI row ──────────────────────────────────────────────────── -->
         <div class="kpi-row">
           <!-- Spend -->
           <div class="kpi">
@@ -373,7 +363,6 @@ function sparkPath(vals: number[], w = 62, h = 18): string {
           </div>
         </div>
 
-        <!-- ── grid A: hero chart + donut ─────────────────────────────── -->
         <div class="dash-grid a">
           <!-- Hero chart -->
           <div class="dchart-card">
@@ -495,7 +484,6 @@ v-for="seg in donutSegments" :key="seg.id"
           </div>
         </div>
 
-        <!-- ── grid B: model table + top traces ───────────────────────── -->
         <div class="dash-grid b">
           <!-- Model table -->
           <div class="dchart-card">
@@ -556,7 +544,6 @@ v-for="seg in donutSegments" :key="seg.id"
           </div>
         </div>
 
-        <!-- ── app usage (instance admins only) ─────────────────────────── -->
         <div v-if="isAdmin" class="dchart-card">
           <div class="dchart-head">
             <div class="dchart-titles">
@@ -591,7 +578,6 @@ v-for="seg in donutSegments" :key="seg.id"
           <div v-else style="font-size:.75rem;color:var(--text-3);padding:16px 0;text-align:center">No visits recorded yet</div>
         </div>
 
-        <!-- ── incident feed ───────────────────────────────────────────── -->
         <div class="dchart-card">
           <div class="dchart-head">
             <div class="dchart-titles">
