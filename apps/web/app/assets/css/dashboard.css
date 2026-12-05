@@ -159,6 +159,7 @@
 .prov-perplexity { color: var(--provider-perplexity); background: var(--provider-perplexity-bg); }
 .prov-cerebras { color: var(--provider-cerebras); background: var(--provider-cerebras-bg); }
 .prov-ollama { color: var(--provider-ollama); background: var(--provider-ollama-bg); }
+.prov-lmstudio { color: var(--provider-lmstudio); background: var(--provider-lmstudio-bg); }
 .prov-azure-openai { color: var(--provider-azure-openai); background: var(--provider-azure-openai-bg); }
 
 /* ── Status dot ──────────────────────────────────────────────────────────── */

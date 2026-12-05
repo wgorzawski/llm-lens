@@ -28,6 +28,7 @@ export type OpenAICompatibleProviderId =
   | "perplexity"
   | "cerebras"
   | "ollama"
+  | "lmstudio"
   | "azure-openai";
 
 export interface LLMLensConfig {

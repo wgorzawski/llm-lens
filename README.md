@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/wgorzawski/llm-lens/actions/workflows/ci.yml/badge.svg)](https://github.com/wgorzawski/llm-lens/actions/workflows/ci.yml)
 
-Self-hosted observability for LLM calls: every prompt, response, error, token and dollar your app spends, in one place. Supports 15 providers (OpenAI, Anthropic, Groq, Gemini, Mistral, DeepSeek, xAI, OpenRouter, Ollama and more) and normalizes them into a unified format for inspection, search, diffing and alerting.
+Self-hosted observability for LLM calls: every prompt, response, error, token and dollar your app spends, in one place. Supports 16 providers (OpenAI, Anthropic, Groq, Gemini, Mistral, DeepSeek, xAI, OpenRouter, Ollama, LM Studio and more) and normalizes them into a unified format for inspection, search, diffing and alerting.
 
 **[→ llm-lens landing page](https://wgorzawski.github.io/llm-lens/)** · **[→ Live demo](https://llmlens.tojest.dev/)**
 
@@ -65,7 +65,7 @@ There are bigger LLM observability platforms (Langfuse, Helicone, LangSmith and 
 
 ## Features
 
-- **15 providers, one format** — OpenAI, Anthropic, Vercel AI SDK and every OpenAI-compatible API (Groq, Gemini, Mistral, DeepSeek, xAI, OpenRouter, Together, Fireworks, Perplexity, Cerebras, Ollama, Azure OpenAI) normalized to a single `UnifiedTrace` schema
+- **16 providers, one format** — OpenAI, Anthropic, Vercel AI SDK and every OpenAI-compatible API (Groq, Gemini, Mistral, DeepSeek, xAI, OpenRouter, Together, Fireworks, Perplexity, Cerebras, Ollama, LM Studio, Azure OpenAI) normalized to a single `UnifiedTrace` schema
 - **Errors, not just successes** — rate limits, 4xx/5xx and timeouts are recorded with status, provider error code and the failing request
 - **Names, tags, environments, sessions** — label calls by feature (`recipe.generate`), split production from staging, open a whole chat conversation at once; filter by any of them
 - **Cost tracking** — current prices for all major models including cached-token rates; custom prices for anything else (`PRICING_FILE`)
@@ -263,6 +263,7 @@ Most providers speak the OpenAI Chat Completions format - use the OpenAI SDK wit
 | `perplexity` | `https://api.perplexity.ai` | `PERPLEXITY_API_KEY` |
 | `cerebras` | `https://api.cerebras.ai/v1` | `CEREBRAS_API_KEY` |
 | `ollama` | `http://localhost:11434/v1` | - (`OLLAMA_BASE_URL`) |
+| `lmstudio` | `http://localhost:1234/v1` | - (`LMSTUDIO_BASE_URL`) |
 | `azure-openai` | your deployment URL | `AZURE_OPENAI_API_KEY` + `AZURE_OPENAI_BASE_URL` |
 
 Without the SDK, POST the raw log to `/api/traces/<provider>`.
@@ -357,7 +358,8 @@ POST /traces/anthropic
 POST /traces/openai
 POST /traces/vercel-ai
 POST /traces/<provider>      # groq, gemini, mistral, deepseek, xai, openrouter, together,
-                             # fireworks, perplexity, cerebras, ollama, azure-openai
+                             # fireworks, perplexity, cerebras, ollama, lmstudio,
+                             # azure-openai
 Content-Type: application/json
 ```
 
