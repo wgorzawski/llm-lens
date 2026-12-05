@@ -4,8 +4,6 @@
 
 import { type AgentScript, type ToolDef, ago, isoDate, pick, randInt, rid, DAY } from "./agent";
 
-// ── shared fake data ──────────────────────────────────────────────────────────
-
 const FIRST_NAMES = ["Maya", "Jonas", "Priya", "Tom", "Lena", "Sam", "Aisha", "Mateo", "Hannah", "Kenji", "Olivia", "Rafael"];
 const COMPANIES = [
   { name: "Acme Logistics", domain: "acme-logistics.com" },
@@ -22,8 +20,6 @@ function customer() {
   const company = pick(COMPANIES);
   return { first, company: company.name, email: `${first.toLowerCase()}@${company.domain}`, id: `cus_${rid(8)}` };
 }
-
-// ── support agent ─────────────────────────────────────────────────────────────
 
 export const SUPPORT_SYSTEM = `You are Nova, the support agent for Northwind Cloud (B2B analytics SaaS).
 
@@ -126,8 +122,6 @@ export const supportScripts: Array<() => AgentScript> = [
   },
 ];
 
-// ── coding agent ──────────────────────────────────────────────────────────────
-
 export const CODING_SYSTEM = "You are a senior engineer working in the billing-service repository (TypeScript, Express, Vitest, PostgreSQL). Make the smallest change that fixes the problem, run the relevant tests before and after, and finish with a short summary of the root cause and the fix.";
 
 export const CODING_TOOLS: ToolDef[] = [
@@ -182,7 +176,7 @@ export const codingScripts: Array<() => AgentScript> = [
   }),
 ];
 
-// ── handbook / HR agent (RAG with prompt caching) ─────────────────────────────
+// Handbook / HR agent: RAG with prompt caching
 
 export const HANDBOOK_SYSTEM = `You answer employee questions using ONLY the handbook excerpts below and the HR tools.
 Cite handbook sections as [n]. If the excerpts don't cover the question, say so and suggest asking People Ops.
@@ -259,7 +253,7 @@ export const handbookScripts: Array<() => AgentScript> = [
   }),
 ];
 
-// ── data analyst agent (OpenAI, SQL tools) ────────────────────────────────────
+// Data analyst agent: OpenAI, SQL tools
 
 export const ANALYST_SYSTEM = "You are a data analyst with read-only access to the product warehouse (PostgreSQL). Inspect the schema before querying, never guess column names, and present results as a small table followed by 2-3 sentences of interpretation.";
 
@@ -302,7 +296,7 @@ export const analystScripts: Array<() => AgentScript> = [
   }),
 ];
 
-// ── SRE agent (Vercel AI SDK) ─────────────────────────────────────────────────
+// SRE agent: Vercel AI SDK
 
 export const SRE_SYSTEM = "You are the on-call assistant. Investigate alerts with the observability tools, find the most likely root cause, and propose an immediate mitigation plus a follow-up. Quote the evidence (metric values, log lines).";
 
@@ -351,7 +345,7 @@ export const sreScripts: Array<() => AgentScript> = [
   }),
 ];
 
-// ── travel assistant (OpenAI, parallel tool calls) ────────────────────────────
+// Travel assistant: OpenAI, parallel tool calls
 
 export const TRAVEL_SYSTEM = "You are a travel assistant for business travellers. Be brief and practical. Prices in EUR. Never book without the traveller's explicit confirmation - holding a seat is fine.";
 
