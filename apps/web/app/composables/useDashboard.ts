@@ -45,19 +45,5 @@ export function useDashboard() {
 
   watch(range, fetchStats);
 
-  const daily30 = computed<DailyUsage[]>(() => {
-    if (!stats.value) return [];
-    const days: DailyUsage[] = [];
-    const now = new Date();
-    for (let i = 29; i >= 0; i--) {
-      const d = new Date(now);
-      d.setDate(d.getDate() - i);
-      const key = d.toISOString().slice(0, 10);
-      const found = stats.value.daily.find((x) => x.day === key);
-      days.push(found ?? { day: key, traceCount: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 });
-    }
-    return days;
-  });
-
-  return { stats, range, pending, error, fetchStats, daily30 };
+  return { stats, range, pending, error, fetchStats };
 }
