@@ -47,7 +47,17 @@ function parseScopes(raw: string): string[] {
   }
 }
 
-const server = Fastify({ logger: true, bodyLimit: bodyLimitBytes });
+// TRUST_PROXY: "true", a number of proxy hops, or comma-separated IPs/CIDRs. Default false, so
+// X-Forwarded-For from clients is ignored (rate limits and session IPs use the socket address).
+function parseTrustProxy(raw: string | undefined): boolean | number | string[] {
+  const v = (raw ?? "").trim();
+  if (!v || v.toLowerCase() === "false") return false;
+  if (v.toLowerCase() === "true") return true;
+  if (/^\d+$/.test(v)) return parseInt(v, 10);
+  return v.split(",").map((p) => p.trim()).filter(Boolean);
+}
+
+const server = Fastify({ logger: true, bodyLimit: bodyLimitBytes, ...({ trustProxy: parseTrustProxy(process.env["TRUST_PROXY"]) } as { trustProxy: boolean }) });
 
 const apiUrl = process.env["API_URL"] ?? "http://localhost:3001";
 

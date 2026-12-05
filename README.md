@@ -131,7 +131,7 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 
 Open [http://localhost:3000](http://localhost:3000) and create the first account - it becomes the owner. With `REGISTRATION_ENABLED=false` nobody else can sign up unless invited (Settings → Members). Data (SQLite database, uploads, daily backups) lives in the `llmlens-data` volume.
 
-Behind a reverse proxy (Caddy, nginx, Traefik, Cloudflare), serve the web app and the API on two hostnames and set `PUBLIC_API_URL`, `API_URL`, `FRONTEND_URL` and `CORS_ORIGINS` in `.env` accordingly.
+Behind a reverse proxy (Caddy, nginx, Traefik, Cloudflare), serve the web app and the API on two hostnames and set `PUBLIC_API_URL`, `API_URL`, `FRONTEND_URL` and `CORS_ORIGINS` in `.env` accordingly. Also set `TRUST_PROXY` (e.g. `1` for a single proxy hop, or the proxy's IP/CIDR) so rate limits and session IPs use the real client address; leave it unset when the API is exposed directly.
 
 ### Production checklist
 
