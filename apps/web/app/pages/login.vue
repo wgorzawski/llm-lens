@@ -22,7 +22,9 @@ const error = ref<string | null>(null)
 const pending = ref(false)
 const keepSignedIn = ref(true)
 
-const pendingToken = ref<string | null>(null)
+const pending2fa = useState<string | null>('pending2fa', () => null)
+const pendingToken = ref<string | null>(pending2fa.value)
+pending2fa.value = null
 const twoFactorCode = ref('')
 
 const toast = useToast()
@@ -35,6 +37,8 @@ const sessionExpired = useCookie<string | null>('session_expired')
 onMounted(() => {
   if (useRoute().query.error === 'oauth_failed') {
     toast.error("Sign-in with Google or GitHub didn't work - please try again")
+  } else if (useRoute().query.error === 'oauth_email_exists') {
+    toast.error('An account with this email already exists - sign in with your password instead')
   } else if (useRoute().query.error === 'registration_closed') {
     toast.error('Sign-ups are closed on this instance - ask the owner for an invite')
   } else if (sessionExpired.value) {

@@ -160,18 +160,18 @@ export class AuthController {
     const frontendUrl = process.env["FRONTEND_URL"] ?? "http://localhost:3000";
     const tokenSet = await request.server.googleOAuth2.getAccessTokenFromAuthorizationCodeFlow(request, reply);
 
-    const profile = await fetchWithTimeout<{ id: string; email: string }>(
+    const profile = await fetchWithTimeout<{ id: string; email: string; verified_email?: boolean; email_verified?: boolean }>(
       "https://www.googleapis.com/userinfo/v2/me",
       { headers: { Authorization: `Bearer ${tokenSet.token.access_token}` } },
     );
-    if (!profile?.email) return reply.redirect(`${frontendUrl}/login?error=no_email`);
+    if (!profile?.email || !(profile.verified_email === true || profile.email_verified === true)) {
+      return reply.redirect(`${frontendUrl}/login?error=no_email`);
+    }
 
     if (!(await findUserByEmail(profile.email)) && !(await mayRegister(profile.email))) {
       return reply.redirect(`${frontendUrl}/login?error=registration_closed`);
     }
-    const user = await findOrCreateOAuthUser(profile.email, "google", profile.id);
-    const token = await issueSessionToken(request, user);
-    return reply.redirect(`${frontendUrl}/auth/callback?token=${token}`);
+    return finishOAuth(request, reply, frontendUrl, profile.email, "google", String(profile.id));
   }
 
   @GET("/github/callback")
@@ -190,24 +190,42 @@ export class AuthController {
       { headers: ghHeaders },
     );
 
-    let email = profile?.email ?? null;
-    if (!email) {
-      const emails = await fetchWithTimeout<Array<{ email: string; primary: boolean; verified: boolean }>>(
-        "https://api.github.com/user/emails",
-        { headers: ghHeaders },
-      );
-      email = emails?.find((e) => e.primary && e.verified)?.email ?? null;
-    }
+    // the public profile email is not guaranteed to be verified - use only the primary verified one
+    const emails = await fetchWithTimeout<Array<{ email: string; primary: boolean; verified: boolean }>>(
+      "https://api.github.com/user/emails",
+      { headers: ghHeaders },
+    );
+    const email = emails?.find((e) => e.primary && e.verified)?.email ?? null;
 
     if (!email) return reply.redirect(`${frontendUrl}/login?error=no_email`);
 
     if (!(await findUserByEmail(email)) && !(await mayRegister(email))) {
       return reply.redirect(`${frontendUrl}/login?error=registration_closed`);
     }
-    const user = await findOrCreateOAuthUser(email, "github", String(profile?.id));
-    const token = await issueSessionToken(request, user);
-    return reply.redirect(`${frontendUrl}/auth/callback?token=${token}`);
+    return finishOAuth(request, reply, frontendUrl, email, "github", String(profile?.id));
   }
+}
+
+async function finishOAuth(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  frontendUrl: string,
+  email: string,
+  provider: string,
+  providerId: string,
+) {
+  const result = await findOrCreateOAuthUser(email, provider, providerId);
+  if (!result.ok) return reply.redirect(`${frontendUrl}/login?error=oauth_email_exists`);
+  const user = result.user;
+  if (user.totpEnabled) {
+    const pendingToken = request.server.jwt.sign(
+      { userId: user.id, email: user.email, pending2fa: true },
+      { expiresIn: PENDING_2FA_TOKEN_TTL }
+    );
+    return reply.redirect(`${frontendUrl}/auth/callback?pending=${encodeURIComponent(pendingToken)}`);
+  }
+  const token = await issueSessionToken(request, { id: user.id, email: user.email });
+  return reply.redirect(`${frontendUrl}/auth/callback?token=${token}`);
 }
 
 // Fetch with a hard timeout so OAuth provider slowness doesn't hang the server.

@@ -42,10 +42,26 @@ export async function findUserByHandle(handle: string, excludeUserId: string) {
   return rows[0] ?? null;
 }
 
-export async function findOrCreateOAuthUser(email: string, provider: string, providerId: string) {
+export type OAuthUserResult =
+  | { ok: true; user: { id: string; email: string; totpEnabled: boolean } }
+  | { ok: false; reason: "email_exists" };
+
+/**
+ * Signs in (or creates) the user behind an OAuth identity. There is no email verification on
+ * password accounts, so an OAuth identity is never auto-linked to a pre-existing account that
+ * was created another way - that would let anyone who controls an address take over an account
+ * registered with it.
+ */
+export async function findOrCreateOAuthUser(email: string, provider: string, providerId: string): Promise<OAuthUserResult> {
   const existing = await findUserByEmail(email);
-  if (existing) return { id: existing.id, email: existing.email };
-  return createUser(email, "", provider, providerId);
+  if (existing) {
+    if (existing.provider === provider && existing.providerId === providerId) {
+      return { ok: true, user: { id: existing.id, email: existing.email, totpEnabled: existing.totpEnabled } };
+    }
+    return { ok: false, reason: "email_exists" };
+  }
+  const created = await createUser(email, "", provider, providerId);
+  return { ok: true, user: { ...created, totpEnabled: false } };
 }
 
 export interface ProfileUpdate {
