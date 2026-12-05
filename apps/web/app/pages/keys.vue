@@ -221,7 +221,7 @@ function fmtRelative(ts: number | null): { label: string; cls: string } {
   return { label: `${days} days ago`, cls: "stale" };
 }
 
-onKeyStroke("n", (e) => {
+onKeyStroke(["n", "N"], (e) => {
   if (!createOpen.value && !editOpen.value && (e.target as HTMLElement).tagName !== "INPUT") openCreate();
 });
 </script>
