@@ -1,3 +1,4 @@
+import { isInstanceAdmin } from "../services/instance";
 import { Controller, GET, PATCH, POST, DELETE } from "fastify-decorators";
 import { BCRYPT_ROUNDS } from "../constants";
 import { deleteOtherSessions } from "../db/sessions.repository";
@@ -60,6 +61,7 @@ function toMe(user: UserRow) {
     preferences: JSON.parse(user.preferences),
     totpEnabled: user.totpEnabled,
     avatarUrl: user.avatarUrl ?? null,
+    isInstanceAdmin: isInstanceAdmin(user.email),
   };
 }
 

@@ -7,7 +7,12 @@ const { apiFetch } = useApiFetch();
 const { stats: usageStats, fetchStats: fetchUsageStats } = useAnalytics(range);
 
 onMounted(fetchStats);
-onMounted(fetchUsageStats);
+const { me, fetchMe } = useMe();
+const isAdmin = computed(() => me.value?.isInstanceAdmin === true);
+onMounted(async () => {
+  if (!me.value) await fetchMe();
+  if (isAdmin.value) await fetchUsageStats();
+});
 
 // ── formatting ────────────────────────────────────────────────────────────────
 function fmtUsd(v: number) { return v < 0.01 ? "<$0.01" : `$${v.toFixed(2)}`; }
@@ -257,7 +262,7 @@ function sparkPath(vals: number[], w = 62, h = 18): string {
       </button>
 
       <div style="flex:1" />
-      <span class="live-pill"><span class="dot-run" /> {{ usageStats?.live ?? 0 }} live</span>
+      <span v-if="isAdmin" class="live-pill"><span class="dot-run" /> {{ usageStats?.live ?? 0 }} live</span>
       <button class="chip" @click="fetchStats"><AppIcon name="refresh" :size="11" /> Refresh</button>
       <button class="chip"><AppIcon name="export" :size="11" /> Export</button>
     </div>
@@ -549,8 +554,8 @@ v-for="seg in donutSegments" :key="seg.id"
           </div>
         </div>
 
-        <!-- ── app usage ────────────────────────────────────────────────── -->
-        <div class="dchart-card">
+        <!-- ── app usage (instance admins only) ─────────────────────────── -->
+        <div v-if="isAdmin" class="dchart-card">
           <div class="dchart-head">
             <div class="dchart-titles">
               <div class="dchart-title">App usage</div>

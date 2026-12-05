@@ -1,6 +1,7 @@
 import { Controller, GET, POST } from "fastify-decorators";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { recordPageview, touchPing, getStats } from "../db/analytics.repository";
+import { isInstanceAdmin } from "../services/instance";
 import { ANALYTICS_PING_RATE_LIMIT } from "../constants";
 
 interface PingBody {
@@ -28,7 +29,8 @@ export class AnalyticsController {
   }
 
   @GET("/stats")
-  async stats(request: FastifyRequest<{ Querystring: { range?: string } }>) {
+  async stats(request: FastifyRequest<{ Querystring: { range?: string } }>, reply: FastifyReply) {
+    if (!isInstanceAdmin(request.user?.email)) return reply.status(403).send({ error: "Forbidden" });
     return getStats(request.query.range ?? "24h");
   }
 }

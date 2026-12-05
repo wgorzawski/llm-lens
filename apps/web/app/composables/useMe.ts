@@ -11,6 +11,7 @@ export interface Me {
   preferences: Record<string, unknown>;
   totpEnabled: boolean;
   avatarUrl: string | null;
+  isInstanceAdmin?: boolean;
 }
 
 export interface ProfileUpdate {

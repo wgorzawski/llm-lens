@@ -7,6 +7,14 @@ import { setPricingOverrides, type ModelPrice } from "@llm-lens/parsers";
 /** REGISTRATION_ENABLED=false closes sign-ups (e-mail and OAuth); invited people can still join */
 export const registrationEnabled = process.env["REGISTRATION_ENABLED"] !== "false";
 
+/** ADMIN_EMAILS: comma-separated, case-insensitive e-mails of instance admins (instance-wide analytics) */
+const adminEmails = new Set(
+  (process.env["ADMIN_EMAILS"] ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean)
+);
+export function isInstanceAdmin(email: string | undefined | null): boolean {
+  return !!email && adminEmails.has(email.trim().toLowerCase());
+}
+
 /** Retention for new organizations, in days; 0 keeps traces forever */
 export const defaultRetentionDays = (() => {
   const raw = process.env["DEFAULT_RETENTION_DAYS"];
