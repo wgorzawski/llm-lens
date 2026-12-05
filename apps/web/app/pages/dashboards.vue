@@ -60,7 +60,13 @@ const rangeLabel = computed(() => RANGES.find((r) => r.id === range.value)?.labe
 onClickOutside(useTemplateRef("rangeBtn"), () => { rangeOpen.value = false; });
 
 // ── hero chart ────────────────────────────────────────────────────────────────
-const metric = ref<"cost" | "reqs" | "latency" | "errors">("cost");
+const METRICS = [
+  { id: "cost", label: "Cost" },
+  { id: "reqs", label: "Requests" },
+  { id: "latency", label: "Latency" },
+  { id: "errors", label: "Errors" },
+] as const;
+const metric = ref<(typeof METRICS)[number]["id"]>("cost");
 const W = 720, H = 168, PAD = 8;
 
 function buildLine(vals: number[]): string {
@@ -378,10 +384,10 @@ function sparkPath(vals: number[], w = 62, h = 18): string {
               </div>
               <div class="seg-tabs">
                 <button
-v-for="m in ['cost','reqs','latency','errors']" :key="m"
-                  :class="{ active: metric === m }"
-                  @click="metric = m as typeof metric"
-                >{{ { cost:'Cost', reqs:'Requests', latency:'Latency', errors:'Errors' }[m] }}</button>
+                  v-for="m in METRICS" :key="m.id"
+                  :class="{ active: metric === m.id }"
+                  @click="metric = m.id"
+                >{{ m.label }}</button>
               </div>
             </div>
             <!-- latency legend -->
