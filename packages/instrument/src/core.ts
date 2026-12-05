@@ -200,7 +200,7 @@ function redactDeep(config: LLMLensConfig, value: unknown): unknown {
   return walk(value);
 }
 
-// ── PII masking (same rules as @llm-lens/parsers maskPII) ──────────────────────
+// Keep these rules in sync with maskPII in @llm-lens/parsers
 
 const EMAIL_RE = /[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){0,7}\.[A-Za-z]{2,24}/g;
 const CARD_RE = /\b\d(?:[ -]?\d){12,18}\b/g;
