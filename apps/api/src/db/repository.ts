@@ -1,6 +1,8 @@
 import { eq, gte, lte, desc, count, and, inArray, sql, getTableColumns } from "drizzle-orm";
 import { db, traces, traceNotes, client } from "./index";
 import { visibleUserIds, userIdIn } from "./scope";
+import { HOUR_MS, bucketLabel, rangeConfig } from "./time-buckets";
+import { percentile } from "../stats";
 import { providerLabel } from "@llm-lens/types";
 import type { UnifiedTrace, TraceProvider } from "@llm-lens/types";
 import { extractMessageSnippet } from "@llm-lens/parsers";
@@ -295,12 +297,6 @@ export async function usageByDay(userId: string): Promise<DailyUsage[]> {
 
 // ── Dashboard V2: timeseries + KPIs ──────────────────────────────────────────
 
-function pct(arr: number[], p: number): number {
-  if (arr.length === 0) return 0;
-  const sorted = [...arr].sort((a, b) => a - b);
-  return sorted[Math.ceil((sorted.length * p) / 100) - 1] ?? 0;
-}
-
 export interface DashboardV2 {
   series: {
     labels: string[];
@@ -330,16 +326,10 @@ export interface DashboardV2 {
 export async function getDashboardV2(userId: string, range = "24h"): Promise<DashboardV2> {
   const scope = userIdIn(await visibleUserIds(userId));
   const now = new Date();
-  const cfgMap: Record<string, { hours: number; buckets: number; bucketHours: number }> = {
-    "1h":  { hours: 1,   buckets: 12, bucketHours: 1 / 12 },
-    "24h": { hours: 24,  buckets: 24, bucketHours: 1 },
-    "7d":  { hours: 168, buckets: 7,  bucketHours: 24 },
-    "30d": { hours: 720, buckets: 30, bucketHours: 24 },
-  };
-  const cfg = cfgMap[range] ?? cfgMap["24h"]!;
-  const bucketMs = cfg.bucketHours * 3_600_000;
-  const sinceMs = now.getTime() - cfg.hours * 3_600_000;
-  const prevSinceMs = sinceMs - cfg.hours * 3_600_000;
+  const cfg = rangeConfig(range);
+  const bucketMs = cfg.bucketHours * HOUR_MS;
+  const sinceMs = now.getTime() - cfg.hours * HOUR_MS;
+  const prevSinceMs = sinceMs - cfg.hours * HOUR_MS;
 
   const raw = await client.execute({
     sql: `
@@ -373,16 +363,9 @@ export async function getDashboardV2(userId: string, range = "24h"): Promise<Das
   // ── buckets ─────────────────────────────────────────────────────────────────
   const bucketStart = now.getTime() - cfg.buckets * bucketMs;
 
-  const mkLabel = (i: number): string => {
-    const d = new Date(bucketStart + i * bucketMs);
-    if (cfg.bucketHours >= 24) return d.toISOString().slice(5, 10);
-    if (cfg.bucketHours < 1) return d.toISOString().slice(11, 16);
-    return d.toISOString().slice(11, 13) + ":00";
-  };
-
   type Bucket = { label: string; cost: number; reqs: number; errs: number; durs: number[]; inp: number; cache: number; split: Record<string, number> };
   const buckets: Bucket[] = Array.from({ length: cfg.buckets }, (_, i) => ({
-    label: mkLabel(i), cost: 0, reqs: 0, errs: 0, durs: [], inp: 0, cache: 0,
+    label: bucketLabel(cfg, bucketStart + i * bucketMs), cost: 0, reqs: 0, errs: 0, durs: [], inp: 0, cache: 0,
     split: {},
   }));
 
@@ -404,7 +387,7 @@ export async function getDashboardV2(userId: string, range = "24h"): Promise<Das
     return {
       spend: rs.reduce((s, r) => s + r.cost, 0),
       requests: rs.length,
-      p50: pct(durs, 50), p95: pct(durs, 95),
+      p50: percentile(durs, 50), p95: percentile(durs, 95),
       errs: rs.filter((r) => r.status === "err").length,
       cacheHit: inp > 0 ? (cache / inp) * 100 : 0,
     };
@@ -425,7 +408,7 @@ export async function getDashboardV2(userId: string, range = "24h"): Promise<Das
   const providers = [...provMap.entries()].map(([id, v]) => ({
     id, label: providerLabel(id),
     requests: v.req, cost: v.cost,
-    avgLat: pct(v.durs, 50),
+    avgLat: percentile(v.durs, 50),
     errRate: v.req > 0 ? (v.errs / v.req) * 100 : 0,
   })).sort((a, b) => b.cost - a.cost);
 
@@ -440,7 +423,7 @@ export async function getDashboardV2(userId: string, range = "24h"): Promise<Das
   const models = [...modelMap.entries()].map(([model, v]) => ({
     model, provider: v.provider, requests: v.req,
     tokensK: Math.round(v.tok / 100) / 10,
-    p95: pct(v.durs, 95), cost: v.cost,
+    p95: percentile(v.durs, 95), cost: v.cost,
   })).sort((a, b) => b.cost - a.cost);
 
   // ── daily + totals ──────────────────────────────────────────────────────────
@@ -457,9 +440,9 @@ export async function getDashboardV2(userId: string, range = "24h"): Promise<Das
       labels: buckets.map((b) => b.label),
       cost: buckets.map((b) => b.cost),
       reqs: buckets.map((b) => b.reqs),
-      p50: buckets.map((b) => pct(b.durs, 50)),
-      p95: buckets.map((b) => pct(b.durs, 95)),
-      p99: buckets.map((b) => pct(b.durs, 99)),
+      p50: buckets.map((b) => percentile(b.durs, 50)),
+      p95: buckets.map((b) => percentile(b.durs, 95)),
+      p99: buckets.map((b) => percentile(b.durs, 99)),
       errs: buckets.map((b) => b.errs),
       split: buckets.map((b) => b.split),
     },
@@ -467,7 +450,7 @@ export async function getDashboardV2(userId: string, range = "24h"): Promise<Das
       spend: c.spend, spendDelta: d(c.spend, p.spend), spendSpark: buckets.map((b) => b.cost),
       requests: c.requests, requestsDelta: d(c.requests, p.requests), requestsSpark: buckets.map((b) => b.reqs),
       p50: c.p50, p50Delta: d(c.p50, p.p50),
-      p95: c.p95, p95Delta: d(c.p95, p.p95), latencySpark: buckets.map((b) => pct(b.durs, 50)),
+      p95: c.p95, p95Delta: d(c.p95, p.p95), latencySpark: buckets.map((b) => percentile(b.durs, 50)),
       errorRate: c.requests > 0 ? (c.errs / c.requests) * 100 : 0,
       errorSpark: buckets.map((b) => b.errs),
       cacheHit: c.cacheHit, cacheSpark: buckets.map((b) => b.inp > 0 ? (b.cache / b.inp) * 100 : 0),

@@ -1,13 +1,7 @@
 import { client } from "./index";
+import { HOUR_MS, bucketLabel, rangeConfig } from "./time-buckets";
 
 const LIVE_WINDOW_MS = 60_000;
-
-const RANGE_CFG: Record<string, { hours: number; buckets: number; bucketHours: number }> = {
-  "1h":  { hours: 1,   buckets: 12, bucketHours: 1 / 12 },
-  "24h": { hours: 24,  buckets: 24, bucketHours: 1 },
-  "7d":  { hours: 168, buckets: 7,  bucketHours: 24 },
-  "30d": { hours: 720, buckets: 30, bucketHours: 24 },
-};
 
 export interface AnalyticsStats {
   totalViews: number;
@@ -42,10 +36,10 @@ export async function getLiveCount(): Promise<number> {
 }
 
 export async function getStats(range: string): Promise<AnalyticsStats> {
-  const cfg = RANGE_CFG[range] ?? RANGE_CFG["24h"]!;
-  const bucketMs = cfg.bucketHours * 3_600_000;
+  const cfg = rangeConfig(range);
+  const bucketMs = cfg.bucketHours * HOUR_MS;
   const now = Date.now();
-  const since = now - cfg.hours * 3_600_000;
+  const since = now - cfg.hours * HOUR_MS;
 
   const totalsResult = await client.execute({
     sql: `
@@ -62,14 +56,7 @@ export async function getStats(range: string): Promise<AnalyticsStats> {
   });
 
   const bucketStart = now - cfg.buckets * bucketMs;
-  const mkLabel = (i: number): string => {
-    const d = new Date(bucketStart + i * bucketMs);
-    if (cfg.bucketHours >= 24) return d.toISOString().slice(5, 10);
-    if (cfg.bucketHours < 1) return d.toISOString().slice(11, 16);
-    return `${d.toISOString().slice(11, 13)}:00`;
-  };
-
-  const labels = Array.from({ length: cfg.buckets }, (_, i) => mkLabel(i));
+  const labels = Array.from({ length: cfg.buckets }, (_, i) => bucketLabel(cfg, bucketStart + i * bucketMs));
   const views = new Array(cfg.buckets).fill(0) as number[];
   for (const r of rowsResult.rows) {
     const idx = Math.min(cfg.buckets - 1, Math.floor((Number(r["created_at"]) - bucketStart) / bucketMs));

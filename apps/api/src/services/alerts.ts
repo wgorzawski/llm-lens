@@ -1,5 +1,6 @@
 import { client } from "../db/index";
 import { visibleUserIds, userIdIn } from "../db/scope";
+import { percentile } from "../stats";
 import { notify, type Notification, type NotificationPrefs } from "./notify";
 
 // Threshold alerts and e-mail digests, as configured in Settings -> Notifications.
@@ -48,12 +49,6 @@ async function setState(userId: string, kind: string, key: string | null): Promi
           ON CONFLICT (user_id, kind) DO UPDATE SET last_at = excluded.last_at, last_key = excluded.last_key`,
     args: [userId, kind, Date.now(), key],
   });
-}
-
-function percentile(values: number[], p: number): number {
-  if (!values.length) return 0;
-  const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.max(0, Math.ceil((sorted.length * p) / 100) - 1)] ?? 0;
 }
 
 function dashboardUrl(path = "/dashboards"): string | undefined {
