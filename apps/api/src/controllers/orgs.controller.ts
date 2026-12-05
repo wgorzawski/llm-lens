@@ -18,6 +18,8 @@ import {
   findMemberByEmail,
   findMemberById,
   inviteMember,
+  hasOtherActiveOwner,
+  INVITE_TTL_MS,
   findInviteByToken,
   acceptInvite,
   updateMemberRole,
@@ -28,6 +30,11 @@ import {
 
 const SLUG_RE = /^[a-z0-9-]{3,40}$/;
 const ROLES: MemberRole[] = ["owner", "admin", "member", "viewer"];
+
+async function canSeeInviteTokens(userId: string): Promise<boolean> {
+  const role = await roleOf(userId);
+  return role === "owner" || role === "admin";
+}
 
 @Controller("/orgs")
 export class OrgsController {
@@ -178,7 +185,7 @@ export class OrgsController {
     const user = await findUserById(request.user.userId);
     if (!user) return reply.status(404).send({ error: "User not found" });
     await getOrCreateOwnerMembership(user.org, user.id, user.email);
-    return listMembers(user.org);
+    return listMembers(user.org, await canSeeInviteTokens(user.id));
   }
 
   @POST("/me/members/invite")
@@ -197,7 +204,9 @@ export class OrgsController {
 
     await getOrCreateOwnerMembership(user.org, user.id, user.email);
     const existing = await findMemberByEmail(user.org, email);
-    if (existing) return reply.status(409).send({ error: "This person is already a member or has a pending invite" });
+    if (existing && existing.status === "pending" && existing.invitedAt + INVITE_TTL_MS <= Date.now()) {
+      await removeMember(existing.id, user.org); // expired invite - replace it
+    } else if (existing) return reply.status(409).send({ error: "This person is already a member or has a pending invite" });
 
     const { id, token } = await inviteMember(user.org, email, role);
     const frontendUrl = process.env["FRONTEND_URL"] ?? "http://localhost:3000";
@@ -222,7 +231,7 @@ export class OrgsController {
     if (member.role === "owner") return reply.status(403).send({ error: "The owner's role can't be changed" });
 
     await updateMemberRole(member.id, user.org, role);
-    return listMembers(user.org);
+    return listMembers(user.org, await canSeeInviteTokens(user.id));
   }
 
   @DELETE("/me/members/:id")
@@ -270,6 +279,16 @@ export class OrgsController {
     if (!invite) return reply.status(404).send({ error: "Invite not found or already used" });
     if (invite.email.toLowerCase() !== user.email.toLowerCase()) {
       return reply.status(403).send({ error: "This invite was sent to a different email address" });
+    }
+
+    // leaving an org that still has other people in it would orphan them without an owner
+    if (user.org !== invite.orgSlug && (await roleOf(user.id)) === "owner") {
+      const others = (await listOrgUserIds(user.org)).filter((id) => id !== user.id);
+      if (others.length > 0 && !(await hasOtherActiveOwner(user.org, user.id))) {
+        return reply.status(409).send({
+          error: "You are the only owner of an organization that has other members - transfer ownership or delete it before joining another one",
+        });
+      }
     }
 
     await acceptInvite(request.params.token, user.id);

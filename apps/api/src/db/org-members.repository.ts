@@ -1,6 +1,9 @@
 import crypto from "node:crypto";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, gt, ne, sql } from "drizzle-orm";
 import { db, orgMembers, users } from "./index";
+
+/** Pending invites stop working after this long */
+export const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 export type MemberRole = "owner" | "admin" | "member" | "viewer";
 
@@ -25,7 +28,8 @@ export async function getOrCreateOwnerMembership(orgSlug: string, userId: string
   return row;
 }
 
-export async function listMembers(orgSlug: string) {
+/** `includeInviteTokens` is for owners/admins only - the token is a bearer credential for joining the org */
+export async function listMembers(orgSlug: string, includeInviteTokens = false) {
   const rows = await db
     .select()
     .from(orgMembers)
@@ -42,7 +46,8 @@ export async function listMembers(orgSlug: string) {
         displayName: u?.displayName || email.split("@")[0],
         role: m.role as MemberRole,
         status: m.status as "pending" | "active",
-        inviteToken: m.status === "pending" ? m.inviteToken : null,
+        inviteToken: includeInviteTokens && m.status === "pending" ? m.inviteToken : null,
+        inviteExpiresAt: m.status === "pending" ? m.invitedAt + INVITE_TTL_MS : null,
         invitedAt: m.invitedAt,
         joinedAt: m.joinedAt,
       };
@@ -54,7 +59,7 @@ export async function findMemberByEmail(orgSlug: string, email: string) {
   const rows = await db
     .select()
     .from(orgMembers)
-    .where(and(eq(orgMembers.orgSlug, orgSlug), eq(orgMembers.email, email)))
+    .where(and(eq(orgMembers.orgSlug, orgSlug), sql`lower(${orgMembers.email}) = ${email.toLowerCase()}`))
     .limit(1);
   return rows[0] ?? null;
 }
@@ -87,7 +92,11 @@ export async function findInviteByToken(token: string) {
   const rows = await db
     .select()
     .from(orgMembers)
-    .where(and(eq(orgMembers.inviteToken, token), eq(orgMembers.status, "pending")))
+    .where(and(
+      eq(orgMembers.inviteToken, token),
+      eq(orgMembers.status, "pending"),
+      gt(orgMembers.invitedAt, Date.now() - INVITE_TTL_MS),
+    ))
     .limit(1);
   return rows[0] ?? null;
 }
@@ -128,7 +137,24 @@ export async function hasPendingInvite(email: string): Promise<boolean> {
   const rows = await db
     .select({ id: orgMembers.id })
     .from(orgMembers)
-    .where(and(sql`lower(${orgMembers.email}) = ${email.toLowerCase()}`, eq(orgMembers.status, "pending")))
+    .where(and(sql`lower(${orgMembers.email}) = ${email.toLowerCase()}`, eq(orgMembers.status, "pending"),
+      gt(orgMembers.invitedAt, Date.now() - INVITE_TTL_MS),
+    ))
+    .limit(1);
+  return rows.length > 0;
+}
+
+/** True when someone other than `userId` is an active owner of the org */
+export async function hasOtherActiveOwner(orgSlug: string, userId: string): Promise<boolean> {
+  const rows = await db
+    .select({ id: orgMembers.id })
+    .from(orgMembers)
+    .where(and(
+      eq(orgMembers.orgSlug, orgSlug),
+      eq(orgMembers.role, "owner"),
+      eq(orgMembers.status, "active"),
+      ne(orgMembers.userId, userId),
+    ))
     .limit(1);
   return rows.length > 0;
 }

@@ -1,4 +1,4 @@
-import { eq, and, ne, or, isNull, lt } from "drizzle-orm";
+import { eq, and, ne, or, isNull, lt, sql } from "drizzle-orm";
 import { db, users } from "./index";
 
 /** A user's own, unshared org slug */
@@ -24,7 +24,7 @@ export async function hasAnyUser(): Promise<boolean> {
 }
 
 export async function findUserByEmail(email: string) {
-  const rows = await db.select().from(users).where(eq(users.email, email)).limit(1);
+  const rows = await db.select().from(users).where(sql`lower(${users.email}) = ${email.trim().toLowerCase()}`).limit(1);
   return rows[0] ?? null;
 }
 

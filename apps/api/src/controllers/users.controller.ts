@@ -136,17 +136,21 @@ export class UsersController {
 
   @PATCH("/me/email")
   async changeEmail(
-    request: FastifyRequest<{ Body: { email: string; password: string } }>,
+    request: FastifyRequest<{ Body: { email: string; password?: string } }>,
     reply: FastifyReply
   ) {
     const { email, password } = request.body;
-    if (!email || !password) return reply.status(400).send({ error: "email and password are required" });
+    if (typeof email !== "string" || !email.trim()) return reply.status(400).send({ error: "email is required" });
 
     const user = await findUserById(request.user.userId);
     if (!user) return reply.status(404).send({ error: "User not found" });
 
-    const valid = await bcrypt.compare(password, user.passwordHash);
-    if (!valid) return reply.status(400).send({ error: "Password is incorrect" });
+    // accounts with a password must confirm it; OAuth-only accounts have none
+    if (user.passwordHash) {
+      if (typeof password !== "string" || !password) return reply.status(400).send({ error: "Current password is required" });
+      const valid = await bcrypt.compare(password, user.passwordHash);
+      if (!valid) return reply.status(400).send({ error: "Password is incorrect" });
+    }
 
     const existing = await findUserByEmail(email.trim().toLowerCase());
     if (existing && existing.id !== user.id) return reply.status(409).send({ error: "Email is already in use" });
