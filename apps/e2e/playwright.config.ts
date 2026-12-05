@@ -8,6 +8,8 @@ const API_URL = process.env.E2E_API_URL ?? "http://localhost:3001";
 // it is a production build, which is far faster than compiling every route on demand.
 const WEB_DEV = process.env.E2E_WEB_DEV === "1";
 const WEB_PORT = new URL(BASE_URL).port || "3002";
+// E2E_WEB_PREBUILT=1 skips `nuxt build` and serves an existing apps/web/.output (used by CI).
+const WEB_PREBUILT = process.env.E2E_WEB_PREBUILT === "1";
 const WORKERS = Number(process.env.E2E_WORKERS ?? 4);
 
 export default defineConfig({
@@ -46,7 +48,9 @@ export default defineConfig({
     {
       command: WEB_DEV
         ? `pnpm exec nuxt dev --port ${WEB_PORT}`
-        : "pnpm exec nuxt build && node .output/server/index.mjs",
+        : WEB_PREBUILT
+          ? 'test -f .output/server/index.mjs && node .output/server/index.mjs || (echo "E2E_WEB_PREBUILT=1: run nuxt build first" >&2; exit 1)'
+          : "pnpm exec nuxt build && node .output/server/index.mjs",
       url: BASE_URL,
       reuseExistingServer: true,
       cwd: path.resolve(__dirname, "../web"),
