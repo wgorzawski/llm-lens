@@ -23,6 +23,14 @@ interface Prefs extends NotificationPrefs {
   alertThresholds?: Partial<typeof DEFAULT_ALERT_THRESHOLDS>;
 }
 
+function parsePrefs(raw: string): Prefs | null {
+  try {
+    return JSON.parse(raw || "{}") as Prefs;
+  } catch {
+    return null;
+  }
+}
+
 const PROD = `(json_extract(metadata, '$.env') IS NULL OR json_extract(metadata, '$.env') = 'production')`;
 
 export async function initAlertState(): Promise<void> {
@@ -96,12 +104,8 @@ async function fire(user: { id: string; email: string }, prefs: Prefs, n: Notifi
 
 /** Checks one user's alert conditions and sends what's due */
 export async function checkUserAlerts(user: { id: string; email: string; preferences: string }, now = new Date()): Promise<void> {
-  let prefs: Prefs;
-  try {
-    prefs = JSON.parse(user.preferences || "{}") as Prefs;
-  } catch {
-    return;
-  }
+  const prefs = parsePrefs(user.preferences);
+  if (!prefs) return;
   const on = { alertErr: true, alertLatency: true, alertCost: true, ...prefs.notifications };
   const t = { ...DEFAULT_ALERT_THRESHOLDS, ...prefs.alertThresholds };
 
@@ -214,12 +218,8 @@ export async function checkUserDigests(
   user: { id: string; email: string; preferences: string; timezone: string },
   now = new Date()
 ): Promise<void> {
-  let prefs: Prefs;
-  try {
-    prefs = JSON.parse(user.preferences || "{}") as Prefs;
-  } catch {
-    return;
-  }
+  const prefs = parsePrefs(user.preferences);
+  if (!prefs) return;
   const on = { digestDaily: true, digestWeekly: false, ...prefs.notifications };
   const local = localParts(now, user.timezone || "UTC");
   const emailOnly = { email: true, pagerduty: false };
