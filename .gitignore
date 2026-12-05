@@ -10,6 +10,7 @@ dist/
 *.db
 *.db-shm
 *.db-wal
+apps/api/uploads/
 .notes/
 apps/e2e/playwright-report/
 apps/e2e/test-results/

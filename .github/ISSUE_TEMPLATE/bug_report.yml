@@ -1,0 +1,46 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start the API with ...
+        2. Send a trace with ...
+        3. Open ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Web app
+        - API / ingestion
+        - "@llm-lens/instrument SDK"
+        - Parsers / pricing
+        - Docker / self-hosting
+        - Docs
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Git commit, Docker image tag or SDK version, plus Node.js version if relevant.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or payload
+      description: Relevant log output or a trace payload. Remove API keys and personal data first.
+      render: shell

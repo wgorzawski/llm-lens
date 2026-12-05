@@ -6,6 +6,7 @@
   ],
   "timezone": "Europe/Warsaw",
   "rangeStrategy": "pin",
+  "minimumReleaseAge": "2 days",
   "postUpdateOptions": [
     "pnpmDedupe"
   ],
@@ -34,11 +35,19 @@
       ]
     },
     {
-      "matchDepTypes": [
-        "devDependencies"
-      ],
+      "description": "minor and patch updates of stable (>=1.0) packages merge themselves once CI is green; majors and 0.x stay manual",
       "matchUpdateTypes": [
-        "patch"
+        "minor",
+        "patch",
+        "pin",
+        "digest"
+      ],
+      "matchCurrentVersion": "!/^v?0\\./",
+      "automerge": true
+    },
+    {
+      "matchUpdateTypes": [
+        "lockFileMaintenance"
       ],
       "automerge": true
     },

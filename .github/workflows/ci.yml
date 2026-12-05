@@ -51,6 +51,9 @@ jobs:
       - name: Typecheck playground
         run: pnpm --filter @llm-lens/playground typecheck
 
+      - name: Lint
+        run: pnpm lint
+
   build:
     name: Build
     needs: test
