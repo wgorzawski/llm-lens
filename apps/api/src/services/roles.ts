@@ -1,6 +1,7 @@
 import { and, asc, eq } from "drizzle-orm";
 import { db, orgMembers, users } from "../db/index";
 import { privateOrgSlug } from "../db/users.repository";
+import type { MemberRole } from "../db/org-members.repository";
 
 // Organization roles: viewer < member < admin < owner.
 //   viewer - reads traces, dashboards and notes
@@ -9,7 +10,7 @@ import { privateOrgSlug } from "../db/users.repository";
 //   owner  - also transfers ownership, wipes all traces and deletes the org
 // Routes not listed below are open to every member (reading data, own account settings).
 
-export type Role = "viewer" | "member" | "admin" | "owner";
+export type Role = MemberRole;
 const RANK: Record<Role, number> = { viewer: 0, member: 1, admin: 2, owner: 3 };
 
 const MIN_ROLE: Record<string, Role> = {

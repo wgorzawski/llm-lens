@@ -5,7 +5,8 @@ import { db, orgMembers, users } from "./index";
 /** Pending invites stop working after this long */
 export const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-export type MemberRole = "owner" | "admin" | "member" | "viewer";
+export const MEMBER_ROLES = ["owner", "admin", "member", "viewer"] as const;
+export type MemberRole = (typeof MEMBER_ROLES)[number];
 
 export async function getOrCreateOwnerMembership(orgSlug: string, userId: string, email: string) {
   const existing = await db

@@ -9,9 +9,6 @@ import { clearScopeCache } from "../db/scope";
 import { UPLOADS_DIR, saveImageUpload, deleteUpload } from "../services/uploads";
 import { roleOf } from "../services/roles";
 import { defaultRetentionDays } from "../services/instance";
-
-const LOGOS_DIR = path.join(UPLOADS_DIR, "logos");
-mkdirSync(LOGOS_DIR, { recursive: true });
 import {
   getOrCreateOwnerMembership,
   listMembers,
@@ -20,6 +17,7 @@ import {
   inviteMember,
   hasOtherActiveOwner,
   INVITE_TTL_MS,
+  MEMBER_ROLES,
   findInviteByToken,
   acceptInvite,
   updateMemberRole,
@@ -28,8 +26,10 @@ import {
   type MemberRole,
 } from "../db/org-members.repository";
 
+const LOGOS_DIR = path.join(UPLOADS_DIR, "logos");
+mkdirSync(LOGOS_DIR, { recursive: true });
+
 const SLUG_RE = /^[a-z0-9-]{3,40}$/;
-const ROLES: MemberRole[] = ["owner", "admin", "member", "viewer"];
 
 async function canSeeInviteTokens(userId: string): Promise<boolean> {
   const role = await roleOf(userId);
@@ -199,7 +199,7 @@ export class OrgsController {
     const email = request.body.email?.trim().toLowerCase();
     const role = request.body.role;
     if (!email) return reply.status(400).send({ error: "Email is required" });
-    if (!ROLES.includes(role)) return reply.status(400).send({ error: "Invalid role" });
+    if (!MEMBER_ROLES.includes(role)) return reply.status(400).send({ error: "Invalid role" });
     if (role === "owner") return reply.status(400).send({ error: "Cannot invite as owner" });
 
     await getOrCreateOwnerMembership(user.org, user.id, user.email);
@@ -222,7 +222,7 @@ export class OrgsController {
     if (!user) return reply.status(404).send({ error: "User not found" });
 
     const role = request.body.role;
-    if (!ROLES.includes(role)) return reply.status(400).send({ error: "Invalid role" });
+    if (!MEMBER_ROLES.includes(role)) return reply.status(400).send({ error: "Invalid role" });
 
     if (role === "owner") return reply.status(400).send({ error: "Use \"Transfer ownership\" to make someone the owner" });
     const member = await findMemberById(request.params.id, user.org);
@@ -294,7 +294,6 @@ export class OrgsController {
     await acceptInvite(request.params.token, user.id);
     await updateUserOrgSlug(user.id, invite.orgSlug);
     clearScopeCache();
-    const org = await getOrg(invite.orgSlug);
-    return org;
+    return getOrg(invite.orgSlug);
   }
 }
