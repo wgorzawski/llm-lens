@@ -1,5 +1,5 @@
 import type OpenAI from "openai";
-import { resolveContext, shouldSkip, submit, toRawError, type LLMLensConfig } from "./core.js";
+import { traceCreate, type LLMLensConfig } from "./core.js";
 
 export type { LLMLensConfig } from "./core.js";
 
@@ -17,32 +17,7 @@ export function instrumentOpenAI<T extends OpenAI>(client: T, config: LLMLensCon
   const original = completions.create.bind(completions) as (params: unknown, options?: unknown) => Promise<unknown>;
   const path = config.provider ?? "openai";
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (completions as any).create = function (params: any, options?: any) {
-    if (shouldSkip(config, params)) return original(params, options);
-
-    const metadata = resolveContext(config);
-    const timestamp = Date.now();
-    const t0 = performance.now();
-    const promise = original(params, options);
-
-    try {
-      promise.then(
-        (response) => {
-          const durationMs = Math.round(performance.now() - t0);
-          submit(config, path, { request: params, response, timestamp, durationMs, metadata });
-        },
-        (err: unknown) => {
-          const durationMs = Math.round(performance.now() - t0);
-          submit(config, path, { request: params, error: toRawError(err), timestamp, durationMs, metadata });
-        }
-      );
-    } catch (err) {
-      config.onError?.(err);
-    }
-
-    return promise;
-  };
+  Object.assign(completions, { create: traceCreate(config, path, original) });
 
   return client;
 }

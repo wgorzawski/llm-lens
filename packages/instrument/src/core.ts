@@ -112,6 +112,42 @@ export function toRawError(err: unknown): RawError {
   return { status, message, code, type };
 }
 
+/**
+ * Wraps an SDK `create` method: passes the call through untouched and reports its outcome.
+ * The SDK's own promise is returned as is.
+ */
+export function traceCreate(
+  config: LLMLensConfig,
+  path: string,
+  original: (params: unknown, options?: unknown) => Promise<unknown>
+): (params: unknown, options?: unknown) => Promise<unknown> {
+  return (params, options) => {
+    if (shouldSkip(config, params)) return original(params, options);
+
+    const metadata = resolveContext(config);
+    const timestamp = Date.now();
+    const t0 = performance.now();
+    const promise = original(params, options);
+
+    try {
+      promise.then(
+        (response) => {
+          const durationMs = Math.round(performance.now() - t0);
+          submit(config, path, { request: params, response, timestamp, durationMs, metadata });
+        },
+        (err: unknown) => {
+          const durationMs = Math.round(performance.now() - t0);
+          submit(config, path, { request: params, error: toRawError(err), timestamp, durationMs, metadata });
+        }
+      );
+    } catch (err) {
+      config.onError?.(err);
+    }
+
+    return promise;
+  };
+}
+
 /** Sends one trace. Never throws and never blocks the caller. */
 export function submit(config: LLMLensConfig, path: string, log: Record<string, unknown>): void {
   const maxInFlight = config.maxInFlight ?? 100;
