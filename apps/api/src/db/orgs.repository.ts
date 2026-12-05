@@ -1,14 +1,9 @@
-import { eq, ne, and } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db, orgs, orgMembers, users } from "./index";
 import { defaultRetentionDays } from "../services/instance";
 
 export async function getOrg(slug: string) {
   const rows = await db.select().from(orgs).where(eq(orgs.slug, slug)).limit(1);
-  return rows[0] ?? null;
-}
-
-export async function findOrgBySlugExcluding(slug: string, excludeSlug: string) {
-  const rows = await db.select().from(orgs).where(and(eq(orgs.slug, slug), ne(orgs.slug, excludeSlug))).limit(1);
   return rows[0] ?? null;
 }
 

@@ -119,10 +119,6 @@ export async function updateMemberRole(id: string, orgSlug: string, role: Member
     .where(and(eq(orgMembers.id, id), eq(orgMembers.orgSlug, orgSlug)));
 }
 
-export async function renameOrgMembers(oldSlug: string, newSlug: string) {
-  await db.update(orgMembers).set({ orgSlug: newSlug }).where(eq(orgMembers.orgSlug, oldSlug));
-}
-
 export async function removeMember(id: string, orgSlug: string) {
   const result = await db
     .delete(orgMembers)
