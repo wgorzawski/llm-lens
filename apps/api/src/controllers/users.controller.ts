@@ -10,6 +10,7 @@ import { UPLOADS_DIR, saveImageUpload, deleteUpload } from "../services/uploads"
 import { userLocked, recordUserFail, verifyFreshTotp, verifyTotpOrRecoveryCode } from "../services/totp-guard";
 import bcrypt from "bcryptjs";
 import QRCode from "qrcode";
+import type { UserRow } from "../db/schema";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import {
@@ -33,16 +34,10 @@ import {
   generateRecoveryCodes,
 } from "../services/totp";
 
-type UserRow = NonNullable<Awaited<ReturnType<typeof findUserById>>>;
-
 const TOTP_RATE_LIMIT = {
   max: parseInt(process.env["AUTH_RATE_LIMIT_MAX"] ?? "10", 10),
   timeWindow: "1 minute",
 };
-
-async function verifyTotpOrRecovery(user: UserRow, code: string): Promise<boolean> {
-  return verifyTotpOrRecoveryCode(user, code);
-}
 
 const AVATARS_DIR = path.join(UPLOADS_DIR, "avatars");
 mkdirSync(AVATARS_DIR, { recursive: true });
@@ -233,7 +228,7 @@ export class UsersController {
     if (!user.totpEnabled) return reply.status(400).send({ error: "Two-factor authentication is not enabled" });
 
     if (userLocked(user.id)) return reply.status(429).send({ error: "Too many failed attempts - try again later" });
-    if (!(await verifyTotpOrRecovery(user, String(request.body?.code ?? "")))) {
+    if (!(await verifyTotpOrRecoveryCode(user, String(request.body?.code ?? "")))) {
       recordUserFail(user.id);
       return reply.status(400).send({ error: "Invalid code" });
     }
