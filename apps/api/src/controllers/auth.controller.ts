@@ -153,7 +153,6 @@ export class AuthController {
     return { token, user: { id: user.id, email: user.email } };
   }
 
-  // ── OAuth callbacks ─────────────────────────────────────────────────────────
   // These live here rather than in index.ts because they contain auth business
   // logic (user creation, JWT signing) — not just routing configuration.
 
