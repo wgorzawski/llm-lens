@@ -15,6 +15,8 @@ const inviting = ref(false);
 const inviteError = ref<string | null>(null);
 const lastInviteUrl = ref<string | null>(null);
 
+const activeCount = computed(() => members.value.filter((m) => m.status === "active").length);
+const pendingCount = computed(() => members.value.filter((m) => m.status === "pending").length);
 
 async function submitInvite() {
   if (!inviteEmail.value.trim()) return;
@@ -84,8 +86,8 @@ async function onMemberAction(m: OrgMember, actionId: string) {
       <div>
         <div class="set-section-title">Members</div>
         <div class="set-section-sub">
-          {{ members.filter(m => m.status === 'active').length }} members ·
-          {{ members.filter(m => m.status === 'pending').length }} pending
+          {{ activeCount }} members ·
+          {{ pendingCount }} pending
         </div>
       </div>
     </div>
