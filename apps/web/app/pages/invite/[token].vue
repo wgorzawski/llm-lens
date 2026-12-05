@@ -18,8 +18,7 @@ const acceptError = ref<string | null>(null);
 try {
   preview.value = await $fetch<InvitePreview>(`${apiBaseFor(config)}/orgs/invites/${inviteToken}`);
 } catch (err) {
-  const e = err as { data?: { error?: string }; message?: string };
-  loadError.value = e.data?.error ?? e.message ?? "Invite not found";
+  loadError.value = getErrorMessage(err);
 }
 
 const currentEmail = computed<string | null>(() => {
@@ -45,8 +44,7 @@ async function acceptInvite() {
     await navigateTo("/");
     useToast().success(`You joined ${preview.value?.orgName ?? "the organization"}`);
   } catch (err) {
-    const e = err as { data?: { error?: string }; message?: string };
-    acceptError.value = e.data?.error ?? e.message ?? "Failed to accept invite";
+    acceptError.value = getErrorMessage(err);
   } finally {
     accepting.value = false;
   }

@@ -4,6 +4,7 @@ definePageMeta({ layout: false })
 useHead({ htmlAttrs: { 'data-theme': 'dark' } })
 
 const { register } = useAuth()
+const route = useRoute()
 const config = useRuntimeConfig()
 const apiBase = config.public.apiBase as string
 const registrationEnabled = config.public.registrationEnabled !== false
@@ -45,13 +46,12 @@ async function submit() {
   pending.value = true
   try {
     await register(email.value, password.value)
-    await navigateTo((useRoute().query.redirect as string) || '/')
+    await navigateTo((route.query.redirect as string) || '/')
     const toast = useToast()
     toast.clear()
     toast.success('Account created - welcome to LLM Lens')
-  } catch (err: unknown) {
-    const e = err as { data?: { error?: string }; message?: string }
-    error.value = e.data?.error ?? e.message ?? 'Registration failed'
+  } catch (err) {
+    error.value = getErrorMessage(err)
   } finally {
     pending.value = false
   }

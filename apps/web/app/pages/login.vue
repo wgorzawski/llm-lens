@@ -28,6 +28,7 @@ pending2fa.value = null
 const twoFactorCode = ref('')
 
 const toast = useToast()
+const route = useRoute()
 const registrationEnabled = useRuntimeConfig().public.registrationEnabled !== false
 
 // Messages from redirects that may happen during SSR, where snackbars can't be shown:
@@ -35,11 +36,11 @@ const registrationEnabled = useRuntimeConfig().public.registrationEnabled !== fa
 // set by useApiFetch).
 const sessionExpired = useCookie<string | null>('session_expired')
 onMounted(() => {
-  if (useRoute().query.error === 'oauth_failed') {
+  if (route.query.error === 'oauth_failed') {
     toast.error("Sign-in with Google or GitHub didn't work - please try again")
-  } else if (useRoute().query.error === 'oauth_email_exists') {
+  } else if (route.query.error === 'oauth_email_exists') {
     toast.error('An account with this email already exists - sign in with your password instead')
-  } else if (useRoute().query.error === 'registration_closed') {
+  } else if (route.query.error === 'registration_closed') {
     toast.error('Sign-ups are closed on this instance - ask the owner for an invite')
   } else if (sessionExpired.value) {
     toast.info('Your session has expired - please sign in again')
@@ -48,7 +49,7 @@ onMounted(() => {
 })
 
 async function goHome() {
-  await navigateTo((useRoute().query.redirect as string) || '/')
+  await navigateTo((route.query.redirect as string) || '/')
 }
 
 async function submit() {
@@ -63,9 +64,8 @@ async function submit() {
       toast.clear()
       toast.success(`Signed in as ${email.value}`)
     }
-  } catch (err: unknown) {
-    const e = err as { data?: { error?: string }; message?: string }
-    error.value = e.data?.error ?? e.message ?? 'Login failed'
+  } catch (err) {
+    error.value = getErrorMessage(err)
   } finally {
     pending.value = false
   }
@@ -80,9 +80,8 @@ async function submitTwoFactor() {
     await goHome()
     toast.clear()
     toast.success(`Signed in as ${email.value}`)
-  } catch (err: unknown) {
-    const e = err as { data?: { error?: string }; message?: string }
-    error.value = e.data?.error ?? e.message ?? 'Invalid code'
+  } catch (err) {
+    error.value = getErrorMessage(err)
   } finally {
     pending.value = false
   }
