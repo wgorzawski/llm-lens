@@ -54,12 +54,12 @@ describe("instrumentOpenAI", () => {
     const res = await client.chat.completions.create({ model: "openai/gpt-oss-120b", messages: [{ role: "user", content: "hi" }] });
     await flush();
     restore();
-    expect(res.choices[0]!.message.content).toBe("Hi");
+    expect(res.choices[0].message.content).toBe("Hi");
     expect(sent).toHaveLength(1);
-    expect(sent[0]!.url).toBe("http://lens.test/api/traces/groq");
-    expect(sent[0]!.body.response.id).toBe("chatcmpl-1");
-    expect(sent[0]!.body.metadata).toEqual({ env: "production", name: "faq" });
-    expect(typeof sent[0]!.body.durationMs).toBe("number");
+    expect(sent[0].url).toBe("http://lens.test/api/traces/groq");
+    expect(sent[0].body.response.id).toBe("chatcmpl-1");
+    expect(sent[0].body.metadata).toEqual({ env: "production", name: "faq" });
+    expect(typeof sent[0].body.durationMs).toBe("number");
   });
 
   it("keeps .withResponse() working", async () => {
@@ -82,8 +82,8 @@ describe("instrumentOpenAI", () => {
     restore();
     expect(err.status).toBe(429);
     expect(sent).toHaveLength(1);
-    expect(sent[0]!.body.error).toMatchObject({ status: 429, code: "rate_limit_exceeded" });
-    expect(sent[0]!.body.response).toBeUndefined();
+    expect(sent[0].body.error).toMatchObject({ status: 429, code: "rate_limit_exceeded" });
+    expect(sent[0].body.response).toBeUndefined();
   });
 
   it("never affects the app when llm-lens is down", async () => {
@@ -127,7 +127,7 @@ describe("instrumentOpenAI", () => {
     await client.chat.completions.create({ model: "m", messages: [{ role: "user", content: "mail me: a.b@example.com, tel 600 700 800" }] });
     await flush();
     restore();
-    expect(sent[0]!.body.request.messages[0].content).toBe("mail me: [email], tel [phone]");
+    expect(sent[0].body.request.messages[0].content).toBe("mail me: [email], tel [phone]");
   });
 
   it("maskPII leaves ordinary text alone", () => {
