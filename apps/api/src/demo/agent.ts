@@ -305,10 +305,16 @@ export async function ingest(ctx: DemoSeedContext, l: AnyLog): Promise<string> {
   return ((await ctx.api("POST", `/traces/${l.provider}`, l.log)) as { id: string }).id;
 }
 
+function parseByProvider(l: AnyLog) {
+  switch (l.provider) {
+    case "anthropic": return parseAnthropicLog(l.log);
+    case "openai": return parseOpenAILog(l.log);
+    case "vercel-ai": return parseVercelAILog(l.log);
+  }
+}
+
 function parse(l: AnyLog): UnifiedTrace {
-  const r = l.provider === "anthropic" ? parseAnthropicLog(l.log)
-    : l.provider === "openai" ? parseOpenAILog(l.log)
-      : parseVercelAILog(l.log);
+  const r = parseByProvider(l);
   if (!r.success) throw new Error(`demo seed: cannot parse ${l.provider} log: ${r.error}`);
   return r.trace;
 }
