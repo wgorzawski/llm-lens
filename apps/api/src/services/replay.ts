@@ -50,16 +50,16 @@ interface OpenAICompatibleTarget {
   url: string;
 }
 
-/**
- * Where to replay a provider's traces: its public base URL (overridable with
- * <PROVIDER>_BASE_URL, e.g. OLLAMA_BASE_URL or AZURE_OPENAI_BASE_URL) and its API key env var.
- */
 /** base + "/chat/completions", keeping a query string such as Azure's ?api-version=... at the end */
 function chatCompletionsUrl(baseUrl: string): string {
   const [path, query] = baseUrl.split("?", 2);
   return `${path!.replace(/\/$/, "")}/chat/completions${query ? `?${query}` : ""}`;
 }
 
+/**
+ * Where to replay a provider's traces: its public base URL (overridable with
+ * <PROVIDER>_BASE_URL, e.g. OLLAMA_BASE_URL or AZURE_OPENAI_BASE_URL) and its API key env var.
+ */
 function replayTarget(provider: OpenAICompatibleProvider): OpenAICompatibleTarget | null {
   const info = PROVIDERS[provider];
   const envPrefix = provider.toUpperCase().replace(/-/g, "_");
