@@ -5,7 +5,7 @@ import { unlink } from "node:fs/promises";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
 import { findUserById, updateUserOrgSlug, listOrgUserIds, privateOrgSlug } from "../db/users.repository";
-import { getOrg, upsertOrg, findOrgBySlugExcluding, updateLogoUrl, deleteOrg, type OrgUpdate } from "../db/orgs.repository";
+import { getOrg, upsertOrg, isOrgSlugTaken, renameOrgEverywhere, updateLogoUrl, deleteOrg, type OrgUpdate } from "../db/orgs.repository";
 import { deleteAllOrgTraces, getDashboardV2 } from "../db/repository";
 import { clearScopeCache } from "../db/scope";
 import { roleOf } from "../services/roles";
@@ -24,11 +24,11 @@ import {
   acceptInvite,
   updateMemberRole,
   removeMember,
-  renameOrgMembers,
   removeAllOrgMembers,
   type MemberRole,
 } from "../db/org-members.repository";
 
+const SLUG_RE = /^[a-z0-9-]{3,40}$/;
 const ROLES: MemberRole[] = ["owner", "admin", "member", "viewer"];
 
 @Controller("/orgs")
@@ -57,14 +57,27 @@ export class OrgsController {
     const user = await findUserById(request.user.userId);
     if (!user) return reply.status(404).send({ error: "User not found" });
 
-    const { slug, name, defaultEnv, retentionDays } = request.body;
-    if (slug !== undefined && slug.trim() && slug.trim() !== user.org) {
-      const existing = await findOrgBySlugExcluding(slug.trim(), user.org);
-      if (existing) return reply.status(409).send({ error: "Slug is already taken" });
+    const { slug, name, defaultEnv, retentionDays } = request.body ?? ({} as OrgUpdate);
+    let newSlug: string | undefined;
+    if (slug !== undefined) {
+      if (typeof slug !== "string") return reply.status(400).send({ error: "Slug must be a string" });
+      const trimmed = slug.trim();
+      if (trimmed !== user.org) {
+        if (!SLUG_RE.test(trimmed) || trimmed === "personal" || trimmed.startsWith("org-")) {
+          return reply.status(400).send({ error: "Slug must be 3-40 characters: lowercase letters, digits and dashes" });
+        }
+        if (await isOrgSlugTaken(trimmed, user.org)) return reply.status(409).send({ error: "Slug is already taken" });
+        newSlug = trimmed;
+      }
+    }
+    if (name !== undefined && (typeof name !== "string" || !name.trim() || name.length > 100)) {
+      return reply.status(400).send({ error: "Invalid name" });
+    }
+    if (defaultEnv !== undefined && (typeof defaultEnv !== "string" || defaultEnv.length > 100)) {
+      return reply.status(400).send({ error: "Invalid defaultEnv" });
     }
 
     const update: OrgUpdate = {};
-    if (slug !== undefined) update.slug = slug.trim();
     if (name !== undefined) update.name = name;
     if (defaultEnv !== undefined) update.defaultEnv = defaultEnv;
     if (retentionDays !== undefined) {
@@ -74,12 +87,15 @@ export class OrgsController {
       update.retentionDays = retentionDays;
     }
 
-    const org = await upsertOrg(user.org, update);
-    if (update.slug && update.slug !== user.org) {
-      await updateUserOrgSlug(user.id, update.slug);
-      await renameOrgMembers(user.org, update.slug);
+    // the caller (owner/admin, enforced by the role check) must keep a membership row after the rename
+    if (newSlug) await getOrCreateOwnerMembership(user.org, user.id, user.email);
+    await upsertOrg(user.org, update);
+    if (newSlug) {
+      await renameOrgEverywhere(user.org, newSlug);
+      clearScopeCache();
+      return getOrg(newSlug);
     }
-    return org;
+    return getOrg(user.org);
   }
 
   @POST("/me/logo")

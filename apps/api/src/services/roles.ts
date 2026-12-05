@@ -1,5 +1,6 @@
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { db, orgMembers, users } from "../db/index";
+import { privateOrgSlug } from "../db/users.repository";
 
 // Organization roles: viewer < member < admin < owner.
 //   viewer - reads traces, dashboards and notes
@@ -41,7 +42,11 @@ const MIN_ROLE: Record<string, Role> = {
   "DELETE /api/orgs/me": "owner",
 };
 
-/** The user's role in their current organization. No membership row = they created it = owner. */
+/**
+ * The user's role in their current organization. Without a membership row only the creator of the org
+ * is an owner: the user's own private org, or (legacy orgs renamed before memberships were written)
+ * the oldest account of an org that has no owner row. Everybody else gets the least privileged role.
+ */
 export async function roleOf(userId: string): Promise<Role> {
   const [user] = await db.select({ org: users.org }).from(users).where(eq(users.id, userId)).limit(1);
   if (!user) return "viewer";
@@ -51,7 +56,17 @@ export async function roleOf(userId: string): Promise<Role> {
     .where(and(eq(orgMembers.orgSlug, user.org), eq(orgMembers.userId, userId), eq(orgMembers.status, "active")))
     .limit(1);
   const role = row?.role as Role | undefined;
-  return role && role in RANK ? role : "owner";
+  if (role && role in RANK) return role;
+
+  if (user.org === "personal" || user.org === privateOrgSlug(userId)) return "owner";
+  const [ownerRow] = await db
+    .select({ id: orgMembers.id })
+    .from(orgMembers)
+    .where(and(eq(orgMembers.orgSlug, user.org), eq(orgMembers.role, "owner"), eq(orgMembers.status, "active")))
+    .limit(1);
+  if (ownerRow) return "viewer";
+  const [oldest] = await db.select({ id: users.id }).from(users).where(eq(users.org, user.org)).orderBy(asc(users.createdAt), asc(users.id)).limit(1);
+  return oldest?.id === userId ? "owner" : "viewer";
 }
 
 /** Error message when the user's role is too low for the route, null when allowed */
