@@ -16,7 +16,9 @@ onMounted(() => {
   if (saved) {
     try {
       Object.assign(config, JSON.parse(saved));
-    } catch {}
+    } catch {
+      // A corrupted saved config just falls back to the defaults
+    }
   }
 });
 
