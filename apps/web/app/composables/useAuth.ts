@@ -1,5 +1,10 @@
 export function useAuth() {
-  const token = useCookie<string | null>("auth_token", { default: () => null, maxAge: 60 * 60 * 24 * 30 });
+  const token = useCookie<string | null>("auth_token", {
+    default: () => null,
+    maxAge: 60 * 60 * 24 * 30,
+    sameSite: "lax",
+    secure: useRequestURL().protocol === "https:",
+  });
   const config = useRuntimeConfig();
   const apiBase = config.public.apiBase as string;
 

@@ -23,9 +23,10 @@ export default defineNuxtPlugin(() => {
   }
 
   const route = useRoute();
-  watch(() => route.fullPath, (path) => ping(path, true), { immediate: true });
+  // path only - query strings can carry tokens (OAuth callback) or search terms
+  watch(() => route.path, (path) => ping(path, true), { immediate: true });
 
   setInterval(() => {
-    if (document.visibilityState === "visible") ping(route.fullPath, false);
+    if (document.visibilityState === "visible") ping(route.path, false);
   }, HEARTBEAT_INTERVAL_MS);
 });
