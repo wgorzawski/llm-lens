@@ -13,6 +13,7 @@ const props = withDefaults(defineProps<{
   width?: number;
 }>(), {
   align: "right",
+  width: undefined,
 });
 
 const emit = defineEmits<{ select: [id: string] }>();
@@ -27,27 +28,8 @@ function select(id: string) {
   open.value = false;
 }
 
-function onDoc(e: MouseEvent) {
-  if (wrapRef.value && !wrapRef.value.contains(e.target as Node)) open.value = false;
-}
-function onKey(e: KeyboardEvent) {
-  if (e.key === "Escape") open.value = false;
-}
-
-watch(open, (v) => {
-  if (v) {
-    document.addEventListener("mousedown", onDoc);
-    document.addEventListener("keydown", onKey);
-  } else {
-    document.removeEventListener("mousedown", onDoc);
-    document.removeEventListener("keydown", onKey);
-  }
-});
-
-onUnmounted(() => {
-  document.removeEventListener("mousedown", onDoc);
-  document.removeEventListener("keydown", onKey);
-});
+onClickOutside(wrapRef, () => { open.value = false; });
+onKeyStroke("Escape", () => { open.value = false; });
 </script>
 
 <template>
