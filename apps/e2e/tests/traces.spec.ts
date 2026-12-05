@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { registerAndSeed, register, getToken, seedTrace, waitForHydration, gotoApp } from "./helpers";
+import { registerAndSeed, register, getToken, seedTrace, waitForHydration, gotoApp, waitForApi } from "./helpers";
 
 test.describe("Traces — list", () => {
   test("ingested traces appear in the list", async ({ page }) => {
@@ -27,11 +27,12 @@ test.describe("Traces — detail actions", () => {
 
     const starBtn = page.locator('button[title="Star"]');
     await expect(starBtn).toBeVisible({ timeout: 5_000 });
-    await starBtn.click();
+    await Promise.all([waitForApi(page, "PATCH", "/traces/"), starBtn.click()]);
     await expect(page.locator('button[title="Unstar"]')).toBeVisible({ timeout: 5_000 });
 
     // Reload and confirm persisted
     await page.reload();
+    await waitForHydration(page);
     await expect(page.locator('button[title="Unstar"]')).toBeVisible({ timeout: 5_000 });
 
     // Unstar
