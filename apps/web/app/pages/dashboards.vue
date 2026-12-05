@@ -206,9 +206,14 @@ function topMetric(t: UnifiedTrace): { label: string; cls: string } {
     const v = t.metadata.costUsd;
     return { label: v != null ? fmtSpend(v) : "—", cls: "ok-cost" };
   }
-  const ms = t.metadata.durationMs ?? 0;
-  const cls = ms >= 5000 ? "slow" : ms >= 1500 ? "twarn" : "";
-  return { label: fmtMs(t.metadata.durationMs), cls };
+  const lat = latClass(t.metadata.durationMs);
+  return { label: fmtMs(t.metadata.durationMs), cls: lat === "warn" ? "twarn" : lat };
+}
+
+function p95Color(ms: number): string {
+  if (ms >= 3000) return "var(--danger)";
+  if (ms >= 1500) return "var(--warn)";
+  return "var(--text-1)";
 }
 
 function traceSnippet(t: UnifiedTrace): string {
@@ -509,7 +514,7 @@ v-for="seg in donutSegments" :key="seg.id"
                 </div>
                 <div class="num mono" style="color:var(--text-1)">{{ m.requests.toLocaleString() }}</div>
                 <div class="num mono" style="color:var(--text-2)">{{ m.tokensK.toFixed(1) }}k</div>
-                <div class="num mono" :style="{ color: m.p95 >= 3000 ? 'var(--danger)' : m.p95 >= 1500 ? 'var(--warn)' : 'var(--text-1)' }">{{ fmtMs(m.p95) }}</div>
+                <div class="num mono" :style="{ color: p95Color(m.p95) }">{{ fmtMs(m.p95) }}</div>
                 <div class="mt-cost-cell">
                   <div class="mt-bar-wrap">
                     <span class="mt-bar" :style="{ width: stats.models[0] ? `${(m.cost / stats.models[0].cost) * 100}%` : '0%' }" />
