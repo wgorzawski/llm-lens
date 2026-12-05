@@ -387,7 +387,7 @@ v-for="m in ['cost','reqs','latency','errors']" :key="m"
             <!-- Plot area -->
             <div v-if="heroBody" class="dplot">
               <div class="dplot-y">
-                <span v-for="t in heroYTicks" :key="t">{{ t }}</span>
+                <span v-for="(t, i) in heroYTicks" :key="i">{{ t }}</span>
               </div>
               <div class="dplot-area">
                 <svg class="dplot-svg" viewBox="0 0 720 168" preserveAspectRatio="none" width="100%" height="168" aria-hidden>
@@ -434,7 +434,7 @@ v-for="(b, idx) in errorBarsPath()" :key="idx"
                   </template>
                 </svg>
                 <div class="dplot-x">
-                  <span v-for="t in heroXTicks" :key="t">{{ t }}</span>
+                  <span v-for="(t, i) in heroXTicks" :key="i">{{ t }}</span>
                 </div>
               </div>
             </div>
@@ -551,7 +551,7 @@ v-for="seg in donutSegments" :key="seg.id"
           </div>
           <div v-if="usageStats?.series.views.length" class="dplot">
             <div class="dplot-y">
-              <span v-for="t in usageYTicks" :key="t">{{ t }}</span>
+              <span v-for="(t, i) in usageYTicks" :key="i">{{ t }}</span>
             </div>
             <div class="dplot-area">
               <svg class="dplot-svg" viewBox="0 0 720 168" preserveAspectRatio="none" width="100%" height="168" aria-hidden>
@@ -568,7 +568,7 @@ v-for="seg in donutSegments" :key="seg.id"
                   vector-effect="non-scaling-stroke" stroke-linejoin="round" />
               </svg>
               <div class="dplot-x">
-                <span v-for="t in usageXTicks" :key="t">{{ t }}</span>
+                <span v-for="(t, i) in usageXTicks" :key="i">{{ t }}</span>
               </div>
             </div>
           </div>
