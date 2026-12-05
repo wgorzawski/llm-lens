@@ -23,9 +23,10 @@ export function hashRecoveryCode(code: string): string {
 }
 
 export function generateRecoveryCodes(count = DEFAULT_RECOVERY_CODE_COUNT): string[] {
-  return Array.from({ length: count }, () =>
-    crypto.randomBytes(5).toString("hex").match(/.{1,5}/g)!.join("-")
-  );
+  return Array.from({ length: count }, () => {
+    const hex = crypto.randomBytes(5).toString("hex");
+    return `${hex.slice(0, 5)}-${hex.slice(5)}`;
+  });
 }
 
 /** Time-step of a valid code, or null when the code is wrong */

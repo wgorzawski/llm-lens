@@ -21,9 +21,4 @@ export default tseslint.config(
       eqeqeq: ["error", "smart"],
     },
   },
-  {
-    // security-sensitive; not refactored
-    files: ["src/services/totp.ts", "src/services/totp-guard.ts"],
-    rules: { "@typescript-eslint/no-non-null-assertion": "warn" },
-  },
 );

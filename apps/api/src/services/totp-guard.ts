@@ -33,9 +33,9 @@ export function recordFail(key: string, max = MAX_FAILS, windowMs = LOCK_MS): vo
 }
 
 export function blockKey(key: string): void {
-  recordFail(key, 1);
-  const e = fails.get(key)!;
+  const e = entry(key, LOCK_MS);
   e.count = MAX_FAILS;
+  e.until = Date.now() + LOCK_MS;
 }
 
 export function clearFails(key: string): void {
