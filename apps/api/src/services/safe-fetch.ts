@@ -14,7 +14,7 @@ function allowPrivate(): boolean {
 
 function isPrivateV4(ip: string): boolean {
   const p = ip.split(".").map(Number);
-  const [a, b] = [p[0]!, p[1]!];
+  const [a, b] = [p[0], p[1]];
   return (
     a === 0 || // 0.0.0.0/8
     a === 10 ||
@@ -36,11 +36,11 @@ export function isPrivateAddress(ip: string): boolean {
   if (lower === "::" || lower === "::1") return true;
   // IPv4-mapped / compatible (::ffff:a.b.c.d or ::ffff:aabb:ccdd)
   const mapped = /^(?:0{0,4}:){0,5}(?:ffff:)?(\d+\.\d+\.\d+\.\d+)$/.exec(lower);
-  if (mapped) return isPrivateV4(mapped[1]!);
+  if (mapped) return isPrivateV4(mapped[1]);
   const hex = /^(?:0{0,4}:){0,5}ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(lower);
   if (hex) {
-    const hi = parseInt(hex[1]!, 16);
-    const lo = parseInt(hex[2]!, 16);
+    const hi = parseInt(hex[1], 16);
+    const lo = parseInt(hex[2], 16);
     return isPrivateV4(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
   }
   const first = parseInt(lower.split(":")[0] || "0", 16);
