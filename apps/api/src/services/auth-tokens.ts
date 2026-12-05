@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
+import { PENDING_2FA_TOKEN_TTL } from "../constants";
 import { createSession, findSession, touchSession } from "../db/sessions.repository";
 
 // Sign-in tokens are tied to a row in `sessions`: they expire (JWT_TTL, default 30 days)
@@ -25,6 +26,11 @@ export async function issueSessionToken(
   const ua = request.headers["user-agent"] ?? "unknown";
   const session = await createSession(user.id, deviceFromUserAgent(ua), request.ip, ua);
   return request.server.jwt.sign({ userId: user.id, email: user.email, sid: session.id }, { expiresIn: TOKEN_TTL });
+}
+
+/** Token for a password/OAuth login that still needs its second factor; only /auth/login/2fa accepts it */
+export function issuePendingTwoFactorToken(server: FastifyInstance, user: { id: string; email: string }): string {
+  return server.jwt.sign({ userId: user.id, email: user.email, pending2fa: true }, { expiresIn: PENDING_2FA_TOKEN_TTL });
 }
 
 /** Short-lived token for the server's own requests (demo seeding via server.inject) */

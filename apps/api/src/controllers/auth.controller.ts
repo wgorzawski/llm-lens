@@ -2,8 +2,8 @@ import { Controller, GET, POST } from "fastify-decorators";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import bcrypt from "bcryptjs";
 import { createUser, hasAnyUser, findUserByEmail, findUserById, findOrCreateOAuthUser } from "../db/users.repository";
-import { BCRYPT_ROUNDS, PENDING_2FA_TOKEN_TTL, OAUTH_FETCH_TIMEOUT_MS } from "../constants";
-import { issueSessionToken } from "../services/auth-tokens";
+import { BCRYPT_ROUNDS, OAUTH_FETCH_TIMEOUT_MS } from "../constants";
+import { issueSessionToken, issuePendingTwoFactorToken } from "../services/auth-tokens";
 import { isLocked, recordFail, blockKey, clearFails, tokenKey, userKey, userLocked, recordUserFail, verifyTotpOrRecoveryCode } from "../services/totp-guard";
 import { sendSigninAlert } from "../services/email";
 import { registrationEnabled } from "../services/instance";
@@ -26,7 +26,6 @@ declare module "@fastify/jwt" {
     user: { userId: string; email: string; pending2fa?: boolean; apiKeyEnv?: string; sid?: string; svc?: boolean };
   }
 }
-
 
 const AUTH_RATE_LIMIT = {
   max: parseInt(process.env["AUTH_RATE_LIMIT_MAX"] ?? "10", 10),
@@ -98,10 +97,7 @@ export class AuthController {
     }
 
     if (user.totpEnabled) {
-      const pendingToken = request.server.jwt.sign(
-        { userId: user.id, email: user.email, pending2fa: true },
-        { expiresIn: PENDING_2FA_TOKEN_TTL }
-      );
+      const pendingToken = issuePendingTwoFactorToken(request.server, user);
       return { requiresTwoFactor: true, pendingToken };
     }
 
@@ -224,10 +220,7 @@ async function finishOAuth(
   if (!result.ok) return reply.redirect(`${frontendUrl}/login?error=oauth_email_exists`);
   const user = result.user;
   if (user.totpEnabled) {
-    const pendingToken = request.server.jwt.sign(
-      { userId: user.id, email: user.email, pending2fa: true },
-      { expiresIn: PENDING_2FA_TOKEN_TTL }
-    );
+    const pendingToken = issuePendingTwoFactorToken(request.server, user);
     return reply.redirect(`${frontendUrl}/auth/callback?pending=${encodeURIComponent(pendingToken)}`);
   }
   const token = await issueSessionToken(request, { id: user.id, email: user.email });
