@@ -16,8 +16,8 @@ onMounted(async () => {
 });
 
 // ── formatting ────────────────────────────────────────────────────────────────
-function fmtUsd(v: number) { return v < 0.01 ? "<$0.01" : `$${v.toFixed(2)}`; }
-function fmtMs(ms: number) { return ms >= 1000 ? `${(ms / 1000).toFixed(2)}s` : `${Math.round(ms)}ms`; }
+/** Whole cents, unlike the global fmtUsd which keeps sub-cent precision for single traces */
+function fmtSpend(v: number) { return v < 0.01 ? "<$0.01" : `$${v.toFixed(2)}`; }
 function fmtNum(n: number) {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
@@ -199,10 +199,12 @@ async function fetchTopTraces() {
 }
 
 watch(topTab, fetchTopTraces);
+
+const incidents = computed(() => topTraces.value.filter((t) => traceLevel(t) !== "ok").slice(0, 5));
 onMounted(fetchTopTraces);
 
-function traceStatus(t: UnifiedTrace): string {
-  if (t.metadata.error || (t.metadata.statusCode && t.metadata.statusCode >= 400)) return "err";
+function traceLevel(t: UnifiedTrace): "ok" | "warn" | "err" {
+  if (!traceStatus(t).ok) return "err";
   if (t.metadata.durationMs && t.metadata.durationMs > 1500) return "warn";
   return "ok";
 }
@@ -210,11 +212,11 @@ function traceStatus(t: UnifiedTrace): string {
 function topMetric(t: UnifiedTrace): { label: string; cls: string } {
   if (topTab.value === "cost") {
     const v = t.metadata.costUsd;
-    return { label: v != null ? fmtUsd(v) : "—", cls: "ok-cost" };
+    return { label: v != null ? fmtSpend(v) : "—", cls: "ok-cost" };
   }
   const ms = t.metadata.durationMs ?? 0;
   const cls = ms >= 5000 ? "slow" : ms >= 1500 ? "twarn" : "";
-  return { label: t.metadata.durationMs != null ? fmtMs(ms) : "—", cls };
+  return { label: fmtMs(t.metadata.durationMs), cls };
 }
 
 function traceSnippet(t: UnifiedTrace): string {
@@ -282,7 +284,7 @@ function sparkPath(vals: number[], w = 62, h = 18): string {
               <span class="kpi-label">Spend</span>
               <span class="kpi-ic"><AppIcon name="card" :size="13" /></span>
             </div>
-            <div class="kpi-val">{{ fmtUsd(stats.kpis.spend) }}</div>
+            <div class="kpi-val">{{ fmtSpend(stats.kpis.spend) }}</div>
             <div class="kpi-foot">
               <span class="kpi-delta" :class="stats.kpis.spendDelta <= 0 ? 'pos' : 'neg'">{{ fmtDelta(stats.kpis.spendDelta) }}</span>
               <span class="kpi-unit">vs prior period</span>
@@ -541,7 +543,7 @@ v-for="seg in donutSegments" :key="seg.id"
             </div>
             <div class="toplist">
               <NuxtLink v-for="t in topTraces" :key="t.id" :to="`/traces/${t.id}`" class="top-row">
-                <span class="sdot" :class="traceStatus(t)" />
+                <span class="sdot" :class="traceLevel(t)" />
                 <span class="top-name">{{ traceSnippet(t) }}</span>
                 <span class="prov" :class="`prov-${t.metadata.provider}`" style="font-size:9px">{{ t.metadata.provider === 'vercel-ai' ? 'vercel' : t.metadata.provider }}</span>
                 <span class="top-metric" :class="topMetric(t).cls">{{ topMetric(t).label }}</span>
@@ -597,17 +599,17 @@ v-for="seg in donutSegments" :key="seg.id"
           </div>
           <div class="inc-list">
             <NuxtLink
-              v-for="t in topTraces.filter(x => traceStatus(x) === 'err' || traceStatus(x) === 'warn').slice(0,5)"
+              v-for="t in incidents"
               :key="t.id" :to="`/traces/${t.id}`" class="inc-row"
             >
-              <span class="inc-code">{{ t.metadata.durationMs != null ? fmtMs(t.metadata.durationMs) : '—' }}</span>
-              <span class="inc-kind">{{ traceStatus(t) }}</span>
+              <span class="inc-code">{{ fmtMs(t.metadata.durationMs) }}</span>
+              <span class="inc-kind">{{ traceLevel(t) }}</span>
               <span class="inc-msg">{{ traceSnippet(t) }}</span>
               <span class="prov" :class="`prov-${t.metadata.provider}`" style="font-size:9px">{{ t.metadata.provider }}</span>
               <span class="inc-count">{{ t.metadata.model }}</span>
               <span class="inc-time">{{ new Date(t.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }}</span>
             </NuxtLink>
-            <div v-if="!topTraces.filter(x => traceStatus(x) === 'err' || traceStatus(x) === 'warn').length" class="inc-empty">
+            <div v-if="!incidents.length" class="inc-empty">
               No errors or warnings in this period
             </div>
           </div>

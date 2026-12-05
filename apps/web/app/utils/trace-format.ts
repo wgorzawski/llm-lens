@@ -9,7 +9,7 @@ export function fmtN(v: number | null | undefined): string {
 
 export function fmtMs(v: number | null | undefined): string {
   if (!v) return "—";
-  return v >= 1000 ? (v / 1000).toFixed(2) + "s" : v + "ms";
+  return v >= 1000 ? (v / 1000).toFixed(2) + "s" : Math.round(v) + "ms";
 }
 
 export function fmtUsd(v: number | null | undefined): string {
