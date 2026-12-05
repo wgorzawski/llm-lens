@@ -1,6 +1,7 @@
 import { mkdirSync, readdirSync, renameSync, statSync, unlinkSync } from "node:fs";
 import path from "node:path";
 import { client } from "../db/index";
+import { DAY_MS } from "../constants";
 
 // Nightly SQLite snapshots. `VACUUM INTO` writes a consistent, compacted copy while the
 // API keeps serving, so no cron job or extra tooling is needed on the server.
@@ -30,7 +31,7 @@ export async function runBackupIfDue(now = new Date()): Promise<string | null> {
     made = file;
   }
 
-  const cutoff = new Date(now.getTime() - keepDays * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const cutoff = new Date(now.getTime() - keepDays * DAY_MS).toISOString().slice(0, 10);
   for (const name of readdirSync(dir)) {
     const m = FILE_RE.exec(name);
     if (m && m[1]! < cutoff) unlinkSync(path.join(dir, name));
