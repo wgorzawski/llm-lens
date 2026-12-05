@@ -221,15 +221,8 @@ function fmtRelative(ts: number | null): { label: string; cls: string } {
   return { label: `${days} days ago`, cls: "stale" };
 }
 
-// keyboard shortcut N = open create
-onMounted(() => {
-  const h = (e: KeyboardEvent) => {
-    if (e.key.toLowerCase() === "n" && !createOpen.value && !editOpen.value && (e.target as HTMLElement).tagName !== "INPUT") {
-      openCreate();
-    }
-  };
-  window.addEventListener("keydown", h);
-  onUnmounted(() => window.removeEventListener("keydown", h));
+onKeyStroke("n", (e) => {
+  if (!createOpen.value && !editOpen.value && (e.target as HTMLElement).tagName !== "INPUT") openCreate();
 });
 </script>
 
