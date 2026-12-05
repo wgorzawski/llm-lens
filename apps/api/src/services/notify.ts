@@ -25,6 +25,12 @@ export interface Notification {
   data?: Record<string, unknown>;
 }
 
+const SLACK_ICONS = {
+  critical: ":rotating_light:",
+  warning: ":warning:",
+  info: ":information_source:",
+} as const satisfies Record<Notification["severity"], string>;
+
 async function post(url: string, body: unknown): Promise<void> {
   const res = await safeFetch(url, {
     method: "POST",
@@ -35,7 +41,7 @@ async function post(url: string, body: unknown): Promise<void> {
 }
 
 export async function sendSlack(url: string, n: Notification): Promise<void> {
-  const icon = n.severity === "critical" ? ":rotating_light:" : n.severity === "warning" ? ":warning:" : ":information_source:";
+  const icon = SLACK_ICONS[n.severity];
   await post(url, { text: `${icon} *${n.title}*\n${n.text}${n.url ? `\n<${n.url}|Open LLM Lens>` : ""}` });
 }
 
@@ -47,7 +53,7 @@ export async function sendPagerDuty(routingKey: string, n: Notification, userId:
     payload: {
       summary: `${n.title} - ${n.text.split("\n")[0]}`.slice(0, 1024),
       source: "llm-lens",
-      severity: n.severity === "info" ? "info" : n.severity,
+      severity: n.severity,
       custom_details: n.data ?? {},
     },
     ...(n.url ? { links: [{ href: n.url, text: "LLM Lens" }] } : {}),
