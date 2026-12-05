@@ -4,17 +4,23 @@ import path from "path";
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3002";
 const API_URL = process.env.E2E_API_URL ?? "http://localhost:3001";
 
+// E2E_WEB_DEV=1 serves the web app with `nuxt dev` (handy for debugging); by default
+// it is a production build, which is far faster than compiling every route on demand.
+const WEB_DEV = process.env.E2E_WEB_DEV === "1";
+const WEB_PORT = new URL(BASE_URL).port || "3002";
+const WORKERS = Number(process.env.E2E_WORKERS ?? 4);
+
 export default defineConfig({
   testDir: "./tests",
-  fullyParallel: false,
+  fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
-  workers: 1,
+  workers: WORKERS,
   reporter: [["list"], ["html", { outputFolder: "playwright-report", open: "never" }]],
   use: {
     baseURL: BASE_URL,
     screenshot: "only-on-failure",
-    video: "retain-on-failure",
-    trace: "retain-on-failure",
+    video: process.env.CI ? "retain-on-failure" : "off",
+    trace: process.env.CI ? "retain-on-failure" : "on-first-retry",
     acceptDownloads: true,
   },
   projects: [
@@ -38,14 +44,18 @@ export default defineConfig({
       },
     },
     {
-      command: "NUXT_IGNORE_LOCK=1 pnpm exec nuxt dev --port 3002",
+      command: WEB_DEV
+        ? `pnpm exec nuxt dev --port ${WEB_PORT}`
+        : "pnpm exec nuxt build && node .output/server/index.mjs",
       url: BASE_URL,
       reuseExistingServer: true,
       cwd: path.resolve(__dirname, "../web"),
-      timeout: 60_000,
+      timeout: 180_000,
       env: {
         NUXT_PUBLIC_API_BASE: `${API_URL}/api`,
         NUXT_IGNORE_LOCK: "1",
+        PORT: WEB_PORT,
+        NITRO_PORT: WEB_PORT,
       },
     },
   ],
