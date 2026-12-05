@@ -1,7 +1,7 @@
 // Mirrors apps/api/src/services/demo-guard.ts: on the public demo the shared demo
 // account can't run destructive actions. The buttons stay visible (they show what
 // the app can do) - clicking one shows a snackbar instead of calling the API.
-const DEMO_EMAIL = "demo@llmlens.dev";
+export const DEMO_EMAIL = "demo@llmlens.dev";
 
 export function useDemoGuard() {
   const demoMode = useRuntimeConfig().public.demoMode as boolean;

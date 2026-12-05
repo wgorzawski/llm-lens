@@ -8,7 +8,6 @@ const config = useRuntimeConfig()
 const apiBase = config.public.apiBase as string
 const demoMode = config.public.demoMode as boolean
 
-const DEMO_EMAIL = 'demo@llmlens.dev'
 const DEMO_PASSWORD = 'demo1234'
 
 function fillDemo() {
