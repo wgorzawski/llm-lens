@@ -1,10 +1,11 @@
 import { sendEmail } from "./email";
+import { safeFetch } from "./safe-fetch";
 
 // Delivery of alerts and digests to the channels a user connected in Settings ->
 // Notifications: e-mail (when SMTP is configured), Slack incoming webhook, PagerDuty
 // (Events API v2 routing key) and the generic outbound webhook.
 
-const DELIVERY_TIMEOUT_MS = 10_000;
+const DELIVERY_TIMEOUT_MS = 5000;
 
 export interface NotificationPrefs {
   slackWebhookUrl?: string;
@@ -25,12 +26,11 @@ export interface Notification {
 }
 
 async function post(url: string, body: unknown): Promise<void> {
-  const res = await fetch(url, {
+  const res = await safeFetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(DELIVERY_TIMEOUT_MS),
-  });
+  }, DELIVERY_TIMEOUT_MS);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }
 

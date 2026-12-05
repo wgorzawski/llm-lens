@@ -1,6 +1,7 @@
 import { Controller, GET, PATCH, POST, DELETE } from "fastify-decorators";
 import { BCRYPT_ROUNDS } from "../constants";
 import { deleteOtherSessions } from "../db/sessions.repository";
+import { validatePreferences } from "../services/preferences";
 import { sendSlack, sendPagerDuty, sendWebhook, type Notification, type NotificationPrefs } from "../services/notify";
 import { emailEnabled, sendEmail } from "../services/email";
 import type { FastifyReply, FastifyRequest } from "fastify";
@@ -126,7 +127,9 @@ export class UsersController {
     request: FastifyRequest<{ Body: Record<string, unknown> }>,
     reply: FastifyReply
   ) {
-    const preferences = await updatePreferences(request.user.userId, request.body ?? {});
+    const checked = validatePreferences(request.body);
+    if (typeof checked === "string") return reply.status(400).send({ error: checked });
+    const preferences = await updatePreferences(request.user.userId, checked);
     if (!preferences) return reply.status(404).send({ error: "User not found" });
     return { preferences };
   }
@@ -278,7 +281,8 @@ export class UsersController {
         await sendEmail(user.email, "[LLM Lens] Test notification", n.text);
       } else return reply.status(400).send({ error: "Unknown or unconfigured channel" });
     } catch (err) {
-      return reply.status(502).send({ error: `Delivery failed: ${(err as Error)?.message ?? err}` });
+      request.log.warn({ err, channel }, "Test notification failed");
+      return reply.status(502).send({ error: "Delivery failed" });
     }
     return { ok: true };
   }

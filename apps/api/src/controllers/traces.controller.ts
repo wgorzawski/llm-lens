@@ -18,17 +18,18 @@ import {
   type LatencyBucket,
 } from "../db/repository";
 import { replayTrace } from "../services/replay";
+import { safeFetch } from "../services/safe-fetch";
 import { findUserById } from "../db/users.repository";
 
 async function fireWebhookIfConfigured(userId: string, trace: unknown) {
   const user = await findUserById(userId);
   const url = userPreferences(user)["outboundWebhookUrl"] as string | undefined;
   if (!url) return;
-  fetch(url, {
+  safeFetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ event: "trace.created", trace }),
-  }).catch(() => null);
+  }).then((res) => res.body?.cancel()).catch(() => null);
 }
 
 function userPreferences(user: { preferences?: unknown } | null): Record<string, unknown> {
