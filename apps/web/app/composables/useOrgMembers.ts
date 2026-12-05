@@ -15,7 +15,7 @@ export interface OrgMember {
 export function useOrgMembers() {
   const { apiFetch } = useApiFetch();
 
-  const members = ref<OrgMember[]>([]);
+  const members = useState<OrgMember[]>("org-members", () => []);
 
   async function fetchMembers() {
     members.value = await apiFetch<OrgMember[]>("/orgs/me/members");

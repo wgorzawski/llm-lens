@@ -72,7 +72,7 @@ test.describe("Settings — Members", () => {
   // App bug: settings.vue fetches members into its own useOrgMembers() instance
   // (composables/useOrgMembers.ts creates a non-shared ref per call), so
   // SettingsMembers.vue shows an empty list until something refetches.
-  test.fixme("new user's members list shows only themselves", async ({ page }) => {
+  test("new user's members list shows only themselves", async ({ page }) => {
     await register(page);
     await page.goto("/settings", { waitUntil: "networkidle" });
     await page.locator(".set-nav-item", { hasText: "Members" }).click();

@@ -54,7 +54,7 @@ test.describe("Invite flow", () => {
   // fetchMembers(), but useOrgMembers() creates a fresh non-shared ref per call
   // (composables/useOrgMembers.ts), so SettingsMembers.vue never sees the
   // fetched members after a page load and lists none.
-  test.fixme("accepted invitee appears in members list", async ({ browser }) => {
+  test("accepted invitee appears in members list", async ({ browser }) => {
     const { ownerPage, inviteeEmail, close } = await inviteAndAccept(browser);
     try {
       await openMembers(ownerPage);
