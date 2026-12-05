@@ -50,10 +50,6 @@ const sidebarItems2 = [
   { id: "keys",     label: "API keys", icon: "key",      to: "/keys" },
   { id: "settings", label: "Settings", icon: "settings", to: "/settings" },
 ] as const;
-
-function onItemClick(to: string | null) {
-  if (to) navigateTo(to);
-}
 </script>
 
 <template>
@@ -73,9 +69,9 @@ function onItemClick(to: string | null) {
         <div
           v-for="it in sidebarItems1" :key="it.id"
           class="sb-item"
-          :class="{ active: activeItem === it.id, stub: !it.to }"
+          :class="{ active: activeItem === it.id }"
           :title="collapsed ? it.label : undefined"
-          @click="onItemClick(it.to)"
+          @click="navigateTo(it.to)"
         >
           <AppIcon :name="it.icon" :size="14" />
           <template v-if="!collapsed">
@@ -90,9 +86,9 @@ function onItemClick(to: string | null) {
         <div
           v-for="it in sidebarItems2" :key="it.id"
           class="sb-item"
-          :class="{ active: activeItem === it.id, stub: !it.to }"
+          :class="{ active: activeItem === it.id }"
           :title="collapsed ? it.label : undefined"
-          @click="onItemClick(it.to)"
+          @click="navigateTo(it.to)"
         >
           <AppIcon :name="it.icon" :size="14" />
           <span v-if="!collapsed">{{ it.label }}</span>
@@ -217,8 +213,6 @@ function onItemClick(to: string | null) {
 }
 .sb-item > span:first-of-type { overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
 .sb-item:hover { background: var(--bg-2); color: var(--text-0); }
-.sb-item.stub { opacity: 0.45; cursor: default; }
-.sb-item.stub:hover { background: none; color: var(--text-1); }
 .sb-item.active { background: var(--bg-3); color: var(--text-0); }
 .sb-item.active::before {
   content: "";
@@ -231,7 +225,7 @@ function onItemClick(to: string | null) {
 }
 .collapsed .sb-item.active::before { left: -4px; }
 .sb-item :deep(svg) { color: var(--text-2); flex-shrink: 0; }
-.sb-item.active :deep(svg), .sb-item:hover:not(.stub) :deep(svg) { color: var(--text-0); }
+.sb-item.active :deep(svg), .sb-item:hover :deep(svg) { color: var(--text-0); }
 .sb-item-badge {
   margin-left: auto;
   font-family: var(--font-mono);
