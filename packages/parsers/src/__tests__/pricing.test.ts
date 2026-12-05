@@ -33,9 +33,15 @@ describe("pricing", () => {
     expect(computeCost("openai/gpt-oss-20b", 1_000_000, 1_000_000, "groq")).toBeCloseTo(0.375);
   });
 
-  it("treats local Ollama models as free and unknown models as 0", () => {
+  it("treats local Ollama and LM Studio models as free and unknown models as 0", () => {
     expect(computeCost("llama3.2", 1000, 1000, "ollama")).toBe(0);
+    expect(computeCost("qwen2.5-7b-instruct", 1000, 1000, "lmstudio")).toBe(0);
     expect(computeCost("some-unknown-model", 1000, 1000)).toBe(0);
+  });
+
+  it("still lets a price override win for a local provider", () => {
+    setPricingOverrides({ "lmstudio:priced-local": { in: 1, out: 2 } });
+    expect(computeCost("priced-local", 1_000_000, 1_000_000, "lmstudio")).toBeCloseTo(3);
   });
 
   it("lets overrides win, globally or per provider", () => {
