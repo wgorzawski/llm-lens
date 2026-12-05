@@ -156,9 +156,11 @@ const usageYTicks = computed(() =>
 const usageXTicks = computed(() => xTicks(usageStats.value?.series.labels ?? []));
 
 // ── donut ─────────────────────────────────────────────────────────────────────
+const providerTotal = computed(() => stats.value?.providers.reduce((s, p) => s + p.cost, 0) ?? 0);
+
 const donutSegments = computed(() => {
   if (!stats.value?.providers.length) return [];
-  const total = stats.value.providers.reduce((s, p) => s + p.cost, 0) || 1;
+  const total = providerTotal.value || 1;
   const R = 50, C = 2 * Math.PI * R;
   let acc = 0;
   return stats.value.providers.map((p) => {
@@ -448,7 +450,7 @@ v-for="(b, idx) in errorBarsPath()" :key="idx"
             <div class="dchart-head">
               <div class="dchart-titles">
                 <div class="dchart-title">Spend by provider</div>
-                <div class="dchart-sub">${{ stats.providers.reduce((s,p)=>s+p.cost,0).toFixed(2) }} · {{ rangeLabel }}</div>
+                <div class="dchart-sub">${{ providerTotal.toFixed(2) }} · {{ rangeLabel }}</div>
               </div>
             </div>
             <div class="donut-wrap" style="flex:1;align-items:center">
@@ -465,7 +467,7 @@ v-for="seg in donutSegments" :key="seg.id"
                   />
                 </svg>
                 <div class="donut-center">
-                  <span class="dc-val">{{ fmtTotalUsd(stats.providers.reduce((s,p)=>s+p.cost,0)) }}</span>
+                  <span class="dc-val">{{ fmtTotalUsd(providerTotal) }}</span>
                   <span class="dc-lab">total</span>
                 </div>
               </div>
@@ -474,7 +476,7 @@ v-for="seg in donutSegments" :key="seg.id"
                   <span class="dleg-sw" :style="{ background: provColor(p.id) }" />
                   <span class="dleg-name">{{ p.label }}</span>
                   <span class="dleg-val">${{ p.cost.toFixed(2) }}</span>
-                  <span class="dleg-pct">{{ stats.providers.reduce((s,x)=>s+x.cost,0) > 0 ? Math.round((p.cost / stats.providers.reduce((s,x)=>s+x.cost,0)) * 100) : 0 }}%</span>
+                  <span class="dleg-pct">{{ providerTotal > 0 ? Math.round((p.cost / providerTotal) * 100) : 0 }}%</span>
                 </div>
                 <div v-if="!stats.providers.length" style="font-size:.72rem;color:var(--text-3);padding:8px 0">No data yet</div>
               </div>
