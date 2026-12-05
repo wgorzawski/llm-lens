@@ -312,8 +312,6 @@ export async function usageByDay(userId: string): Promise<DailyUsage[]> {
   }));
 }
 
-// ── Dashboard V2: timeseries + KPIs ──────────────────────────────────────────
-
 export interface DashboardV2 {
   series: {
     labels: string[];
@@ -377,7 +375,6 @@ export async function getDashboardV2(userId: string, range = "24h"): Promise<Das
   const curr = rows.filter((r) => new Date(r.timestamp).getTime() >= sinceMs);
   const prev = rows.filter((r) => new Date(r.timestamp).getTime() < sinceMs);
 
-  // ── buckets ─────────────────────────────────────────────────────────────────
   const bucketStart = now.getTime() - cfg.buckets * bucketMs;
 
   type Bucket = { label: string; cost: number; reqs: number; errs: number; durs: number[]; inp: number; cache: number; split: Record<string, number> };
@@ -396,7 +393,6 @@ export async function getDashboardV2(userId: string, range = "24h"): Promise<Das
     b.split[r.provider] = (b.split[r.provider] ?? 0) + 1;
   }
 
-  // ── aggregate ───────────────────────────────────────────────────────────────
   const agg = (rs: R[]) => {
     const durs = rs.map((r) => r.dur).filter((d) => d > 0);
     const inp = rs.reduce((s, r) => s + r.inp, 0);
@@ -412,7 +408,6 @@ export async function getDashboardV2(userId: string, range = "24h"): Promise<Das
   const d = (c: number, p: number) => (p === 0 ? 0 : ((c - p) / p) * 100);
   const c = agg(curr), p = agg(prev);
 
-  // ── providers ───────────────────────────────────────────────────────────────
   const provMap = new Map<string, { req: number; cost: number; errs: number; durs: number[] }>();
   for (const r of curr) {
     const v = provMap.get(r.provider) ?? { req: 0, cost: 0, errs: 0, durs: [] };
@@ -429,7 +424,6 @@ export async function getDashboardV2(userId: string, range = "24h"): Promise<Das
     errRate: v.req > 0 ? (v.errs / v.req) * 100 : 0,
   })).sort((a, b) => b.cost - a.cost);
 
-  // ── models ──────────────────────────────────────────────────────────────────
   const modelMap = new Map<string, { provider: string; req: number; cost: number; durs: number[]; tok: number }>();
   for (const r of curr) {
     const v = modelMap.get(r.model) ?? { provider: r.provider, req: 0, cost: 0, durs: [], tok: 0 };
@@ -443,7 +437,6 @@ export async function getDashboardV2(userId: string, range = "24h"): Promise<Das
     p95: percentile(v.durs, 95), cost: v.cost,
   })).sort((a, b) => b.cost - a.cost);
 
-  // ── daily + totals ──────────────────────────────────────────────────────────
   const daily = await usageByDay(userId);
   const totals = { ...daily.reduce(
     (acc, x) => ({ traceCount: acc.traceCount + x.traceCount, inputTokens: acc.inputTokens + x.inputTokens, outputTokens: acc.outputTokens + x.outputTokens, costUsd: acc.costUsd + x.costUsd, avgDurationMs: 0 }),
