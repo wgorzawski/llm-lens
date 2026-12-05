@@ -10,6 +10,15 @@ export function useAuth() {
 
   const isAuthenticated = computed(() => !!token.value);
 
+  // Read from the JWT payload for display only - the API never trusts this value.
+  const email = computed<string | null>(() => {
+    if (!token.value) return null;
+    try {
+      const payload = JSON.parse(atob(token.value.split(".")[1]!));
+      return typeof payload.email === "string" ? payload.email : null;
+    } catch { return null; }
+  });
+
   async function login(email: string, password: string) {
     const data = await $fetch<
       | { requiresTwoFactor: true; pendingToken: string }
@@ -52,5 +61,5 @@ export function useAuth() {
     return navigateTo("/login");
   }
 
-  return { token, isAuthenticated, login, loginTwoFactor, register, logout };
+  return { token, email, isAuthenticated, login, loginTwoFactor, register, logout };
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { logout, token } = useAuth();
+const { logout, email } = useAuth();
 const { me, fetchMe } = useMe();
 if (!me.value) await fetchMe();
 const route = useRoute();
@@ -26,13 +26,7 @@ onMounted(async () => {
   }
 });
 
-const userName = computed<string>(() => {
-  if (!token.value) return "user";
-  try {
-    const payload = JSON.parse(atob(token.value.split(".")[1]!));
-    return (payload.email as string).split("@")[0] ?? "user";
-  } catch { return "user"; }
-});
+const userName = computed(() => email.value?.split("@")[0] || "user");
 
 const activeItem = computed(() => {
   if (route.path === "/keys") return "keys";

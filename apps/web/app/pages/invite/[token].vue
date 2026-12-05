@@ -6,7 +6,7 @@ const route = useRoute();
 const inviteToken = route.params.token as string;
 const config = useRuntimeConfig();
 const apiBase = config.public.apiBase as string;
-const { isAuthenticated, token } = useAuth();
+const { isAuthenticated, token, email: currentEmail } = useAuth();
 
 interface InvitePreview { orgSlug: string; orgName: string; email: string; role: string }
 
@@ -20,14 +20,6 @@ try {
 } catch (err) {
   loadError.value = getErrorMessage(err);
 }
-
-const currentEmail = computed<string | null>(() => {
-  if (!token.value) return null;
-  try {
-    const payload = JSON.parse(atob(token.value.split(".")[1]!));
-    return payload.email as string;
-  } catch { return null; }
-});
 
 const emailMismatch = computed(() =>
   !!preview.value && !!currentEmail.value && preview.value.email.toLowerCase() !== currentEmail.value.toLowerCase()
