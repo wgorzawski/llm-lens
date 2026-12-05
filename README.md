@@ -429,7 +429,7 @@ GET /traces?limit=50&offset=0&provider=anthropic
 |---|---|---|---|
 | `limit` | number | `50` | Max results (cap: 200) |
 | `offset` | number | `0` | Pagination offset |
-| `provider` | string | — | Filter: `anthropic` \| `openai` \| `groq` \| `vercel-ai` |
+| `provider` | string | — | Filter by provider ID (e.g. `anthropic`, `openai`, `vercel-ai`, or any ID in the [OpenAI-compatible provider table above](#groq-and-other-openai-compatible-apis)) |
 | `name` | string | — | Filter by trace name (`metadata.name`) |
 | `env` | string | — | Filter by environment |
 | `sessionId` | string | — | Filter by session |
