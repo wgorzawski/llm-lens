@@ -143,9 +143,7 @@ const pageNumbers = computed<Array<number | null>>(() => {
 function goToPage(p: number) { fetchTraces((p - 1) * page.value.limit); }
 
 function toggleSelect(id: string) {
-  const s = new Set(selected.value);
-  if (s.has(id)) s.delete(id); else s.add(id);
-  selected.value = s;
+  selected.value = toggleInSet(selected.value, id);
 }
 
 function handleRowClick(id: string, isCheckbox = false) {

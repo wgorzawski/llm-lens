@@ -57,9 +57,7 @@ function closeCreate() {
   }, 180);
 }
 function toggleScope(s: string) {
-  const n = new Set(createScopes.value);
-  if (n.has(s)) { n.delete(s); } else { n.add(s); }
-  createScopes.value = n;
+  createScopes.value = toggleInSet(createScopes.value, s);
 }
 async function submitCreate() {
   if (!createName.value.trim() || createScopes.value.size === 0) return;
@@ -93,9 +91,7 @@ function closeEdit() {
   setTimeout(() => { editTarget.value = null; editError.value = null; }, 180);
 }
 function toggleEditScope(s: string) {
-  const n = new Set(editScopes.value);
-  if (n.has(s)) { n.delete(s); } else { n.add(s); }
-  editScopes.value = n;
+  editScopes.value = toggleInSet(editScopes.value, s);
 }
 async function submitEdit() {
   if (!editTarget.value) return;
@@ -158,9 +154,7 @@ function toggleMenu(id: string) { openMenu.value = openMenu.value === id ? null 
 // ── reveal / copy ─────────────────────────────────────────────────────────────
 const revealed = ref(new Set<string>());
 function toggleReveal(id: string) {
-  const s = new Set(revealed.value);
-  if (s.has(id)) { s.delete(id); } else { s.add(id); }
-  revealed.value = s;
+  revealed.value = toggleInSet(revealed.value, id);
 }
 function copyText(text: string) { void copyWithToast(text); }
 
