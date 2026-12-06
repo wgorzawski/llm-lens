@@ -9,7 +9,22 @@ export default defineConfig({
   base: "/llm-lens/docs/",
   cleanUrls: true,
   lastUpdated: true,
+  // The landing page is dark-only; match it.
+  appearance: "force-dark",
+  head: [
+    ["link", { rel: "icon", type: "image/svg+xml", href: "/llm-lens/docs/logo.svg" }],
+    ["link", { rel: "preconnect", href: "https://fonts.googleapis.com" }],
+    ["link", { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" }],
+    [
+      "link",
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
+      },
+    ],
+  ],
   themeConfig: {
+    logo: "/logo.svg",
     nav: [
       { text: "Guide", link: "/guide/quick-start" },
       { text: "Self-hosting", link: "/self-hosting/deployment" },
