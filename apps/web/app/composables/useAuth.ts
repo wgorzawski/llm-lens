@@ -5,8 +5,7 @@ export function useAuth() {
     sameSite: "lax",
     secure: useRequestURL().protocol === "https:",
   });
-  const config = useRuntimeConfig();
-  const apiBase = config.public.apiBase;
+  const target = apiTargetFor(useRuntimeConfig());
 
   const isAuthenticated = computed(() => !!token.value);
 
@@ -21,18 +20,19 @@ export function useAuth() {
   });
 
   async function login(email: string, password: string) {
-    const data = await $fetch<
+    const data = await apiRequest<
       | { requiresTwoFactor: true; pendingToken: string }
       | { token: string; user: { id: string; email: string } }
-    >(`${apiBase}/auth/login`, { method: "POST", body: { email, password } });
+    >(target, "/auth/login", { method: "POST", body: { email, password } });
     if ("requiresTwoFactor" in data) return data;
     token.value = data.token;
     return data.user;
   }
 
   async function loginTwoFactor(pendingToken: string, code: string) {
-    const data = await $fetch<{ token: string; user: { id: string; email: string } }>(
-      `${apiBase}/auth/login/2fa`,
+    const data = await apiRequest<{ token: string; user: { id: string; email: string } }>(
+      target,
+      "/auth/login/2fa",
       { method: "POST", body: { pendingToken, code } }
     );
     token.value = data.token;
@@ -40,8 +40,9 @@ export function useAuth() {
   }
 
   async function register(email: string, password: string) {
-    const data = await $fetch<{ token: string; user: { id: string; email: string } }>(
-      `${apiBase}/auth/register`,
+    const data = await apiRequest<{ token: string; user: { id: string; email: string } }>(
+      target,
+      "/auth/register",
       { method: "POST", body: { email, password } }
     );
     token.value = data.token;
@@ -52,7 +53,7 @@ export function useAuth() {
     // revoke the session on the server too, so the token stops working everywhere
     const current = token.value;
     if (current) {
-      void $fetch(`${apiBase}/sessions/current`, {
+      void apiRequest(target, "/sessions/current", {
         method: "DELETE",
         headers: { Authorization: `Bearer ${current}` },
       }).catch(() => { /* already signed out */ });

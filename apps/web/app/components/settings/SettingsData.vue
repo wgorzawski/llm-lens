@@ -32,13 +32,19 @@ async function setRetention(days: number) {
   }
 }
 
+const apiTarget = apiTargetFor(useRuntimeConfig());
+
+async function fetchExport(path: string): Promise<Blob> {
+  const headers = { Authorization: `Bearer ${token.value}` };
+  if (isStaticDemo(apiTarget)) return apiRequest<Blob>(apiTarget, path, { headers });
+  const res = await fetch(`${apiTarget.apiBase}${path}`, { headers });
+  if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? "Export failed");
+  return res.blob();
+}
+
 async function downloadExport(path: string, filename: string, message: string) {
   try {
-    const res = await fetch(`${useRuntimeConfig().public.apiBase}${path}`, {
-      headers: { Authorization: `Bearer ${token.value}` },
-    });
-    if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? "Export failed");
-    downloadBlob(await res.blob(), filename);
+    downloadBlob(await fetchExport(path), filename);
     toast.success(message);
   } catch (err) {
     toast.error(err);

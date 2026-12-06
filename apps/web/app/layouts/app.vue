@@ -123,7 +123,7 @@ const sidebarItems2 = [
 .app {
   display: grid;
   grid-template-columns: var(--sidebar-w) 1fr;
-  height: 100vh;
+  height: calc(100vh - var(--static-demo-banner-h, 0px));
   background: var(--bg-1);
   overflow: hidden;
   font-family: var(--font-sans);
@@ -282,7 +282,7 @@ const sidebarItems2 = [
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  height: 100vh;
+  height: calc(100vh - var(--static-demo-banner-h, 0px));
   overflow: hidden;
 }
 </style>

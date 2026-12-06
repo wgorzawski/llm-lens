@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page not found — LLM Lens</title>
+  <script>
+    // GitHub Pages serves this page for every missing path of the site. Deep links into the
+    // static demo (a single-page app under /<repo>/demo/) are handed back to the demo: the
+    // path is remembered and the demo's start page opens it (plugins/static-demo.client.ts).
+    (function () {
+      var match = location.pathname.match(/^(\/[^/]+)?\/demo\//); // "/llm-lens/demo/keys" -> "/llm-lens/demo/"; "/llm-lens/docs/x" -> no match
+      if (!match) return;
+      var base = match[0];
+      sessionStorage.setItem("llmlens-demo-path", "/" + location.pathname.slice(base.length) + location.search + location.hash);
+      location.replace(base);
+    })();
+  </script>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0a0a0f; color: #f1f0ff; font: 16px/1.5 system-ui, sans-serif; }
+    a { color: #9d6fff; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Page not found</h1>
+    <p><a href="/llm-lens/">Back to LLM Lens</a></p>
+  </main>
+</body>
+</html>

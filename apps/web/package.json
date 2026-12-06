@@ -9,7 +9,9 @@
     "build": "nuxt build",
     "preview": "nuxt preview",
     "typecheck": "nuxt typecheck",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "generate": "nuxt generate",
+    "test": "vitest run"
   },
   "dependencies": {
     "@llm-lens/parsers": "workspace:*",
@@ -18,15 +20,18 @@
     "@vueuse/core": "14.4.0",
     "@vueuse/nuxt": "14.4.0",
     "nuxt": "4.7.1",
+    "qrcode": "1.5.4",
     "unocss": "66.13.1",
     "vue": "3.5.47"
   },
   "devDependencies": {
     "@nuxt/eslint": "1.17.0",
     "@nuxt/hints": "1.1.6",
+    "@types/qrcode": "1.5.6",
     "eslint": "10.16.0",
     "nuxt-hydration": "0.6.4",
     "typescript": "5.9.3",
+    "vitest": "^3.2.7",
     "vue-tsc": "2.2.12"
   }
 }

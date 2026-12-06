@@ -84,7 +84,7 @@ async function saveProfile() {
     <div class="set-section-body">
       <div class="profile-head">
         <div class="profile-avatar">
-          <img v-if="me?.avatarUrl" :src="`${apiBase.replace('/api', '')}${me.avatarUrl}`" alt="avatar" style="width:100%;height:100%;border-radius:50%;object-fit:cover" >
+          <img v-if="me?.avatarUrl" :src="uploadUrl(apiBase, me.avatarUrl)" alt="avatar" style="width:100%;height:100%;border-radius:50%;object-fit:cover" >
           <template v-else>{{ (me?.displayName || me?.email || 'U')[0]?.toUpperCase() }}</template>
         </div>
         <div class="profile-avatar-actions">
