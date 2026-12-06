@@ -1,0 +1,47 @@
+import { defineConfig } from "vitepress";
+
+const repo = "https://github.com/wgorzawski/llm-lens";
+
+export default defineConfig({
+  title: "LLM Lens",
+  description: "Self-hosted observability for LLM calls",
+  // Served next to the landing page: https://wgorzawski.github.io/llm-lens/docs/
+  base: "/llm-lens/docs/",
+  cleanUrls: true,
+  lastUpdated: true,
+  themeConfig: {
+    nav: [
+      { text: "Guide", link: "/guide/quick-start" },
+      { text: "Self-hosting", link: "/self-hosting/deployment" },
+      { text: "REST API", link: "/reference/rest-api" },
+      { text: "Website", link: "https://wgorzawski.github.io/llm-lens/" },
+    ],
+    sidebar: [
+      {
+        text: "Guide",
+        items: [
+          { text: "Quick start", link: "/guide/quick-start" },
+          { text: "Instrumentation", link: "/guide/instrumentation" },
+          { text: "Providers & pricing", link: "/guide/providers" },
+          { text: "Organizations, roles & API keys", link: "/guide/teams" },
+          { text: "Alerts & integrations", link: "/guide/alerts" },
+        ],
+      },
+      {
+        text: "Self-hosting",
+        items: [
+          { text: "Deployment", link: "/self-hosting/deployment" },
+          { text: "Configuration", link: "/self-hosting/configuration" },
+        ],
+      },
+      {
+        text: "Reference",
+        items: [{ text: "REST API", link: "/reference/rest-api" }],
+      },
+    ],
+    socialLinks: [{ icon: "github", link: repo }],
+    editLink: { pattern: `${repo}/edit/master/apps/docs/:path` },
+    search: { provider: "local" },
+    footer: { message: "MIT licensed" },
+  },
+});
