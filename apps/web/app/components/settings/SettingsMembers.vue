@@ -2,7 +2,6 @@
 import type { MemberRole, OrgMember } from "~/composables/useOrgMembers";
 
 const { members, inviteMember, updateRole, removeMember } = useOrgMembers();
-const { blockedInDemo } = useDemoGuard();
 const { org } = useOrg();
 // inviting and managing members needs admin or owner (enforced by the API too)
 const canManage = computed(() => !org.value?.role || org.value.role === "owner" || org.value.role === "admin");
@@ -20,7 +19,6 @@ const pendingCount = computed(() => members.value.filter((m) => m.status === "pe
 
 async function submitInvite() {
   if (!inviteEmail.value.trim()) return;
-  if (blockedInDemo()) return;
   inviting.value = true;
   inviteError.value = null;
   try {
@@ -62,7 +60,6 @@ async function onMemberAction(m: OrgMember, actionId: string) {
     await copyWithToast(`${frontendUrl}/invite/${m.inviteToken}`, "Invite link copied");
     return;
   }
-  if (blockedInDemo()) return;
   try {
     if (actionId === "remove") {
       await removeMember(m.id);

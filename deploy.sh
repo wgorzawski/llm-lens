@@ -3,10 +3,10 @@ set -e
 
 APPS=("api" "web")
 
-# Która instancja: "demo" (publiczne demo) albo "yumio" (produkcja). Pierwszy argument
+# Która instancja (domyślnie "yumio", produkcja). Pierwszy argument
 # albo plik .instance zostawiony przez poprzedni deploy. Nazwy procesów PM2:
 # llm-lens-<instancja>-api / llm-lens-<instancja>-web (ecosystem.config.cjs czyta .instance).
-INSTANCE="${1:-$(cat .instance 2>/dev/null || echo demo)}"
+INSTANCE="${1:-$(cat .instance 2>/dev/null || echo yumio)}"
 echo "$INSTANCE" > .instance
 export LLM_LENS_INSTANCE="$INSTANCE"
 
@@ -91,13 +91,6 @@ get_port() {
 get_process_name() {
   echo "llm-lens-$INSTANCE-$1"
 }
-
-# Stare nazwy procesów demo sprzed podziału na instancje - usuwane przy pierwszym deployu,
-# żeby nie zostały dwa procesy na tych samych portach.
-if [ "$INSTANCE" = "demo" ]; then
-  pm2 delete llm-lens-api-prod 2>/dev/null || true
-  pm2 delete llm-lens-prod 2>/dev/null || true
-fi
 
 wait_for_health() {
   local process_name=$1

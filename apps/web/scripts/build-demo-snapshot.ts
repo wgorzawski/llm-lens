@@ -1,6 +1,6 @@
-// Builds the data for the static demo (GitHub Pages): starts the real API in DEMO_MODE
-// on a throwaway SQLite database, lets it seed the demo account exactly like the public
-// demo server does (services/demo-maintenance.ts), then reads the account back through
+// Builds the data for the static demo (GitHub Pages): starts the real API with DEMO_SEED=true
+// on a throwaway SQLite database, lets it seed the demo account at startup
+// (services/demo-maintenance.ts), then reads the account back through
 // the API and writes it to .demo-snapshot/demo-snapshot.json.
 //
 // Usage: tsx apps/web/scripts/build-demo-snapshot.ts [outFile]
@@ -86,7 +86,7 @@ function startApi(port: number, workDir: string): ChildProcess {
     env: {
       PATH: process.env["PATH"] ?? "",
       HOME: process.env["HOME"] ?? "",
-      DEMO_MODE: "true",
+      DEMO_SEED: "true",
       DATABASE_URL: `file:${path.join(workDir, "demo.db")}`,
       UPLOADS_DIR: path.join(workDir, "uploads"),
       JWT_SECRET: "static-demo-snapshot",

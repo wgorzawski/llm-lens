@@ -42,11 +42,9 @@ function onDiff() {
   void navigateTo(`/?select=${id}`);
 }
 
-const { blockedInDemo } = useDemoGuard();
 
 async function onMenuSelect(action: string) {
   if (action === "delete") {
-    if (blockedInDemo()) return;
     deleting.value = true;
     try {
       await remove();

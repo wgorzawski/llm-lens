@@ -291,6 +291,6 @@ export class UsersController {
   /** What this server can send - the settings page hides what isn't configured */
   @GET("/me/notifications/capabilities")
   async notificationCapabilities() {
-    return { email: emailEnabled(), alerts: process.env["DEMO_MODE"] !== "true" };
+    return { email: emailEnabled(), alerts: true };
   }
 }

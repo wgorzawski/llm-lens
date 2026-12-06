@@ -7,8 +7,8 @@ const { login, loginTwoFactor } = useAuth()
 const config = useRuntimeConfig()
 const apiBase = config.public.apiBase
 const staticDemo = config.public.staticDemo === true
-const demoMode = config.public.demoMode || staticDemo
 
+const DEMO_EMAIL = 'demo@llmlens.dev'
 const DEMO_PASSWORD = 'demo1234'
 
 function fillDemo() {
@@ -152,7 +152,7 @@ function onKeydown(e: KeyboardEvent) {
           <span>LLM Lens</span>
         </div>
 
-        <div v-if="demoMode" class="demo-banner" @click="fillDemo">
+        <div v-if="staticDemo" class="demo-banner" @click="fillDemo">
           <span class="demo-label">demo</span>
           <span class="demo-cred"><span class="demo-k">email</span> {{ DEMO_EMAIL }}</span>
           <span class="demo-sep">·</span>

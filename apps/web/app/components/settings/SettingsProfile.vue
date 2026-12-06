@@ -14,13 +14,11 @@ async function onAvatarChange(e: Event) {
 }
 
 async function onRemoveAvatar() {
-  if (blockedInDemo()) return;
   try { await removeAvatar(); toast.success("Profile photo removed"); }
   catch (err) { toast.error(err); }
 }
 
 const showEmailForm = ref(false);
-const { blockedInDemo } = useDemoGuard();
 const newEmail = ref("");
 const emailPassword = ref("");
 const savingEmail = ref(false);
@@ -89,7 +87,7 @@ async function saveProfile() {
         </div>
         <div class="profile-avatar-actions">
           <input ref="avatarInput" type="file" accept=".jpg,.jpeg,.png,.gif,.webp" style="display:none" @change="onAvatarChange" >
-          <button class="s-btn" @click="blockedInDemo() || avatarInput?.click()">Upload photo</button>
+          <button class="s-btn" @click="avatarInput?.click()">Upload photo</button>
           <button v-if="me?.avatarUrl" class="s-btn" @click="onRemoveAvatar">Remove</button>
           <div class="set-row-hint" style="margin-top:4px">JPG, PNG, or GIF · max 2MB</div>
         </div>
@@ -126,7 +124,7 @@ async function saveProfile() {
         <div class="set-row-control" style="flex-direction:column;align-items:stretch;gap:8px">
           <div class="field-input">
             <input :value="me?.email" readonly class="mono" >
-            <span class="trail"><button class="link-btn" @click="blockedInDemo() || (showEmailForm = !showEmailForm)">Change</button></span>
+            <span class="trail"><button class="link-btn" @click="showEmailForm = !showEmailForm">Change</button></span>
           </div>
           <template v-if="showEmailForm">
             <div class="field-input"><input v-model="newEmail" type="email" placeholder="New email address" ></div>
