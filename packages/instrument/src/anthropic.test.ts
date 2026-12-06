@@ -23,9 +23,9 @@ function makeClient(
     if (lensDown) throw new Error("ECONNREFUSED");
     sent.push({ url, body: JSON.parse(String(init?.body)) as Params });
     return new Response("{}", { status: 201 });
-  }) as typeof fetch;
+  });
 
-  const client = { messages: { create } } as FakeClient;
+  const client = { messages: { create } };
   instrumentAnthropic(client as never, {
     apiUrl: "http://lens.test",
     apiKey: "k",
@@ -57,16 +57,16 @@ describe("instrumentAnthropic", () => {
 
     expect(result).toBe(response);
     expect(sent).toHaveLength(1);
-    expect(sent[0]!.url).toBe("http://lens.test/api/traces/anthropic");
-    expect(sent[0]!.body.request).toEqual({
+    expect(sent[0].url).toBe("http://lens.test/api/traces/anthropic");
+    expect(sent[0].body.request).toEqual({
       model: "claude-3-5-sonnet-latest",
       max_tokens: 32,
       messages: [{ role: "user", content: "Hi" }],
     });
-    expect(sent[0]!.body.response).toEqual(response);
-    expect(sent[0]!.body.error).toBeUndefined();
-    expect(typeof sent[0]!.body.timestamp).toBe("number");
-    expect(typeof sent[0]!.body.durationMs).toBe("number");
+    expect(sent[0].body.response).toEqual(response);
+    expect(sent[0].body.error).toBeUndefined();
+    expect(typeof sent[0].body.timestamp).toBe("number");
+    expect(typeof sent[0].body.durationMs).toBe("number");
   });
 
   it("sends failed calls as error traces and preserves the rejection", async () => {
@@ -81,13 +81,13 @@ describe("instrumentAnthropic", () => {
 
     expect(result).toBe(failure);
     expect(sent).toHaveLength(1);
-    expect(sent[0]!.body.error).toEqual({
+    expect(sent[0].body.error).toEqual({
       status: 429,
       message: "Rate limit reached",
       code: "rate_limit_exceeded",
       type: "rate_limit_error",
     });
-    expect(sent[0]!.body.response).toBeUndefined();
+    expect(sent[0].body.response).toBeUndefined();
   });
 
   it("passes stream calls through untouched without submitting a trace", async () => {
@@ -117,7 +117,7 @@ describe("instrumentAnthropic", () => {
     restore();
 
     expect(sent).toHaveLength(1);
-    expect(sent[0]!.body.metadata).toEqual({
+    expect(sent[0].body.metadata).toEqual({
       env: "production",
       name: "checkout",
       tags: ["base"],
