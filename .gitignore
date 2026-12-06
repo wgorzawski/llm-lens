@@ -15,3 +15,6 @@ apps/api/uploads/
 apps/e2e/playwright-report/
 apps/e2e/test-results/
 !.env.docker.example
+
+# VitePress
+apps/docs/.vitepress/cache/

@@ -4,7 +4,7 @@
 
 Self-hosted observability for LLM calls: every prompt, response, error, token and dollar your app spends, in one place. Supports 16 providers (OpenAI, Anthropic, Groq, Gemini, Mistral, DeepSeek, xAI, OpenRouter, Ollama, LM Studio and more) and normalizes them into a unified format for inspection, search, diffing and alerting.
 
-**[→ llm-lens landing page](https://wgorzawski.github.io/llm-lens/)** · **[→ Live demo](https://llmlens.tojest.dev/)**
+**[→ llm-lens landing page](https://wgorzawski.github.io/llm-lens/)** · **[→ Documentation](https://wgorzawski.github.io/llm-lens/docs/)** · **[→ Live demo](https://llmlens.tojest.dev/)**
 
 ![LLM Lens: trace list, trace detail and dashboard](docs/screens/demo.gif)
 
