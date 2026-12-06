@@ -19,7 +19,7 @@ describe("pricing", () => {
     expect(cost).toBeCloseTo(3 + 0.3 + 3.75);
   });
 
-  it("falls back to prefixes for dated model ids", () => {
+  it("uses base prices for dates without explicit snapshot prices", () => {
     expect(findPrice("claude-haiku-4-5-20251001")).toEqual(findPrice("claude-haiku-4-5"));
     expect(findPrice("gpt-4o-2024-11-20")).toEqual(findPrice("gpt-4o"));
   });
@@ -27,6 +27,26 @@ describe("pricing", () => {
   it("understands vendor-prefixed gateway ids (OpenRouter)", () => {
     expect(findPrice("anthropic/claude-sonnet-4.6", "openrouter")).toEqual(findPrice("claude-sonnet-4-6"));
     expect(findPrice("openai/gpt-4o-mini", "openrouter")).toEqual(findPrice("gpt-4o-mini"));
+  });
+
+  it.each([
+    ["openai/gpt-4.1", "gpt-4.1"],
+    ["openai/gpt-4.1-mini", "gpt-4.1-mini"],
+    ["claude-opus-4-20250514", "claude-opus-4"],
+    ["o1-pro-2025-03-19", "o1-pro"],
+    ["gpt-5-mini-2025-08-07", "gpt-5-mini"],
+  ])("matches %s to %s before falling back to a prefix", (id, base) => {
+    expect(findPrice(base)).toBeDefined();
+    expect(findPrice(id)).toEqual(findPrice(base));
+  });
+
+  it("keeps an explicitly priced snapshot ahead of the base model", () => {
+    expect(findPrice("openai/gpt-4o-2024-05-13", "openrouter")).toEqual({ in: 5, out: 15 });
+  });
+
+  it("looks up provider overrides for normalized aliases", () => {
+    setPricingOverrides({ "openrouter:gpt-4.1": { in: 7, out: 11 } });
+    expect(findPrice("openai/gpt-4.1-2025-04-14", "openrouter")).toEqual({ in: 7, out: 11 });
   });
 
   it("prices Groq models from the Groq table", () => {

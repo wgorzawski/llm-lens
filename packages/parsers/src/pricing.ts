@@ -198,26 +198,45 @@ export function setPricingOverrides(prices: Record<string, ModelPrice>): void {
 /** Providers that serve models from the local machine, so every model is free */
 const LOCAL_PROVIDERS = new Set(["ollama", "lmstudio"]);
 
+function findExactPrice(model: string, provider?: string): ModelPrice | undefined {
+  const direct =
+    (provider ? overrides[`${provider}:${model}`] : undefined) ??
+    overrides[model] ??
+    (provider ? BY_PROVIDER[provider]?.[model] : undefined);
+  if (direct) return direct;
+  for (const table of ALL_TABLES) if (table[model]) return table[model];
+}
+
 /** Finds the price of a model, or undefined when it's unknown */
 export function findPrice(model: string, provider?: string): ModelPrice | undefined {
   const m = model.toLowerCase();
   if (provider && LOCAL_PROVIDERS.has(provider)) {
     return overrides[`${provider}:${m}`] ?? overrides[m] ?? { in: 0, out: 0 };
   }
-  const direct =
-    (provider ? overrides[`${provider}:${m}`] : undefined) ??
-    overrides[m] ??
-    (provider ? BY_PROVIDER[provider]?.[m] : undefined);
-  if (direct) return direct;
-  for (const table of ALL_TABLES) if (table[m]) return table[m];
-  // gateways (OpenRouter, Together...) prefix models with the vendor: "anthropic/claude-sonnet-4-6"
+
+  // Gateways may prefix a model with its vendor or spell its version with dots.
   const slash = m.lastIndexOf("/");
-  if (slash > 0) {
-    const bare = m.slice(slash + 1).replace(/\./g, "-");
-    const found = findPrice(bare) ?? findPrice(m.slice(slash + 1));
-    if (found) return found;
+  const bare = slash > 0 ? m.slice(slash + 1) : m;
+  const dashed = bare.replace(/\./g, "-");
+  const aliases = slash > 0 ? [...new Set([m, bare, dashed])] : [m];
+  for (const id of aliases) {
+    const exact = findExactPrice(id, provider);
+    if (exact) return exact;
   }
-  return PREFIX_PRICES.find(([prefix]) => m.startsWith(prefix))?.[1];
+
+  // An exact snapshot price takes precedence over its undated base model.
+  for (const id of aliases) {
+    const base = id.replace(/-(?:\d{4}-\d{2}-\d{2}|\d{8})$/, "");
+    if (base !== id) {
+      const exact = findExactPrice(base, provider);
+      if (exact) return exact;
+    }
+  }
+
+  for (const id of aliases.reverse()) {
+    const fallback = PREFIX_PRICES.find(([prefix]) => id.startsWith(prefix));
+    if (fallback) return fallback[1];
+  }
 }
 
 export interface CostTokens {
