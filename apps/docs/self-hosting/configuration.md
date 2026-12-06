@@ -87,13 +87,8 @@ E-mail is used for threshold alerts, digests and sign-in notifications. It is of
 | `LMSTUDIO_BASE_URL` | `http://localhost:1234/v1` | LM Studio endpoint reachable from the API. Needs no key. |
 | `<ID>_BASE_URL` | the provider's default | Any other OpenAI-compatible provider's base URL can be overridden the same way, with the id upper-cased and dashes turned into underscores (e.g. `GROQ_BASE_URL`). |
 
-## Demo mode
-
-These are for running a public demo instance and are not needed for normal self-hosting. In demo mode traces are shifted forward hourly, retention gets a floor of 30 days, the shared demo account cannot run destructive actions, and alerts and digests are off.
+## Analytics
 
 | Variable | Default | Description |
 |---|---|---|
-| `DEMO_MODE` | `false` | API. `true` turns on demo behaviour. |
-| `NUXT_PUBLIC_DEMO_MODE` | `false` | Web app. Shows the demo login button and demo guards. |
-| `DEMO_EMAIL` | `demo@llmlens.dev` | E-mail of the shared demo account. |
 | `ANALYTICS_PING_RATE_LIMIT_MAX` | `30` | Requests per minute allowed on the built-in analytics ping endpoint. |

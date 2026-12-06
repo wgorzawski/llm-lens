@@ -1,7 +1,6 @@
 <script setup lang="ts">
 const { org, updateOrg, uploadLogo, removeLogo } = useOrg();
 const apiBase = useRuntimeConfig().public.apiBase;
-const { blockedInDemo } = useDemoGuard();
 
 const logoInput = ref<HTMLInputElement | null>(null);
 const toast = useToast();
@@ -14,7 +13,6 @@ async function onLogoChange(e: Event) {
 }
 
 async function onRemoveLogo() {
-  if (blockedInDemo()) return;
   try { await removeLogo(); toast.success("Logo removed"); }
   catch (err) { toast.error(err); }
 }
@@ -27,7 +25,6 @@ const savingOrg = ref(false);
 const orgError = ref<string | null>(null);
 
 async function saveOrg() {
-  if (blockedInDemo()) return;
   savingOrg.value = true;
   orgError.value = null;
   try {
@@ -76,7 +73,7 @@ async function saveOrg() {
             <template v-else>{{ (org?.name || 'O')[0]?.toUpperCase() }}</template>
           </div>
           <input ref="logoInput" type="file" accept=".jpg,.jpeg,.png,.gif,.webp" style="display:none" @change="onLogoChange" >
-          <button class="s-btn" @click="blockedInDemo() || logoInput?.click()">Upload</button>
+          <button class="s-btn" @click="logoInput?.click()">Upload</button>
           <button v-if="org?.logoUrl" class="s-btn" @click="onRemoveLogo">Remove</button>
         </div>
       </div>

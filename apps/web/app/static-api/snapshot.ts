@@ -3,7 +3,7 @@ import type { UnifiedTrace } from "@llm-lens/types";
 // The demo account's data as the real API serves it, captured at build time by
 // scripts/build-demo-snapshot.ts (which runs the real demo seed through the real API).
 // Times are absolute as of `exportedAt`; the static backend shifts them on load so the
-// newest trace lands at "now", just like services/demo-refresh.ts does on the server.
+// newest trace lands at "now".
 
 export const SNAPSHOT_FORMAT = 1;
 export const SNAPSHOT_FILE = "demo-snapshot.json";

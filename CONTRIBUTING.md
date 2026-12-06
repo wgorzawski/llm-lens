@@ -24,10 +24,11 @@ pnpm --filter @llm-lens/parsers build
 pnpm --filter @llm-lens/instrument build
 ```
 
-The fastest way to see the app with data is the demo mode. It seeds a local database with realistic traces:
+The fastest way to see the app with data is the static demo. It seeds a throwaway database with realistic traces, builds the app against it and serves the result:
 
 ```bash
-pnpm demo        # web on http://localhost:3031, API on :3032
+pnpm demo:static          # build
+pnpm demo:static:preview  # serve it locally
 ```
 
 For normal development, copy `apps/api/.env.example` to `apps/api/.env`, set `JWT_SECRET`, then run the API and the web app in two terminals:

@@ -129,11 +129,9 @@ function openTrace(id: string) {
 }
 
 const toast = useToast();
-const { blockedInDemo } = useDemoGuard();
 
 async function onRowMenuSelect(t: UnifiedTrace, action: string) {
   if (action === "delete") {
-    if (blockedInDemo()) return;
     try { await deleteOne(t.id); await fetchTraces(page.value.offset); toast.success("Trace deleted"); }
     catch (err) { toast.error(err); }
   } else if (action === "star") {
@@ -145,7 +143,6 @@ async function onRowMenuSelect(t: UnifiedTrace, action: string) {
 }
 
 async function deleteSelected() {
-  if (blockedInDemo()) return;
   const count = selected.value.size;
   try {
     await deleteMany([...selected.value]);

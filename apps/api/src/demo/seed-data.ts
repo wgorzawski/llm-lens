@@ -1,13 +1,12 @@
-// Demo seed entry point. Used by the API itself in DEMO_MODE
-// (services/demo-maintenance.ts) to fill the shared demo account. Traces go through the
+// Demo seed entry point. Used by the API (DEMO_SEED=true,
+// services/demo-maintenance.ts) to fill the demo account for the static demo snapshot. Traces go through the
 // real ingest routes (via server.inject), so they are parsed exactly like real ones;
 // failed calls and replays can't be produced by ingest, so those are inserted directly.
 //
 // Content lives in showcase.ts (hand-written first page), background.ts (30 days of
 // traffic) and scenarios.ts (prompts, tools, agent scripts).
 //
-// Bump DEMO_SEED_VERSION whenever the content changes - the API then replaces the demo
-// account's traces on its next start (visitor accounts are left alone).
+// Bump DEMO_SEED_VERSION whenever the content changes - the demo account is re-seeded.
 
 import type { DemoSeedContext } from "./agent";
 import { seedShowcase } from "./showcase";

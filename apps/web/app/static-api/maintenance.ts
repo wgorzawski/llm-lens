@@ -11,7 +11,7 @@ function shiftIso(iso: string, ms: number): string {
   return Number.isFinite(time) ? new Date(time + ms).toISOString() : iso;
 }
 
-/** services/demo-refresh.ts: keeps the spacing between traces, so charts keep their shape */
+/** keeps the spacing between traces, so charts keep their shape */
 export function refreshTimestamps(db: StaticDb): void {
   const latestByUser = db.state.traces.reduce((acc, row) => {
     const latest = acc.get(row.userId);

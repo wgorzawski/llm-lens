@@ -7,7 +7,6 @@ LLM Lens checks your production traffic for problems and tells you through the c
 - **SMTP** for e-mail. Set `SMTP_HOST` (plus `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`). Without `SMTP_HOST`, e-mail is off and the settings page hides it. See [Configuration](/self-hosting/configuration#e-mail).
 - **`FRONTEND_URL`** if you want alerts to link back to the dashboard.
 - Slack, PagerDuty and the webhook need no server configuration, only the URL or key in your notification settings.
-- Alerts and digests are switched off on a server running in demo mode.
 
 ## Alerts
 

@@ -16,10 +16,8 @@ const maskPII = computed({
   set: (val: boolean) => savePreference({ maskPII: val }, val ? "PII masking turned on" : "PII masking turned off"),
 });
 
-const { blockedInDemo } = useDemoGuard();
 
 async function setRetention(days: number) {
-  if (blockedInDemo()) return;
   savingRetention.value = true;
   try {
     const updated = await updateOrg({ retentionDays: days });

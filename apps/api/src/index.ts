@@ -21,15 +21,14 @@ import { AnalyticsController } from "./controllers/analytics.controller";
 import { findUserById } from "./db/users.repository";
 import { hashKey, findApiKeyByHash, touchApiKey } from "./db/api-keys.repository";
 import { enforceRetention } from "./services/retention";
-import { runDemoMaintenance } from "./services/demo-maintenance";
-import { isBlockedForDemoAccount } from "./services/demo-guard";
+import { seedDemoAccount } from "./services/demo-maintenance";
 import { bodyLimitBytes, loadPricingOverrides } from "./services/instance";
 import { runBackupIfDue, backupsEnabled } from "./services/backup";
 import { apiKeyRouteAllowed } from "./services/api-key-scopes";
 import { checkTokenPayload } from "./services/auth-tokens";
 import { checkRole } from "./services/roles";
 import { UPLOADS_DIR } from "./services/uploads";
-import { RETENTION_CHECK_INTERVAL_MS, DEMO_REFRESH_INTERVAL_MS, DEMO_MIN_RETENTION_DAYS, BACKUP_CHECK_INTERVAL_MS } from "./constants";
+import { RETENTION_CHECK_INTERVAL_MS, BACKUP_CHECK_INTERVAL_MS } from "./constants";
 
 declare module "fastify" {
   interface FastifyInstance {
@@ -153,21 +152,6 @@ server.addHook("preHandler", async (request, reply) => {
   if (roleError) return reply.status(403).send({ error: roleError });
 });
 
-// In demo mode traces are kept "fresh" (shifted forward hourly), retention gets a
-// floor and the shared demo account can't run destructive actions, so the public
-// demo never ends up as an empty dashboard.
-const demoMode = process.env["DEMO_MODE"] === "true";
-
-if (demoMode) {
-  server.addHook("preHandler", async (request, reply) => {
-    // the server's own seeding requests (service tokens) must be able to create the demo keys
-    if (request.user?.svc) return;
-    if (isBlockedForDemoAccount(request.method, request.routeOptions.url, request.user?.email)) {
-      return reply.status(403).send({ error: "This action is disabled on the shared demo account" });
-    }
-  });
-}
-
 await server.register(bootstrap, {
   prefix: "/api",
   controllers: [
@@ -221,29 +205,26 @@ try {
   process.exit(1);
 }
 
-// In demo mode this also repairs and, if needed, re-seeds the demo account (it seeds
-// through the API's own routes, hence after listen).
-async function runMaintenance(): Promise<void> {
-  if (demoMode) await runDemoMaintenance(server);
-  await enforceRetention(demoMode ? DEMO_MIN_RETENTION_DAYS : 0);
+// DEMO_SEED=true fills the demo account once at startup (used by apps/web/scripts/build-demo-snapshot.ts);
+// it seeds through the API's own routes, hence after listen.
+if (process.env["DEMO_SEED"] === "true") {
+  void seedDemoAccount(server).catch((err) => server.log.error(err));
 }
 
-void runMaintenance().catch((err) => server.log.error(err));
+void enforceRetention(0).catch((err) => server.log.error(err));
 setInterval(() => {
-  void runMaintenance().catch((err) => server.log.error(err));
-}, demoMode ? DEMO_REFRESH_INTERVAL_MS : RETENTION_CHECK_INTERVAL_MS);
+  void enforceRetention(0).catch((err) => server.log.error(err));
+}, RETENTION_CHECK_INTERVAL_MS);
 
-// Threshold alerts and digests (Settings -> Notifications); off on the public demo.
-if (!demoMode) {
-  const checkAlerts = async () => {
-    const all = await db.select({ id: users.id, email: users.email, preferences: users.preferences, timezone: users.timezone }).from(users);
-    for (const user of all) {
-      await checkUserAlerts(user).catch((err) => server.log.error({ err, userId: user.id }, "alert check failed"));
-      await checkUserDigests(user).catch((err) => server.log.error({ err, userId: user.id }, "digest failed"));
-    }
-  };
-  setInterval(() => void checkAlerts().catch((err) => server.log.error({ err }, "alert loop failed")), ALERT_CHECK_INTERVAL_MS);
-}
+// Threshold alerts and digests (Settings -> Notifications).
+const checkAlerts = async () => {
+  const all = await db.select({ id: users.id, email: users.email, preferences: users.preferences, timezone: users.timezone }).from(users);
+  for (const user of all) {
+    await checkUserAlerts(user).catch((err) => server.log.error({ err, userId: user.id }, "alert check failed"));
+    await checkUserDigests(user).catch((err) => server.log.error({ err, userId: user.id }, "digest failed"));
+  }
+};
+setInterval(() => void checkAlerts().catch((err) => server.log.error({ err }, "alert loop failed")), ALERT_CHECK_INTERVAL_MS);
 
 // Daily database snapshot (only when BACKUP_DIR is set) - checked hourly, made once a day.
 if (backupsEnabled) {

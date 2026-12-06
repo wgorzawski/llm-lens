@@ -11,11 +11,8 @@ import {
 import { getOrg, updateLogoUrl, upsertOrg } from "../db/orgs.repository";
 import { BCRYPT_ROUNDS, DEMO_EMAIL, DEMO_MIN_RETENTION_DAYS, DEMO_ORG_NAME, DEMO_PASSWORD } from "../constants";
 
-// Puts the shared demo account back into a working state, whatever visitors did to it
-// (or older versions of the app allowed): the account exists, logs in with the public
-// demo password, has no 2FA, and its org has the demo name, retention and no logo.
-// Without this, one changed password or e-mail meant the "Try the demo" button logged
-// visitors into an empty or non-existent account until someone re-seeded by hand.
+// Makes sure the demo account exists and logs in with the demo password, has no 2FA,
+// and its org has the demo name and a retention long enough to keep the seeded traces.
 export async function ensureDemoAccount(): Promise<{ id: string; email: string }> {
   let user = await findUserByEmail(DEMO_EMAIL);
   if (!user) {

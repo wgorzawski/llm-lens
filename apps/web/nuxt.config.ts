@@ -46,7 +46,6 @@ export default defineNuxtConfig({
     apiBaseServer: "",
     public: {
       apiBase: process.env.NUXT_PUBLIC_API_BASE ?? "http://localhost:3001/api",
-      demoMode: process.env.NUXT_PUBLIC_DEMO_MODE === "true",
       staticDemo,
       // NUXT_PUBLIC_REGISTRATION_ENABLED=false hides sign-up links (the API enforces it)
       registrationEnabled: process.env.NUXT_PUBLIC_REGISTRATION_ENABLED !== "false",

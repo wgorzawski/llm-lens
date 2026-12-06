@@ -218,5 +218,3 @@ These back the web app. They need a signed-in user and are not covered in detail
 | Account | `/api/users/me` (profile, password, e-mail, preferences, avatar, 2FA, notification tests) |
 | Sessions | `GET /api/sessions`, `DELETE /api/sessions/current`, `DELETE /api/sessions/:id` |
 | Analytics | `POST /api/analytics/ping` (page views for the app's own usage stats) and `GET /api/analytics/stats` (instance admins only, see `ADMIN_EMAILS`) |
-
-On a demo instance (`DEMO_MODE`), the shared demo account is refused for destructive actions with `403`.
