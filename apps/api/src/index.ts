@@ -160,6 +160,8 @@ const demoMode = process.env["DEMO_MODE"] === "true";
 
 if (demoMode) {
   server.addHook("preHandler", async (request, reply) => {
+    // the server's own seeding requests (service tokens) must be able to create the demo keys
+    if (request.user?.svc) return;
     if (isBlockedForDemoAccount(request.method, request.routeOptions.url, request.user?.email)) {
       return reply.status(403).send({ error: "This action is disabled on the shared demo account" });
     }

@@ -18,3 +18,8 @@ apps/e2e/test-results/
 
 # VitePress
 apps/docs/.vitepress/cache/
+
+# Static demo (apps/web: pnpm demo:static)
+apps/web/.demo-snapshot/
+apps/web/.output-demo/
+apps/web/dist

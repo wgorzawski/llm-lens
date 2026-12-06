@@ -5,7 +5,7 @@ useHead({ htmlAttrs: { "data-theme": "dark" } });
 const route = useRoute();
 const inviteToken = route.params.token as string;
 const config = useRuntimeConfig();
-const apiBase = config.public.apiBase;
+const target = apiTargetFor(config, apiBaseFor(config));
 const { isAuthenticated, token, email: currentEmail } = useAuth();
 
 interface InvitePreview { orgSlug: string; orgName: string; email: string; role: string }
@@ -16,7 +16,7 @@ const accepting = ref(false);
 const acceptError = ref<string | null>(null);
 
 try {
-  preview.value = await $fetch<InvitePreview>(`${apiBaseFor(config)}/orgs/invites/${inviteToken}`);
+  preview.value = await apiRequest<InvitePreview>(target, `/orgs/invites/${inviteToken}`);
 } catch (err) {
   loadError.value = getErrorMessage(err);
 }
@@ -29,7 +29,7 @@ async function acceptInvite() {
   accepting.value = true;
   acceptError.value = null;
   try {
-    await $fetch(`${apiBase}/orgs/invites/${inviteToken}/accept`, {
+    await apiRequest(apiTargetFor(config), `/orgs/invites/${inviteToken}/accept`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token.value}` },
     });
@@ -80,7 +80,7 @@ async function acceptInvite() {
 
 <style scoped>
 .invite-page {
-  min-height: 100vh;
+  min-height: calc(100vh - var(--static-demo-banner-h, 0px));
   display: grid;
   place-items: center;
   background: var(--bg-0);

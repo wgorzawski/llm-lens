@@ -1,20 +1,27 @@
 name: Pages
 
-# Publishes the landing page (docs/) at the site root and the VitePress
-# documentation (apps/docs) under /docs/. Pull requests only build, to catch
-# dead links before merge.
+# Publishes the landing page (docs/) at the site root, the VitePress
+# documentation (apps/docs) under /docs/ and the static demo of the web app
+# (apps/web with its in-browser backend, `pnpm demo:static`) under /demo/.
+# Pull requests only build, to catch dead links and broken builds before merge.
 on:
   push:
     branches: [master]
     paths:
       - "docs/**"
       - "apps/docs/**"
+      - "apps/web/**"
+      - "apps/api/src/demo/**"
+      - "packages/**"
       - ".github/workflows/pages.yml"
   pull_request:
     branches: [master]
     paths:
       - "docs/**"
       - "apps/docs/**"
+      - "apps/web/**"
+      - "apps/api/src/demo/**"
+      - "packages/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -42,16 +49,20 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile --filter @llm-lens/docs
+        run: pnpm install --frozen-lockfile
 
       - name: Build documentation
         run: pnpm --filter @llm-lens/docs docs:build
+
+      - name: Build static demo
+        run: pnpm demo:static
 
       - name: Assemble site
         run: |
           mkdir _site
           cp -r docs/. _site/
           cp -r apps/docs/.vitepress/dist _site/docs
+          cp -r apps/web/.output-demo/public _site/demo
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         if: github.event_name != 'pull_request'

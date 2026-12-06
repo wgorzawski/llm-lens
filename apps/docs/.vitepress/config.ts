@@ -29,6 +29,7 @@ export default defineConfig({
       { text: "Guide", link: "/guide/quick-start" },
       { text: "Self-hosting", link: "/self-hosting/deployment" },
       { text: "REST API", link: "/reference/rest-api" },
+      { text: "Live demo", link: "https://wgorzawski.github.io/llm-lens/demo/" },
       { text: "Website", link: "https://wgorzawski.github.io/llm-lens/" },
     ],
     sidebar: [

@@ -12,7 +12,9 @@
     "prepare": "husky",
     "demo:api": "DEMO_MODE=true DATABASE_URL=file:./demo.db JWT_SECRET=demo-local-secret PORT=3032 AUTH_RATE_LIMIT_MAX=1000 pnpm --filter @llm-lens/api dev",
     "demo:web": "NUXT_PUBLIC_API_BASE=http://localhost:3032/api NUXT_PUBLIC_DEMO_MODE=true NUXT_IGNORE_LOCK=1 pnpm --filter @llm-lens/web exec nuxt dev --port 3031",
-    "demo": "concurrently -n api,web -c blue,green --kill-others-on-fail \"pnpm demo:api\" \"pnpm demo:web\""
+    "demo": "concurrently -n api,web -c blue,green --kill-others-on-fail \"pnpm demo:api\" \"pnpm demo:web\"",
+    "demo:static": "pnpm --filter @llm-lens/types build && pnpm --filter @llm-lens/parsers build && tsx apps/web/scripts/build-demo-snapshot.ts && NUXT_PUBLIC_STATIC_DEMO=true NUXT_APP_BASE_URL=/llm-lens/demo/ pnpm --filter @llm-lens/web generate",
+    "demo:static:preview": "tsx apps/web/scripts/serve-static-demo.ts"
   },
   "lint-staged": {
     "apps/web/**/*.{ts,vue}": "apps/web/node_modules/.bin/eslint --fix --no-warn-ignored",

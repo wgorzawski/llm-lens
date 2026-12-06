@@ -9,14 +9,13 @@ function getOrCreate(storage: Storage, key: string): string {
 }
 
 export default defineNuxtPlugin(() => {
-  const config = useRuntimeConfig();
-  const apiBase = config.public.apiBase;
+  const target = apiTargetFor(useRuntimeConfig());
 
   const visitorId = getOrCreate(localStorage, "llmlens_visitor_id");
   const sessionId = getOrCreate(sessionStorage, "llmlens_session_id");
 
   function ping(path: string, view: boolean) {
-    void $fetch(`${apiBase}/analytics/ping`, {
+    void apiRequest(target, "/analytics/ping", {
       method: "POST",
       body: { path, visitorId, sessionId, view },
     }).catch(() => { /* analytics is best-effort */ });

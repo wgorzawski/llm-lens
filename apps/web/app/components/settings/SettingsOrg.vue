@@ -72,7 +72,7 @@ async function saveOrg() {
         </div>
         <div class="set-row-control" style="gap:8px">
           <div class="org-logo">
-            <img v-if="org?.logoUrl" :src="`${apiBase.replace('/api', '')}${org.logoUrl}`" alt="org logo" style="width:100%;height:100%;object-fit:contain;border-radius:4px" >
+            <img v-if="org?.logoUrl" :src="uploadUrl(apiBase, org.logoUrl)" alt="org logo" style="width:100%;height:100%;object-fit:contain;border-radius:4px" >
             <template v-else>{{ (org?.name || 'O')[0]?.toUpperCase() }}</template>
           </div>
           <input ref="logoInput" type="file" accept=".jpg,.jpeg,.png,.gif,.webp" style="display:none" @change="onLogoChange" >

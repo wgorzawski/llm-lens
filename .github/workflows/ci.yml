@@ -38,6 +38,7 @@ jobs:
         run: |
           pnpm --filter @llm-lens/parsers test
           pnpm --filter @llm-lens/instrument test
+          pnpm --filter @llm-lens/web test
 
       - name: Prepare Nuxt
         run: pnpm --filter @llm-lens/web prepare

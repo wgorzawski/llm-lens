@@ -1,10 +1,12 @@
 // Mirrors apps/api/src/services/demo-guard.ts: on the public demo the shared demo
 // account can't run destructive actions. The buttons stay visible (they show what
 // the app can do) - clicking one shows a snackbar instead of calling the API.
+// The static demo has no guard: every visitor works on their own copy of the data.
 export const DEMO_EMAIL = "demo@llmlens.dev";
 
 export function useDemoGuard() {
-  const demoMode = useRuntimeConfig().public.demoMode;
+  const config = useRuntimeConfig().public;
+  const demoMode = config.demoMode && config.staticDemo !== true;
   const { me } = useMe();
   const toast = useToast();
 

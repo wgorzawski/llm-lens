@@ -14,6 +14,9 @@ hero:
     - theme: alt
       text: Self-hosting
       link: /self-hosting/deployment
+    - theme: alt
+      text: Live demo
+      link: https://wgorzawski.github.io/llm-lens/demo/
 features:
   - title: 16 providers, one format
     details: OpenAI, Anthropic, Vercel AI SDK and OpenAI-compatible APIs are normalized into a single trace format with up-to-date pricing.

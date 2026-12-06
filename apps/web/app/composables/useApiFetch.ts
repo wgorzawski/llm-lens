@@ -1,6 +1,6 @@
 export function useApiFetch() {
   const config = useRuntimeConfig();
-  const apiBase = apiBaseFor(config);
+  const target = apiTargetFor(config, apiBaseFor(config));
   const { token } = useAuth();
   // Created up front: composables can't be called after an await during SSR.
   const sessionExpired = useCookie<string | null>("session_expired", { maxAge: 60 });
@@ -17,7 +17,7 @@ export function useApiFetch() {
     // once, and only the first one sees token.value still set.
     const sentToken = !!token.value;
     try {
-      return await $fetch<T>(`${apiBase}${path}`, {
+      return await apiRequest<T>(target, path, {
         ...options,
         headers: { ...authHeaders(), ...(options?.headers ?? {}) },
       });

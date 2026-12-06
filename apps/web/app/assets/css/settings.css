@@ -73,6 +73,8 @@
 
 /* section */
 .set-section {
+  /* .set-body is a scrolling flex column: without this, tall sections shrink and get clipped */
+  flex-shrink: 0;
   border: 1px solid var(--border-1);
   border-radius: var(--radius-lg);
   background: var(--bg-1);
