@@ -1,0 +1,46 @@
+/* Palette and fonts of the landing page (docs/index.html), so the docs feel like the same site. */
+:root {
+  --vp-font-family-base: "Inter", system-ui, sans-serif;
+  --vp-font-family-mono: "JetBrains Mono", "Fira Code", monospace;
+
+  --vp-c-brand-1: #9d6fff;
+  --vp-c-brand-2: #8b5cf6;
+  --vp-c-brand-3: #7c3aed;
+  --vp-c-brand-soft: rgba(124, 58, 237, 0.16);
+
+  --vp-c-tip-1: #22d3ee;
+  --vp-c-tip-2: #0e7490;
+  --vp-c-tip-soft: rgba(34, 211, 238, 0.1);
+}
+
+.dark {
+  --vp-c-bg: #0a0a0f;
+  --vp-c-bg-alt: #0f0f1a;
+  --vp-c-bg-elv: #141428;
+  --vp-c-bg-soft: #141428;
+
+  --vp-c-border: rgba(255, 255, 255, 0.12);
+  --vp-c-divider: rgba(255, 255, 255, 0.08);
+  --vp-c-gutter: #0a0a0f;
+
+  --vp-c-text-1: #f1f0ff;
+  --vp-c-text-2: #a09ec0;
+  --vp-c-text-3: #6e6c94;
+
+  --vp-code-block-bg: #0d1117;
+  --vp-code-color: #22d3ee;
+  --vp-code-bg: rgba(34, 211, 238, 0.08);
+}
+
+.VPHome .VPHero .name.clip {
+  background: linear-gradient(120deg, #c084fc 10%, #7c3aed 50%, #22d3ee 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.VPHome .VPFeature {
+  border: 1px solid var(--vp-c-divider);
+}
+.VPHome .VPFeature:hover {
+  border-color: var(--vp-c-brand-3);
+}
