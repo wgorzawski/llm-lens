@@ -68,7 +68,7 @@ There are bigger LLM observability platforms (Langfuse, Helicone, LangSmith and 
 - **16 providers, one format** — OpenAI, Anthropic, Vercel AI SDK and every OpenAI-compatible API (Groq, Gemini, Mistral, DeepSeek, xAI, OpenRouter, Together, Fireworks, Perplexity, Cerebras, Ollama, LM Studio, Azure OpenAI) normalized to a single `UnifiedTrace` schema
 - **Errors, not just successes** — rate limits, 4xx/5xx and timeouts are recorded with status, provider error code and the failing request
 - **Names, tags, environments, sessions** — label calls by feature (`recipe.generate`), split production from staging, open a whole chat conversation at once; filter by any of them
-- **Cost tracking** — current prices for all major models including cached-token rates; custom prices for anything else (`PRICING_FILE`)
+- **Cost tracking** — prices for common models including cached-token rates; dated aliases use the base model rate when no snapshot-specific price is listed. Use `PRICING_FILE` for custom prices
 - **Alerts & digests** — error-rate, p95 latency and daily cost alerts to e-mail, Slack, PagerDuty or a webhook; daily and weekly e-mail summaries
 - **PII masking** — e-mails, phone and card numbers masked in the SDK before sending, or on the server before storing
 - **Self-hosting** — Docker image + compose file, SQLite with nightly backups, invite-only sign-ups, keep-forever retention
