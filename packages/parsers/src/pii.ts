@@ -22,11 +22,18 @@ function luhnValid(digits: string): boolean {
   return sum % 10 === 0;
 }
 
+function isIpv4(match: string): boolean {
+  const parts = match.split(".");
+  if (parts.length !== 4) return false;
+  return parts.every((p) => /^\d{1,3}$/.test(p) && Number(p) <= 255);
+}
+
 function looksLikePhone(match: string): boolean {
   const digits = match.replace(/\D/g, "");
   if (digits.length < 9 || digits.length > 15) return false;
   // dates, times and version-like strings are not phone numbers
-  if (/^\d{4}-\d{2}-\d{2}/.test(match)) return false;
+  if (/^\d{4}[.-]\d{2}[.-]\d{2}/.test(match) || /^\d{2}[.-]\d{2}[.-]\d{4}/.test(match)) return false;
+  if (isIpv4(match)) return false;
   // a bare run of digits is only a phone number when it has the usual 9 digits -
   // longer runs are timestamps, ids or amounts
   if (/^\d+$/.test(match)) return digits.length === 9;
