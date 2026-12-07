@@ -308,9 +308,9 @@ v-for="c in candidates" :key="c.id"
           <div v-for="cell in scoreboardCells" :key="cell.label" class="ms-cell">
             <span class="ms-label">{{ cell.label }}</span>
             <div class="ms-vals">
-              <span class="ms-a mono">{{ cell.aDisp }}</span>
+              <span class="ms-a mono" :title="cell.aDisp">{{ cell.aDisp }}</span>
               <AppIcon name="chevron-right" :size="10" class="ms-arrow" />
-              <span class="ms-b mono">{{ cell.bDisp }}</span>
+              <span class="ms-b mono" :title="cell.bDisp">{{ cell.bDisp }}</span>
             </div>
             <span :class="['ms-delta', deltaTone(cell)]">
               <template v-if="cell.delta == null">
@@ -541,8 +541,8 @@ v-for="c in candidates" :key="c.id"
 @media (max-width: 1100px) { .scoreboard { grid-template-columns: repeat(3, 1fr); } }
 .ms-cell { background: var(--bg-2); border: 1px solid var(--border-0); border-radius: var(--radius-md); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
 .ms-label { font-size: .62rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); }
-.ms-vals { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.ms-a, .ms-b { font-size: .72rem; color: var(--text-0); }
+.ms-vals { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.ms-a, .ms-b { font-size: .72rem; color: var(--text-0); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ms-a { color: var(--text-2); }
 .ms-arrow { color: var(--text-3); flex-shrink: 0; }
 .ms-delta { font-size: .68rem; font-weight: 500; }
