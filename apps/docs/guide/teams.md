@@ -57,15 +57,17 @@ Traces ingested with a key get the key's `env` unless the log carries its own `m
 
 ### Scopes
 
-API-key requests may only call the trace endpoints below. Every other route (account, organization, keys, deletes, replay) answers `403` with "API keys can only send and read traces - sign in to use this endpoint".
+API-key requests may only call the trace endpoints below. Every other route (account, organization, keys) answers `403` with "API keys can only send and read traces - sign in to use this endpoint".
 
 | Scope | Allows |
 |---|---|
 | `write` | `POST /api/traces/<provider>` (all ingest endpoints) |
 | `read` | `GET /api/traces`, `GET /api/traces/:id`, `GET /api/traces/:id/notes`, `GET /api/orgs/me/stats` |
 | `export` | `GET /api/export/traces`, `GET /api/export/usage` (the `read` scope works too) |
+| `replay` | `POST /api/traces/:id/replay` |
+| `delete` | `DELETE /api/traces/:id`, `DELETE /api/traces` |
 
-`replay` and `delete` are accepted when creating a key, but the API does not currently let a key call replay or delete endpoints, so they have no effect.
+The key's owner still passes the role checks that guard these routes for signed-in users: `replay` needs the owner to be `member` or higher, and `delete` needs `admin` or higher.
 
 ::: tip
 Use one key per app and environment, with the `write` scope only. A leaked key can then only add traces.
