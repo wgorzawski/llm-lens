@@ -14,7 +14,9 @@ export function useAuth() {
     const encoded = token.value?.split(".")[1];
     if (!encoded) return null;
     try {
-      const payload = JSON.parse(atob(encoded));
+      // JWT segments are base64url; atob wants plain base64 with padding (#102).
+      const b64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+      const payload = JSON.parse(atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4)));
       return typeof payload.email === "string" ? payload.email : null;
     } catch { return null; }
   });
@@ -59,6 +61,10 @@ export function useAuth() {
       }).catch(() => { /* already signed out */ });
     }
     token.value = null;
+    // Drop every in-memory useState (me, org, org members, dashboards, …) so
+    // signing in as another user in the same tab cannot briefly show the
+    // previous user's data (#102).
+    clearNuxtState();
     useToast().success("Signed out");
     return navigateTo("/login");
   }
