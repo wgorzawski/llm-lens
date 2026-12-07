@@ -36,10 +36,10 @@ export interface DashboardV2 {
     split: Array<Record<string, number>>;
   };
   kpis: {
-    spend: number; spendDelta: number; spendSpark: number[];
-    requests: number; requestsDelta: number; requestsSpark: number[];
-    p50: number; p50Delta: number;
-    p95: number; p95Delta: number; latencySpark: number[];
+    spend: number; spendDelta: number | null; spendSpark: number[];
+    requests: number; requestsDelta: number | null; requestsSpark: number[];
+    p50: number; p50Delta: number | null;
+    p95: number; p95Delta: number | null; latencySpark: number[];
     errorRate: number; errorSpark: number[];
     cacheHit: number; cacheSpark: number[];
   };
@@ -134,8 +134,9 @@ function aggregate(points: Point[]): { spend: number; requests: number; p50: num
   };
 }
 
-function delta(current: number, previous: number): number {
-  return previous === 0 ? 0 : ((current - previous) / previous) * PERCENT;
+function delta(current: number, previous: number): number | null {
+  // Mirror apps/api: null when the prior period is empty, capped at +/-999% (issue #131).
+  return previous === 0 ? null : Math.max(-999, Math.min(((current - previous) / previous) * PERCENT, 999));
 }
 
 function providerRows(points: Point[]): DashboardV2["providers"] {

@@ -325,10 +325,10 @@ export interface DashboardV2 {
     split: Array<Record<string, number>>;
   };
   kpis: {
-    spend: number; spendDelta: number; spendSpark: number[];
-    requests: number; requestsDelta: number; requestsSpark: number[];
-    p50: number; p50Delta: number;
-    p95: number; p95Delta: number; latencySpark: number[];
+    spend: number; spendDelta: number | null; spendSpark: number[];
+    requests: number; requestsDelta: number | null; requestsSpark: number[];
+    p50: number; p50Delta: number | null;
+    p95: number; p95Delta: number | null; latencySpark: number[];
     errorRate: number; errorSpark: number[];
     cacheHit: number; cacheSpark: number[];
   };
@@ -405,7 +405,12 @@ export async function getDashboardV2(userId: string, range = "24h"): Promise<Das
       cacheHit: inp > 0 ? (cache / inp) * 100 : 0,
     };
   };
-  const d = (c: number, p: number) => (p === 0 ? 0 : ((c - p) / p) * 100);
+  // vs-prior deltas: a nearly empty prior period makes a percentage meaningless
+  // (a tiny p gives +7814%, p = 0 showed 0% even with current data), so return
+  // null for the UI to render "new" / "—", and cap huge ratios at +/-999%
+  // (issue #131).
+  const d = (c: number, p: number): number | null =>
+    p === 0 ? null : Math.max(-999, Math.min(((c - p) / p) * 100, 999));
   const c = agg(curr), p = agg(prev);
 
   const provMap = new Map<string, { req: number; cost: number; errs: number; durs: number[] }>();

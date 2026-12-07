@@ -18,10 +18,10 @@ export interface DashboardV2 {
     split: Array<Record<string, number>>;
   };
   kpis: {
-    spend: number; spendDelta: number; spendSpark: number[];
-    requests: number; requestsDelta: number; requestsSpark: number[];
-    p50: number; p50Delta: number;
-    p95: number; p95Delta: number; latencySpark: number[];
+    spend: number; spendDelta: number | null; spendSpark: number[];
+    requests: number; requestsDelta: number | null; requestsSpark: number[];
+    p50: number; p50Delta: number | null;
+    p95: number; p95Delta: number | null; latencySpark: number[];
     errorRate: number; errorSpark: number[];
     cacheHit: number; cacheSpark: number[];
   };
