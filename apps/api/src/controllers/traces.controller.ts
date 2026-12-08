@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { Controller, GET, POST, PATCH, DELETE } from "fastify-decorators";
 import type { FastifyBaseLogger, FastifyReply, FastifyRequest } from "fastify";
 import { parseAnthropicLog, parseOpenAILog, parseVercelAILog, maskPIIDeep, type ParseResult } from "@llm-lens/parsers";
@@ -21,25 +20,7 @@ import {
 import { replayTrace } from "../services/replay";
 import { safeFetch } from "../services/safe-fetch";
 import { findUserById } from "../db/users.repository";
-
-// Trace ingestion rate limit: a retry loop must not be able to flood the
-// store (#84). Keyed by the API key when one is used - hashed, so the raw
-// key never sits in the limiter's map - and by the client IP for JWT
-// callers. INGEST_RATE_LIMIT_PER_MIN tunes the max; 429 answers carry the
-// plugin's Retry-After header.
-function ingestKey(request: FastifyRequest): string {
-  const auth = request.headers.authorization ?? "";
-  if (auth.startsWith("Bearer llmlens_sk_")) {
-    return "key:" + createHash("sha256").update(auth).digest("hex");
-  }
-  return "ip:" + request.ip;
-}
-
-const INGEST_RATE_LIMIT = {
-  max: parseInt(process.env["INGEST_RATE_LIMIT_PER_MIN"] ?? "120", 10),
-  timeWindow: "1 minute",
-  keyGenerator: ingestKey,
-};
+import { INGEST_RATE_LIMIT } from "../services/ingest-rate-limit";
 
 function userPreferences(user: { preferences: string } | null): Record<string, unknown> {
   try {
@@ -167,7 +148,7 @@ export class TracesController {
     return trace;
   }
 
-  @POST(("/anthropic"), { config: { rateLimit: INGEST_RATE_LIMIT } })
+  @POST("/anthropic", { config: { rateLimit: INGEST_RATE_LIMIT } })
   async ingestAnthropicLog(
     request: FastifyRequest<{ Body: AnthropicRawLog }>,
     reply: FastifyReply
@@ -175,7 +156,7 @@ export class TracesController {
     return ingest(request, reply, parseAnthropicLog(request.body));
   }
 
-  @POST(("/openai"), { config: { rateLimit: INGEST_RATE_LIMIT } })
+  @POST("/openai", { config: { rateLimit: INGEST_RATE_LIMIT } })
   async ingestOpenAILog(
     request: FastifyRequest<{ Body: OpenAIRawLog }>,
     reply: FastifyReply
@@ -200,7 +181,7 @@ export class TracesController {
     return ingest(request, reply, parseOpenAILog(request.body, { provider }));
   }
 
-  @POST(("/vercel-ai"), { config: { rateLimit: INGEST_RATE_LIMIT } })
+  @POST("/vercel-ai", { config: { rateLimit: INGEST_RATE_LIMIT } })
   async ingestVercelAILog(
     request: FastifyRequest<{ Body: VercelAIRawLog }>,
     reply: FastifyReply

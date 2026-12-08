@@ -11,6 +11,7 @@ type FakeClient = {
 
 let sent: Sent[] = [];
 let lensDown = false;
+let lensStatus = 201;
 
 function makeClient(
   create: FakeClient["messages"]["create"] = async () => ({ id: "msg_1", content: [] }),
@@ -22,7 +23,7 @@ function makeClient(
     if (!url.startsWith("http://lens.test")) throw new Error(`unexpected URL: ${url}`);
     if (lensDown) throw new Error("ECONNREFUSED");
     sent.push({ url, body: JSON.parse(String(init?.body)) as Params });
-    return new Response("{}", { status: 201 });
+    return new Response("{}", { status: lensStatus });
   });
 
   const client = { messages: { create } };
@@ -41,6 +42,7 @@ describe("instrumentAnthropic", () => {
   beforeEach(() => {
     sent = [];
     lensDown = false;
+    lensStatus = 201;
   });
 
   it("returns a successful messages.create result and sends an Anthropic trace", async () => {
@@ -123,6 +125,24 @@ describe("instrumentAnthropic", () => {
       tags: ["base"],
       sessionId: "session-1",
     });
+  });
+
+  it("reports a 429 from the collector through onError, once, with the status", async () => {
+    lensStatus = 429;
+    const errors: unknown[] = [];
+    const original = { id: "msg_4" };
+    const { client, restore } = makeClient(async () => original, {
+      onError: (error: unknown) => errors.push(error),
+    });
+
+    const result = await client.messages.create({ model: "m", max_tokens: 1, messages: [] });
+    await flush();
+    restore();
+
+    expect(result).toBe(original);
+    expect(sent).toHaveLength(1);
+    expect(errors).toHaveLength(1);
+    expect(String((errors[0] as Error).message)).toContain("HTTP 429");
   });
 
   it("does not affect the original call when trace submission fails", async () => {
