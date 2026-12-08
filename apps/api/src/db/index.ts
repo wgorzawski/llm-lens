@@ -7,6 +7,22 @@ const dbUrl = process.env["DATABASE_URL"] ?? "file:./llm-lens.db";
 const client = createClient({ url: dbUrl });
 export const db = drizzle(client);
 
+/**
+ * Applies one DDL step of the boot-time schema sync. Every ADD COLUMN here runs
+ * against databases of any age, so "duplicate column name" is the normal case -
+ * but it is the ONLY tolerated error: a locked database, a broken statement or a
+ * full disk must fail startup instead of leaving the schema silently short of
+ * columns (#117).
+ */
+export async function applySchemaStatement(statement: string): Promise<void> {
+  try {
+    await client.execute(statement);
+  } catch (err) {
+    const message = String((err as { message?: string })?.message ?? err);
+    if (!message.includes("duplicate column name")) throw err;
+  }
+}
+
 export async function initDb(): Promise<void> {
   await client.execute(`
     CREATE TABLE IF NOT EXISTS users (
@@ -36,7 +52,7 @@ export async function initDb(): Promise<void> {
     `ALTER TABLE users ADD COLUMN totp_recovery_codes TEXT NOT NULL DEFAULT '[]'`,
     `ALTER TABLE users ADD COLUMN totp_last_step INTEGER`,
   ]) {
-    try { await client.execute(col); } catch { /* already exists */ }
+    await applySchemaStatement(col);
   }
 
   await client.execute(
@@ -64,7 +80,7 @@ export async function initDb(): Promise<void> {
     `ALTER TABLE traces ADD COLUMN starred INTEGER NOT NULL DEFAULT 0`,
     `ALTER TABLE traces ADD COLUMN replay_of TEXT`,
   ]) {
-    try { await client.execute(col); } catch { /* already exists */ }
+    await applySchemaStatement(col);
   }
 
   await client.execute(
@@ -112,7 +128,7 @@ export async function initDb(): Promise<void> {
     `ALTER TABLE api_keys ADD COLUMN prefix TEXT NOT NULL DEFAULT 'llmlens_sk_'`,
     `ALTER TABLE api_keys ADD COLUMN tail TEXT NOT NULL DEFAULT ''`,
   ]) {
-    try { await client.execute(col); } catch { /* already exists */ }
+    await applySchemaStatement(col);
   }
 
   await client.execute(`
@@ -158,7 +174,7 @@ export async function initDb(): Promise<void> {
     `ALTER TABLE orgs ADD COLUMN logo_url TEXT`,
     `ALTER TABLE orgs ADD COLUMN webhook_secret TEXT`,
   ]) {
-    try { await client.execute(col); } catch { /* already exists */ }
+    await applySchemaStatement(col);
   }
 
   await client.execute(`
