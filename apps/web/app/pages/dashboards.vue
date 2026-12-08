@@ -41,7 +41,8 @@ function deltaTone(d: number | null, downIsGood: boolean, current: number | null
     if (current == null || current <= 0) return "flat";
     return downIsGood ? "neg" : "pos";
   }
-  return downIsGood ? (d <= 0 ? "pos" : "neg") : (d >= 0 ? "pos" : "neg");
+  const good = downIsGood ? d <= 0 : d >= 0;
+  return good ? "pos" : "neg";
 }
 function provColor(id: string) {
   if (id === "vercel-ai") return "var(--provider-vercel)";
