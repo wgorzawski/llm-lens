@@ -433,8 +433,8 @@ function downloadJson() {
                     <span class="k">session</span>
                     <NuxtLink class="v copyable" :to="{ path: '/', query: { sessionId: trace.metadata.sessionId } }" :title="'Show all traces of this session'">{{ trace.metadata.sessionId }}</NuxtLink>
                   </div>
-                  <div v-if="trace.metadata.endUserId" class="is-row"><span class="k">user</span><span class="v copyable">{{ trace.metadata.endUserId }}</span></div>
-                  <div v-if="trace.metadata.tags?.length" class="is-row"><span class="k">tags</span><span class="v">{{ trace.metadata.tags.join(', ') }}</span></div>
+                  <div v-if="trace.metadata.endUserId" class="is-row"><span class="k">user</span><NuxtLink class="v copyable" :to="{ path: '/', query: { endUserId: trace.metadata.endUserId } }" :title="'Show all traces of this end user'">{{ trace.metadata.endUserId }}</NuxtLink></div>
+                  <div v-if="trace.metadata.tags?.length" class="is-row"><span class="k">tags</span><span class="v"><NuxtLink v-for="t in trace.metadata.tags" :key="t" :to="{ path: '/', query: { tag: t } }" :title="`Show all traces tagged ${t}`" style="margin-right: 6px">{{ t }}</NuxtLink></span></div>
                 </div>
 
                 <div class="is-section">

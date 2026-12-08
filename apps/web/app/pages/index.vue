@@ -35,6 +35,16 @@ const filterName = ref("all");
 const filterEnv = ref("all");
 const route = useRoute();
 const filterSession = ref(typeof route.query.sessionId === "string" ? route.query.sessionId : "");
+// ?tag=a&tag=b arrives as string | string[]; a shared link may also use a
+// single comma-separated ?tag=a,b.
+function tagsFromQuery(v: unknown): string {
+  if (Array.isArray(v)) return v.filter((x): x is string => typeof x === "string").join(",");
+  return typeof v === "string" ? v : "";
+}
+// Tags and end user: preselected from the URL (the detail page links here),
+// kept in the URL so a filtered view can be shared (#121).
+const filterTags = ref(tagsFromQuery(route.query.tag));
+const filterEndUser = ref(typeof route.query.endUserId === "string" ? route.query.endUserId : "");
 const selected = ref<Set<string>>(new Set());
 const showTip = ref(true);
 const searchQuery = ref("");
@@ -68,6 +78,8 @@ const { page, pending, error, fetchTraces, deleteOne, deleteMany, setStarred } =
   get name() { return filterName.value === "all" ? undefined : filterName.value; },
   get env() { return filterEnv.value === "all" ? undefined : filterEnv.value; },
   get sessionId() { return filterSession.value || undefined; },
+  get tag() { return filterTags.value || undefined; },
+  get endUserId() { return filterEndUser.value || undefined; },
 });
 
 const { facets, fetchFacets } = useTraceFacets();
@@ -79,9 +91,24 @@ watch(
   [filterProvider, filterModel, filterStatus, filterLatency, sort, filterName, filterEnv, filterSession, debouncedQuery],
   () => fetchTraces(0),
 );
+watch([filterTags, filterEndUser], (v, prev) => {
+  // Keep the URL in step so a filtered view can be shared; the route watcher
+  // below writes the same values back, which is a no-op for the ref watcher.
+  void navigateTo({ path: "/", query: { ...route.query, tag: v[0] || undefined, endUserId: v[1] || undefined } }, { replace: true });
+  if (v[0] !== prev[0] || v[1] !== prev[1]) void fetchTraces(0);
+});
 watch(filterRange, () => { if (filterRange.value !== "custom") void fetchTraces(0); });
 watch([customFrom, customTo], () => { if (filterRange.value === "custom") void fetchTraces(0); });
 watch(() => route.query.sessionId, (v) => { filterSession.value = typeof v === "string" ? v : ""; });
+watch(
+  () => [route.query.tag, route.query.endUserId],
+  ([t, u]) => {
+    const tags = tagsFromQuery(t);
+    const user = typeof u === "string" ? u : "";
+    if (tags !== filterTags.value) filterTags.value = tags;
+    if (user !== filterEndUser.value) filterEndUser.value = user;
+  },
+);
 function clearSession() {
   filterSession.value = "";
   void navigateTo({ path: "/", query: { ...route.query, sessionId: undefined } }, { replace: true });
@@ -276,6 +303,12 @@ const sortOptions = [
           :width="190"
           @change="filterEnv = $event"
         />
+        <button v-if="filterTags" class="session-chip" title="Clear tag filter" @click="filterTags = ''">
+          tags {{ filterTags }} <AppIcon name="x" :size="10" />
+        </button>
+        <button v-if="filterEndUser" class="session-chip" title="Clear end-user filter" @click="filterEndUser = ''">
+          user {{ filterEndUser.slice(0, 12) }} <AppIcon name="x" :size="10" />
+        </button>
         <button v-if="filterSession" class="session-chip" title="Clear session filter" @click="clearSession">
           session {{ filterSession.slice(0, 12) }} <AppIcon name="x" :size="10" />
         </button>
