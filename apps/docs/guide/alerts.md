@@ -78,6 +78,44 @@ The same webhook URL also receives a `trace.created` event for every ingested tr
 
 Delivery is best effort. A failing endpoint does not fail the ingest.
 
+### Verifying the signature
+
+Every outbound webhook carries an `X-LLM-Lens-Signature` header signed with the organization's webhook secret (Settings → Members, admin only):
+
+```
+X-LLM-Lens-Signature: t=1765280000,v1=5f8a…
+```
+
+`v1` is the HMAC-SHA256, hex-encoded, of `<t>.<raw body>` where `t` is the unix timestamp in seconds. The timestamp is part of the signed payload, so a captured header cannot be replayed for another time; reject signatures older than a few minutes.
+
+To verify in Node (raw body as a string):
+
+```js
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+function verify(header, rawBody, secret, toleranceSeconds = 300) {
+  const parts = Object.fromEntries(header.split(",").map((p) => p.split("=")));
+  if (Math.abs(Math.floor(Date.now() / 1000) - Number(parts.t)) > toleranceSeconds) return false;
+  const expected = createHmac("sha256", secret).update(`${parts.t}.${rawBody}`).digest();
+  return timingSafeEqual(Buffer.from(parts.v1, "hex"), expected);
+}
+```
+
+In Python:
+
+```python
+import hashlib, hmac, time
+
+def verify(header: str, raw_body: bytes, secret: str, tolerance_seconds: int = 300) -> bool:
+    parts = dict(p.split("=", 1) for p in header.split(","))
+    if abs(time.time() - int(parts["t"])) > tolerance_seconds:
+        return False
+    expected = hmac.new(secret.encode(), f"{parts['t']}.".encode() + raw_body, hashlib.sha256).digest()
+    return hmac.compare_digest(expected, bytes.fromhex(parts["v1"]))
+```
+
+The secret is revealed and rotated in Settings → Members (`POST /api/keys/webhook-secret/reveal` and `/rotate`). After a rotation, keep accepting the previous secret for a few minutes if your receiver stores only one at a time.
+
 ### Private addresses
 
 Slack and webhook URLs are resolved before every request, and private, loopback and link-local addresses are refused (SSRF protection). If your webhook must reach an internal service on a trusted instance, set `ALLOW_PRIVATE_WEBHOOKS=true`.

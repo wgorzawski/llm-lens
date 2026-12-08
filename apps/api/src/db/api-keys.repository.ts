@@ -159,3 +159,12 @@ export async function rotateWebhookSecret(orgSlug: string): Promise<string> {
   });
   return secret;
 }
+
+/** The org secret used to sign a member's outbound webhooks, or undefined when the user has no org row. */
+export async function getWebhookSecretForUser(userId: string): Promise<string | undefined> {
+  const row = await client.execute({
+    sql: `SELECT o.webhook_secret AS secret FROM users u JOIN orgs o ON o.slug = u.org WHERE u.id = ?`,
+    args: [userId],
+  });
+  return (row.rows[0]?.["secret"] as string | null) ?? undefined;
+}

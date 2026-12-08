@@ -1,6 +1,7 @@
 import { client } from "../db/index";
 import { visibleUserIds, userIdIn } from "../db/scope";
 import { percentile } from "../stats";
+import { getWebhookSecretForUser } from "../db/api-keys.repository";
 import { notify, type Notification, type NotificationPrefs } from "./notify";
 
 // Threshold alerts and e-mail digests, as configured in Settings -> Notifications.
@@ -99,7 +100,7 @@ async function fire(user: { id: string; email: string }, prefs: Prefs, n: Notifi
   const state = await getState(user.id, n.kind);
   if (state && (key ? state.lastKey === key : Date.now() - state.lastAt < ALERT_COOLDOWN_MS)) return;
   await setState(user.id, n.kind, key);
-  await notify(user, prefs, n);
+  await notify(user, prefs, n, { webhookSecret: await getWebhookSecretForUser(user.id) });
 }
 
 /** Checks one user's alert conditions and sends what's due */
