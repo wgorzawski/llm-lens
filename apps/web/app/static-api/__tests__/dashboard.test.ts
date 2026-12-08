@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { percentile, type DashboardV2 } from "../repo/dashboard";
+import { MAX_DELTA_PCT, delta, percentile, type DashboardV2 } from "../repo/dashboard";
 import { TestBackend } from "./harness";
 
 describe("percentile", () => {
@@ -7,6 +7,31 @@ describe("percentile", () => {
     expect(percentile([], 50)).toBe(0);
     expect(percentile([1, 2, 3, 4], 50)).toBe(2);
     expect(percentile([5, 1, 9], 95)).toBe(9);
+  });
+});
+
+// The demo mirrors deltaPct in apps/api/src/stats.ts; these cases are the same as
+// apps/api/src/stats.test.ts so the two copies cannot drift apart silently.
+describe("delta", () => {
+  it("computes a plain percentage change", () => {
+    expect(delta(150, 100)).toBeCloseTo(50);
+    expect(delta(50, 100)).toBeCloseTo(-50);
+    expect(delta(100, 100)).toBe(0);
+  });
+
+  it("returns null when the prior period is empty, with or without data now", () => {
+    expect(delta(12, 0)).toBeNull();
+    expect(delta(0, 0)).toBeNull();
+  });
+
+  it("caps a huge gain from a tiny prior value at the positive cap", () => {
+    expect(delta(1, 0.0001)).toBe(MAX_DELTA_PCT);
+    expect(delta(0.5, 1e-9)).toBe(MAX_DELTA_PCT);
+  });
+
+  it("caps a huge drop at the negative cap", () => {
+    expect(delta(-1_000, 1)).toBe(-MAX_DELTA_PCT);
+    expect(delta(-0.5, 0.001)).toBe(-MAX_DELTA_PCT);
   });
 });
 

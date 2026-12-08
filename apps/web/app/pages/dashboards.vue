@@ -30,15 +30,17 @@ function fmtTotalUsd(v: number) {
   if (v < 0.01) return "<$0.01";
   return v < 100 ? `$${v.toFixed(2)}` : `$${v.toFixed(0)}`;
 }
-function fmtDelta(d: number | null, current: number | null = null) {
+/** The API clamps deltas at +/-999, so 999 is "at least this much": show it as >999% */
+const DELTA_CAP = 999;
+function fmtDelta(d: number | null, current: number): string {
   // A null delta means the prior period had nothing to compare against (issue #131).
-  if (d == null) return current != null && current > 0 ? "▲ new" : "—";
+  if (d == null) return current > 0 ? "▲ new" : "—";
   const a = Math.abs(d);
-  return `${d >= 0 ? "▲" : "▼"} ${a > 999 ? ">999" : a.toFixed(1)}%`;
+  return `${d >= 0 ? "▲" : "▼"} ${a >= DELTA_CAP ? ">999" : a.toFixed(1)}%`;
 }
-function deltaTone(d: number | null, downIsGood: boolean, current: number | null = null) {
+function deltaTone(d: number | null, downIsGood: boolean, current: number): string {
   if (d == null) {
-    if (current == null || current <= 0) return "flat";
+    if (current <= 0) return "flat";
     return downIsGood ? "neg" : "pos";
   }
   const good = downIsGood ? d <= 0 : d >= 0;

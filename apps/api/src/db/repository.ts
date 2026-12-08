@@ -2,7 +2,7 @@ import { eq, gte, lte, desc, count, and, inArray, sql, getTableColumns } from "d
 import { db, traces, traceNotes, client } from "./index";
 import { visibleUserIds, userIdIn } from "./scope";
 import { HOUR_MS, bucketLabel, rangeConfig } from "./time-buckets";
-import { percentile } from "../stats";
+import { deltaPct, percentile } from "../stats";
 import { providerLabel } from "@llm-lens/types";
 import type { UnifiedTrace, TraceProvider } from "@llm-lens/types";
 import { extractMessageSnippet } from "@llm-lens/parsers";
@@ -405,12 +405,6 @@ export async function getDashboardV2(userId: string, range = "24h"): Promise<Das
       cacheHit: inp > 0 ? (cache / inp) * 100 : 0,
     };
   };
-  // vs-prior deltas: a nearly empty prior period makes a percentage meaningless
-  // (a tiny p gives +7814%, p = 0 showed 0% even with current data), so return
-  // null for the UI to render "new" / "—", and cap huge ratios at +/-999%
-  // (issue #131).
-  const d = (c: number, p: number): number | null =>
-    p === 0 ? null : Math.max(-999, Math.min(((c - p) / p) * 100, 999));
   const c = agg(curr), p = agg(prev);
 
   const provMap = new Map<string, { req: number; cost: number; errs: number; durs: number[] }>();
@@ -462,10 +456,10 @@ export async function getDashboardV2(userId: string, range = "24h"): Promise<Das
       split: buckets.map((b) => b.split),
     },
     kpis: {
-      spend: c.spend, spendDelta: d(c.spend, p.spend), spendSpark: buckets.map((b) => b.cost),
-      requests: c.requests, requestsDelta: d(c.requests, p.requests), requestsSpark: buckets.map((b) => b.reqs),
-      p50: c.p50, p50Delta: d(c.p50, p.p50),
-      p95: c.p95, p95Delta: d(c.p95, p.p95), latencySpark: buckets.map((b) => percentile(b.durs, 50)),
+      spend: c.spend, spendDelta: deltaPct(c.spend, p.spend), spendSpark: buckets.map((b) => b.cost),
+      requests: c.requests, requestsDelta: deltaPct(c.requests, p.requests), requestsSpark: buckets.map((b) => b.reqs),
+      p50: c.p50, p50Delta: deltaPct(c.p50, p.p50),
+      p95: c.p95, p95Delta: deltaPct(c.p95, p.p95), latencySpark: buckets.map((b) => percentile(b.durs, 50)),
       errorRate: c.requests > 0 ? (c.errs / c.requests) * 100 : 0,
       errorSpark: buckets.map((b) => b.errs),
       cacheHit: c.cacheHit, cacheSpark: buckets.map((b) => b.inp > 0 ? (b.cache / b.inp) * 100 : 0),
