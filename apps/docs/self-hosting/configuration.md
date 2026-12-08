@@ -93,4 +93,6 @@ E-mail is used for threshold alerts, digests and sign-in notifications. It is of
 |---|---|---|
 | `ANALYTICS_PING_RATE_LIMIT_MAX` | `30` | Requests per minute allowed on the built-in analytics ping endpoint. |
 | `INGEST_RATE_LIMIT_PER_MIN` | `120` | Requests per minute allowed on the trace ingestion endpoints (`POST /api/traces/<provider>`), keyed by API key, or by client IP for JWT callers. Exceeding it answers `429` with a `Retry-After` header. |
+| `METRICS_ENABLED` | `false` | Serves `GET /api/metrics` in Prometheus text format: traces, cost, tokens and request duration by provider and model. |
+| `METRICS_TOKEN` | empty | When set, the scrape must send `Authorization: Bearer <token>` (or `?token=`). Empty leaves the endpoint open to anyone who can reach the API. |
 | `INGEST_RATE_LIMIT_PER_MIN` | `120` | Requests per minute allowed on the trace ingestion endpoints (`POST /api/traces/*`), keyed by API key, or by client IP for JWT callers. Exceeding it returns `429` with a `Retry-After` header. |
