@@ -10,6 +10,11 @@ describe("maskPII", () => {
     expect(maskPII("call +48 600 700 800")).toBe("call [phone]");
     expect(maskPII("tel. 600-700-800")).toBe("tel. [phone]");
     expect(maskPII("numer 600700800")).toBe("numer [phone]");
+    expect(maskPII("numer 600 700 800")).toBe("numer [phone]");
+    expect(maskPII("numer +48600700800")).toBe("numer [phone]");
+    expect(maskPII("call (503) 555-0100")).toBe("call [phone]");
+    expect(maskPII("call 503.555.0100")).toBe("call [phone]");
+    expect(maskPII("call +1.503.555.0100")).toBe("call [phone]");
   });
 
   it("masks Luhn-valid card numbers only", () => {
@@ -20,7 +25,20 @@ describe("maskPII", () => {
   it("leaves timestamps, dates and amounts alone", () => {
     expect(maskPII("ts 1715700000000")).toBe("ts 1715700000000");
     expect(maskPII("on 2026-10-27 at 22:50")).toBe("on 2026-10-27 at 22:50");
+    expect(maskPII("2026.12.05 99")).toBe("2026.12.05 99");
+    expect(maskPII("05-12-2026 12")).toBe("05-12-2026 12");
+    expect(maskPII("05.12.2026 12")).toBe("05.12.2026 12");
     expect(maskPII("200 g flour, 2 eggs, 1.5 l milk")).toBe("200 g flour, 2 eggs, 1.5 l milk");
+  });
+
+  it("leaves IPv4/IPv6 addresses alone", () => {
+    expect(maskPII("ip 192.168.100.200")).toBe("ip 192.168.100.200");
+    expect(maskPII("connect to 10.20.30.40 or 255.255.255.0")).toBe("connect to 10.20.30.40 or 255.255.255.0");
+    expect(maskPII("mapped ::ffff:192.168.100.200")).toBe("mapped ::ffff:192.168.100.200");
+    expect(maskPII("ipv6 2001:0db8:85a3:0000:0000:8a2e:0370:7334")).toBe(
+      "ipv6 2001:0db8:85a3:0000:0000:8a2e:0370:7334",
+    );
+    expect(maskPII("ipv6 fe80::1ff:fe23:4567:890a")).toBe("ipv6 fe80::1ff:fe23:4567:890a");
   });
 
   it("masks nested values but keeps ids", () => {
