@@ -42,7 +42,7 @@ const inputType = computed(() => (isPassword.value && showPassword.value ? 'text
         @input="model = ($event.target as HTMLInputElement).value"
       >
       <span v-if="isPassword" class="trail">
-        <button type="button" :title="showPassword ? 'Hide' : 'Show'" @click="showPassword = !showPassword">
+        <button type="button" :title="showPassword ? 'Hide' : 'Show'" :aria-label="showPassword ? 'Hide password' : 'Show password'" @click="showPassword = !showPassword">
           <svg v-if="showPassword" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="8" cy="8" r="2.5" />
             <path d="M1.5 8 Q4.5 3 8 3 Q11.5 3 14.5 8 Q11.5 13 8 13 Q4.5 13 1.5 8 Z" />

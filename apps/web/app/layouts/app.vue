@@ -104,7 +104,7 @@ const sidebarItems2 = [
             <AppIcon name="logout" :size="12" style="color:var(--text-3)" />
           </template>
         </div>
-        <button class="sb-toggle" :title="collapsed ? 'Expand sidebar' : 'Collapse sidebar'" @click="collapsed = !collapsed">
+        <button class="sb-toggle" :title="collapsed ? 'Expand sidebar' : 'Collapse sidebar'" :aria-label="collapsed ? 'Expand sidebar' : 'Collapse sidebar'" @click="collapsed = !collapsed">
           <AppIcon :name="collapsed ? 'chevron-right' : 'chevron-left'" :size="12" />
           <span v-if="!collapsed">Collapse</span>
         </button>

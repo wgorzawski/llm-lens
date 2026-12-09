@@ -72,7 +72,7 @@ function getSnippet(t: UnifiedTrace): string {
               ]"
               @select="emit('row-menu-select', t, $event)"
             >
-              <button class="action-btn" title="More" @click.stop><AppIcon name="more" :size="12" /></button>
+              <button class="action-btn" title="More" aria-label="More actions" @click.stop><AppIcon name="more" :size="12" /></button>
             </ActionMenu>
           </div>
         </div>
