@@ -32,6 +32,6 @@
     "nuxt-hydration": "0.6.4",
     "typescript": "5.9.3",
     "vitest": "3.2.7",
-    "vue-tsc": "2.2.12"
+    "vue-tsc": "3.4.1"
   }
 }
