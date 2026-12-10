@@ -95,9 +95,15 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 function verify(header, rawBody, secret, toleranceSeconds = 300) {
   const parts = Object.fromEntries(header.split(",").map((p) => p.split("=")));
-  if (Math.abs(Math.floor(Date.now() / 1000) - Number(parts.t)) > toleranceSeconds) return false;
-  const expected = createHmac("sha256", secret).update(`${parts.t}.${rawBody}`).digest();
-  return timingSafeEqual(Buffer.from(parts.v1, "hex"), expected);
+  const t = Number(parts.t);
+  // parts.v1 is missing on a malformed header, and Buffer.from("abc", "hex") is empty:
+  // both have to come back as false instead of throwing
+  if (!Number.isFinite(t) || !parts.v1) return false;
+  if (Math.abs(Math.floor(Date.now() / 1000) - t) > toleranceSeconds) return false;
+  const expected = createHmac("sha256", secret).update(`${t}.${rawBody}`).digest();
+  const got = Buffer.from(parts.v1, "hex");
+  // timingSafeEqual throws a RangeError when the two buffers differ in length
+  return got.length === expected.length && timingSafeEqual(got, expected);
 }
 ```
 
@@ -108,10 +114,16 @@ import hashlib, hmac, time
 
 def verify(header: str, raw_body: bytes, secret: str, tolerance_seconds: int = 300) -> bool:
     parts = dict(p.split("=", 1) for p in header.split(","))
-    if abs(time.time() - int(parts["t"])) > tolerance_seconds:
+    t, v1 = parts.get("t"), parts.get("v1")
+    if not t or not v1:
         return False
-    expected = hmac.new(secret.encode(), f"{parts['t']}.".encode() + raw_body, hashlib.sha256).digest()
-    return hmac.compare_digest(expected, bytes.fromhex(parts["v1"]))
+    try:
+        if abs(time.time() - int(t)) > tolerance_seconds:
+            return False
+        expected = hmac.new(secret.encode(), f"{t}.".encode() + raw_body, hashlib.sha256).digest()
+        return hmac.compare_digest(expected, bytes.fromhex(v1))
+    except ValueError:  # t is not a number, or v1 is not hex
+        return False
 ```
 
 The secret is revealed and rotated in Settings → Members (`POST /api/keys/webhook-secret/reveal` and `/rotate`). After a rotation, keep accepting the previous secret for a few minutes if your receiver stores only one at a time.

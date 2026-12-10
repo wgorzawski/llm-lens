@@ -1,7 +1,7 @@
 import { client } from "../db/index";
 import { visibleUserIds, userIdIn } from "../db/scope";
 import { percentile } from "../stats";
-import { getWebhookSecretForUser } from "../db/api-keys.repository";
+import { getOrCreateWebhookSecret } from "../db/api-keys.repository";
 import { notify, type Notification, type NotificationPrefs } from "./notify";
 
 // Threshold alerts and e-mail digests, as configured in Settings -> Notifications.
@@ -96,15 +96,18 @@ async function windowStats(userId: string, sinceIso: string, untilIso?: string):
   return stats;
 }
 
-async function fire(user: { id: string; email: string }, prefs: Prefs, n: Notification, key: string | null = null): Promise<void> {
+async function fire(user: { id: string; email: string; org: string }, prefs: Prefs, n: Notification, key: string | null = null): Promise<void> {
   const state = await getState(user.id, n.kind);
   if (state && (key ? state.lastKey === key : Date.now() - state.lastAt < ALERT_COOLDOWN_MS)) return;
   await setState(user.id, n.kind, key);
-  await notify(user, prefs, n, { webhookSecret: await getWebhookSecretForUser(user.id) });
+  // Same create-if-missing lookup as ingest and the test notification, so an alert and a
+  // trace.created event reach the same receiver signed with the same org secret.
+  const webhookSecret = prefs.outboundWebhookUrl ? await getOrCreateWebhookSecret(user.org) : undefined;
+  await notify(user, prefs, n, { webhookSecret });
 }
 
 /** Checks one user's alert conditions and sends what's due */
-export async function checkUserAlerts(user: { id: string; email: string; preferences: string }, now = new Date()): Promise<void> {
+export async function checkUserAlerts(user: { id: string; email: string; org: string; preferences: string }, now = new Date()): Promise<void> {
   const prefs = parsePrefs(user.preferences);
   if (!prefs) return;
   const on = { alertErr: true, alertLatency: true, alertCost: true, ...prefs.notifications };

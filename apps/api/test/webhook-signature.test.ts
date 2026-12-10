@@ -42,6 +42,13 @@ describe("signWebhook / verifyWebhookSignature", () => {
     expect(verifyWebhookSignature("garbage", body, SECRET, 1765280000)).toBe(false);
   });
 
+  it("rejects a v1 of the wrong length without throwing", () => {
+    const body = JSON.stringify({ a: 1 });
+    // timingSafeEqual throws a RangeError on a length mismatch, so this has to be a false
+    expect(() => verifyWebhookSignature("t=1765280000,v1=abc", body, SECRET, 1765280000)).not.toThrow();
+    expect(verifyWebhookSignature("t=1765280000,v1=abc", body, SECRET, 1765280000)).toBe(false);
+  });
+
   it("rejects a signature outside the replay tolerance", () => {
     const body = JSON.stringify({ a: 1 });
     const header = signWebhook(body, SECRET, 1765280000);
@@ -65,15 +72,29 @@ describe("webhook secret rotation", () => {
     });
     expect(res.statusCode).toBe(201);
     token = (res.json() as { token: string }).token;
-
-    // The private org row only exists once settings were saved - create it so
-    // the secret has somewhere to live.
-    const row = await db.select({ org: users.org }).from(users).where(eq(users.email, email)).limit(1);
-    await db.insert(orgs).values({ slug: row[0]!.org, name: "Webhook Org" });
   });
 
   afterAll(async () => {
     await app.close();
+  });
+
+  it("creates a stored secret for an org that has no row yet", async () => {
+    // A fresh user's org row does not exist until its settings are saved; the secret still
+    // has to be stored, or every delivery would be signed with a different one.
+    const before = await db.select({ org: users.org }).from(users).where(eq(users.email, email)).limit(1);
+    expect(await db.select().from(orgs).where(eq(orgs.slug, before[0]!.org)).limit(1)).toHaveLength(0);
+
+    const first = await app.inject({
+      method: "POST",
+      url: "/api/keys/webhook-secret/reveal",
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(first.statusCode).toBe(200);
+    const s1 = (first.json() as { key: string }).key;
+    expect(s1.startsWith("whsec_")).toBe(true);
+
+    const stored = await db.select().from(orgs).where(eq(orgs.slug, before[0]!.org)).limit(1);
+    expect(stored[0]?.webhookSecret).toBe(s1);
   });
 
   it("reveals a whsec_ secret and returns the same one again", async () => {

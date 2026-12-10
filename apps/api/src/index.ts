@@ -52,7 +52,7 @@ setInterval(() => {
 
 // Threshold alerts and digests (Settings -> Notifications).
 const checkAlerts = async () => {
-  const all = await db.select({ id: users.id, email: users.email, preferences: users.preferences, timezone: users.timezone }).from(users);
+  const all = await db.select({ id: users.id, email: users.email, org: users.org, preferences: users.preferences, timezone: users.timezone }).from(users);
   for (const user of all) {
     await checkUserAlerts(user).catch((err) => server.log.error({ err, userId: user.id }, "alert check failed"));
     await checkUserDigests(user).catch((err) => server.log.error({ err, userId: user.id }, "digest failed"));

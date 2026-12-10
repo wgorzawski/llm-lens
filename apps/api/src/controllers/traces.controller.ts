@@ -86,8 +86,15 @@ async function ingest(request: FastifyRequest, reply: FastifyReply, result: Pars
   }
   const webhookUrl = prefs["outboundWebhookUrl"];
   if (typeof webhookUrl === "string" && webhookUrl && user) {
-    // The org secret signs the body so the receiver can verify it came from LLM Lens
-    const secret = await getOrCreateWebhookSecret(user.org);
+    // The org secret signs the body so the receiver can verify it came from LLM Lens.
+    // Delivery is best effort and the trace is already stored, so a failing lookup logs
+    // and still delivers unsigned rather than turning a saved trace into a 500.
+    let secret: string | undefined;
+    try {
+      secret = await getOrCreateWebhookSecret(user.org);
+    } catch (err) {
+      request.log.warn({ err }, "webhook secret lookup failed; delivering the webhook unsigned");
+    }
     fireWebhook(webhookUrl, trace, request.log, secret);
   }
   return reply.status(201).send(trace);

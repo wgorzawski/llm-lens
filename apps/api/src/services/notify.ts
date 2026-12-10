@@ -52,7 +52,11 @@ export function signWebhook(body: string, secret: string, unixSeconds = Math.flo
   return `t=${unixSeconds},v1=${mac}`;
 }
 
-/** Receiver side of {@link signWebhook}: constant-time check with a 5-minute replay window. */
+/**
+ * Receiver side of {@link signWebhook}: constant-time check with a 5-minute replay window.
+ * This is a reference implementation for receivers, kept beside the signer so the format and
+ * the snippets in guide/alerts.md cannot drift; the API itself only calls signWebhook.
+ */
 export function verifyWebhookSignature(
   header: string,
   body: string,
