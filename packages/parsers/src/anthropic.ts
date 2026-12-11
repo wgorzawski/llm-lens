@@ -142,8 +142,17 @@ function normalizeAssistantResponse(
   return message;
 }
 
-function attachmentLabel(source: { media_type?: string; data?: string }): string {
-  return "[" + (source.media_type ?? "attachment") + ", " + (source.data?.length ?? 0) + " base64 characters]";
+type Base64Source = { type: "base64"; media_type: string; data: string };
+
+function isBase64Source(value: unknown): value is Base64Source {
+  return typeof value === "object" && value !== null &&
+    "type" in value && value.type === "base64" &&
+    "media_type" in value && typeof value.media_type === "string" &&
+    "data" in value && typeof value.data === "string";
+}
+
+function attachmentLabel(source: Base64Source): string {
+  return "[" + source.media_type + ", " + source.data.length + " base64 characters]";
 }
 
 function normalizeContentBlock(block: AnthropicContentBlock): TraceContentBlock {
@@ -163,8 +172,8 @@ function normalizeContentBlock(block: AnthropicContentBlock): TraceContentBlock 
         content:
           typeof block.content === "string"
             ? block.content
-            : JSON.stringify(block.content, (_key, value) => {
-                if (value?.type === "base64" && typeof value.data === "string" && value.media_type) {
+            : JSON.stringify(block.content, (_key, value: unknown) => {
+                if (isBase64Source(value)) {
                   return attachmentLabel(value);
                 }
                 return value;
@@ -175,10 +184,10 @@ function normalizeContentBlock(block: AnthropicContentBlock): TraceContentBlock 
     }
 
     case "document":
-      return {
-        type: "text",
-        text: block.source?.type === "base64" ? attachmentLabel(block.source) : JSON.stringify(block),
-      };
+      if (isBase64Source(block.source)) return { type: "text", text: attachmentLabel(block.source) };
+      if (block.source?.type === "url") return { type: "text", text: block.source.url };
+      if (block.source?.type === "text") return { type: "text", text: block.source.data };
+      return { type: "text", text: "[document]" };
 
     case "image":
       return {

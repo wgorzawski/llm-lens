@@ -203,7 +203,6 @@ describe("parseAnthropicLog", () => {
     const result = parseAnthropicLog(null as unknown as AnthropicRawLog);
     expect(result.success).toBe(false);
   });
-});
 
 it("keeps PDF payloads out of message text", () => {
   const result = parseAnthropicLog({
@@ -233,4 +232,13 @@ it("keeps tool text while replacing inline image data", () => {
   expect(message).toContain("chart");
   expect(message).toContain("image/png, 8 base64 characters");
   expect(message).not.toContain("iVBORw==");
+});
+
+it("displays URL and text documents directly", () => {
+ const result = parseAnthropicLog({...baseLog,request:{...baseLog.request,messages:[{role:"user",content:[
+ {type:"document",source:{type:"url",url:"https://example.org/report.pdf"}},
+ {type:"document",source:{type:"text",media_type:"text/plain",data:"report"}}]}]}});
+ if(!result.success) throw new Error(result.error);
+ expect(result.trace.messages[0]?.content).toEqual([{type:"text",text:"https://example.org/report.pdf"},{type:"text",text:"report"}]);
+});
 });

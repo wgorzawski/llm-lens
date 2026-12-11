@@ -183,3 +183,7 @@ A provider with its own format also needs:
 4. Tests in `packages/parsers/src/__tests__/<provider>.test.ts`.
 
 See also [CONTRIBUTING.md](https://github.com/wgorzawski/llm-lens/blob/master/CONTRIBUTING.md).
+
+## Anthropic documents
+
+Messages show document URLs and plain text directly. Base64 documents and attachments in tool results display their media type and encoded length. The original data remains in the raw trace.
