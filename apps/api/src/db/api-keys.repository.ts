@@ -141,6 +141,11 @@ export async function deleteApiKey(id: string, userId: string): Promise<boolean>
   return (result.rowsAffected ?? 0) > 0;
 }
 
+/**
+ * The secret that signs an org's outbound webhooks, created on first use. This is the
+ * single lookup every sender uses (ingest, alerts, test notifications), so one user never
+ * gets signed and unsigned deliveries at the same time.
+ */
 export async function getOrCreateWebhookSecret(orgSlug: string): Promise<string> {
   const row = await client.execute({
     sql: `SELECT webhook_secret FROM orgs WHERE slug = ?`,
@@ -151,11 +156,20 @@ export async function getOrCreateWebhookSecret(orgSlug: string): Promise<string>
   return rotateWebhookSecret(orgSlug);
 }
 
+/** New secret for the org, stored in one statement so it also works before the org row exists */
 export async function rotateWebhookSecret(orgSlug: string): Promise<string> {
   const secret = `whsec_${randomBytes(20).toString("base64url")}`;
+  // A user's org row is only written once its settings are saved, so the upsert creates it
+  // here: a secret that is not stored would be regenerated per delivery and no receiver
+  // could verify any of them. The re-read returns the stored value when a request raced us.
   await client.execute({
-    sql: `UPDATE orgs SET webhook_secret = ? WHERE slug = ?`,
-    args: [secret, orgSlug],
+    sql: `INSERT INTO orgs (slug, name, webhook_secret) VALUES (?, ?, ?)
+          ON CONFLICT (slug) DO UPDATE SET webhook_secret = excluded.webhook_secret`,
+    args: [orgSlug, orgSlug, secret],
   });
-  return secret;
+  const row = await client.execute({
+    sql: `SELECT webhook_secret FROM orgs WHERE slug = ?`,
+    args: [orgSlug],
+  });
+  return (row.rows[0]?.["webhook_secret"] as string | null) ?? secret;
 }

@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { sendEmail } from "./email";
 import { safeFetch } from "./safe-fetch";
 
@@ -31,22 +32,55 @@ const SLACK_ICONS = {
   info: ":information_source:",
 } as const satisfies Record<Notification["severity"], string>;
 
-async function post(url: string, body: unknown): Promise<void> {
+async function post(url: string, body: string, headers: Record<string, string> = {}): Promise<void> {
   const res = await safeFetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    headers: { "Content-Type": "application/json", ...headers },
+    body,
   }, DELIVERY_TIMEOUT_MS);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }
 
+/**
+ * Signs a webhook body with the org's webhook secret, as
+ * `X-LLM-Lens-Signature: t=<unix seconds>,v1=<hex>` where `v1` is the
+ * HMAC-SHA256 of `<t>.<body>`. The timestamp is inside the signed payload so
+ * a captured header cannot be replayed for another time.
+ */
+export function signWebhook(body: string, secret: string, unixSeconds = Math.floor(Date.now() / 1000)): string {
+  const mac = createHmac("sha256", secret).update(`${unixSeconds}.${body}`).digest("hex");
+  return `t=${unixSeconds},v1=${mac}`;
+}
+
+/**
+ * Receiver side of {@link signWebhook}: constant-time check with a 5-minute replay window.
+ * This is a reference implementation for receivers, kept beside the signer so the format and
+ * the snippets in guide/alerts.md cannot drift; the API itself only calls signWebhook.
+ */
+export function verifyWebhookSignature(
+  header: string,
+  body: string,
+  secret: string,
+  nowSeconds = Math.floor(Date.now() / 1000),
+  toleranceSeconds = 300,
+): boolean {
+  const parts = new Map(header.split(",").map((p) => [p.slice(0, p.indexOf("=")), p.slice(p.indexOf("=") + 1)]));
+  const t = Number(parts.get("t"));
+  const v1 = parts.get("v1");
+  if (!Number.isFinite(t) || !v1) return false;
+  if (Math.abs(nowSeconds - t) > toleranceSeconds) return false;
+  const expected = createHmac("sha256", secret).update(`${t}.${body}`).digest();
+  const got = Buffer.from(v1, "hex");
+  return got.length === expected.length && timingSafeEqual(got, expected);
+}
+
 export async function sendSlack(url: string, n: Notification): Promise<void> {
   const icon = SLACK_ICONS[n.severity];
-  await post(url, { text: `${icon} *${n.title}*\n${n.text}${n.url ? `\n<${n.url}|Open LLM Lens>` : ""}` });
+  await post(url, JSON.stringify({ text: `${icon} *${n.title}*\n${n.text}${n.url ? `\n<${n.url}|Open LLM Lens>` : ""}` }));
 }
 
 export async function sendPagerDuty(routingKey: string, n: Notification, userId: string): Promise<void> {
-  await post("https://events.pagerduty.com/v2/enqueue", {
+  await post("https://events.pagerduty.com/v2/enqueue", JSON.stringify({
     routing_key: routingKey,
     event_action: "trigger",
     dedup_key: `llm-lens:${userId}:${n.kind}`,
@@ -57,11 +91,13 @@ export async function sendPagerDuty(routingKey: string, n: Notification, userId:
       custom_details: n.data ?? {},
     },
     ...(n.url ? { links: [{ href: n.url, text: "LLM Lens" }] } : {}),
-  });
+  }));
 }
 
-export async function sendWebhook(url: string, n: Notification): Promise<void> {
-  await post(url, { event: n.kind === "test" ? "notification.test" : "alert", alert: n });
+export async function sendWebhook(url: string, n: Notification, webhookSecret?: string): Promise<void> {
+  const body = JSON.stringify({ event: n.kind === "test" ? "notification.test" : "alert", alert: n });
+  const headers: Record<string, string> = webhookSecret ? { "X-LLM-Lens-Signature": signWebhook(body, webhookSecret) } : {};
+  await post(url, body, headers);
 }
 
 /**
@@ -72,7 +108,7 @@ export async function notify(
   user: { id: string; email: string },
   prefs: NotificationPrefs,
   n: Notification,
-  opts: { email?: boolean; pagerduty?: boolean } = { email: true, pagerduty: true }
+  opts: { email?: boolean; pagerduty?: boolean; webhookSecret?: string } = { email: true, pagerduty: true }
 ): Promise<{ sent: string[]; failed: Array<{ channel: string; error: string }> }> {
   const jobs: Array<[string, Promise<unknown>]> = [];
   if (opts.email !== false) {
@@ -82,7 +118,7 @@ export async function notify(
   }
   if (prefs.slackWebhookUrl) jobs.push(["slack", sendSlack(prefs.slackWebhookUrl, n)]);
   if (prefs.pagerdutyKey && opts.pagerduty !== false) jobs.push(["pagerduty", sendPagerDuty(prefs.pagerdutyKey, n, user.id)]);
-  if (prefs.outboundWebhookUrl) jobs.push(["webhook", sendWebhook(prefs.outboundWebhookUrl, n)]);
+  if (prefs.outboundWebhookUrl) jobs.push(["webhook", sendWebhook(prefs.outboundWebhookUrl, n, opts.webhookSecret)]);
 
   const results = await Promise.allSettled(jobs.map(([, job]) => job));
   const sent: string[] = [];

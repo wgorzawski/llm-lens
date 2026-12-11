@@ -4,6 +4,7 @@ import { BCRYPT_ROUNDS } from "../constants";
 import { deleteOtherSessions } from "../db/sessions.repository";
 import { validatePreferences } from "../services/preferences";
 import { sendSlack, sendPagerDuty, sendWebhook, type Notification, type NotificationPrefs } from "../services/notify";
+import { getOrCreateWebhookSecret } from "../db/api-keys.repository";
 import { emailEnabled, sendEmail } from "../services/email";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { UPLOADS_DIR, saveImageUpload, deleteUpload } from "../services/uploads";
@@ -276,7 +277,7 @@ export class UsersController {
     try {
       if (channel === "slack" && prefs.slackWebhookUrl) await sendSlack(prefs.slackWebhookUrl, n);
       else if (channel === "pagerduty" && prefs.pagerdutyKey) await sendPagerDuty(prefs.pagerdutyKey, n, user.id);
-      else if (channel === "webhook" && prefs.outboundWebhookUrl) await sendWebhook(prefs.outboundWebhookUrl, n);
+      else if (channel === "webhook" && prefs.outboundWebhookUrl) await sendWebhook(prefs.outboundWebhookUrl, n, await getOrCreateWebhookSecret(user.org));
       else if (channel === "email") {
         if (!emailEnabled()) return reply.status(400).send({ error: "E-mail is not configured on this server (SMTP_HOST)" });
         await sendEmail(user.email, "[LLM Lens] Test notification", n.text);

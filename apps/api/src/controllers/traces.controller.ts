@@ -19,7 +19,9 @@ import {
 } from "../db/repository";
 import { replayTrace } from "../services/replay";
 import { safeFetch } from "../services/safe-fetch";
+import { signWebhook } from "../services/notify";
 import { findUserById } from "../db/users.repository";
+import { getOrCreateWebhookSecret } from "../db/api-keys.repository";
 
 function userPreferences(user: { preferences: string } | null): Record<string, unknown> {
   try {
@@ -30,11 +32,15 @@ function userPreferences(user: { preferences: string } | null): Record<string, u
 }
 
 /** Delivery is best effort: a failing endpoint must not fail the ingest, so errors are only logged */
-function fireWebhook(url: string, trace: UnifiedTrace, log: FastifyBaseLogger): void {
+function fireWebhook(url: string, trace: UnifiedTrace, log: FastifyBaseLogger, webhookSecret?: string): void {
+  const body = JSON.stringify({ event: "trace.created", trace });
   safeFetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ event: "trace.created", trace }),
+    headers: {
+      "Content-Type": "application/json",
+      ...(webhookSecret ? { "X-LLM-Lens-Signature": signWebhook(body, webhookSecret) } : {}),
+    },
+    body,
   })
     .then((res) => res.body?.cancel())
     .catch((err: unknown) => log.warn({ err }, "outbound webhook delivery failed"));
@@ -50,7 +56,8 @@ async function ingest(request: FastifyRequest, reply: FastifyReply, result: Pars
   let trace: UnifiedTrace = result.trace;
   if (!trace.metadata.env && apiKeyEnv) trace = { ...trace, metadata: { ...trace.metadata, env: apiKeyEnv } };
 
-  const prefs = userPreferences(await findUserById(userId));
+  const user = await findUserById(userId);
+  const prefs = userPreferences(user);
   if (prefs["maskPII"] === true) {
     trace = {
       ...trace,
@@ -68,13 +75,28 @@ async function ingest(request: FastifyRequest, reply: FastifyReply, result: Pars
   try {
     await insertTrace(trace, userId);
   } catch (err) {
-    if (String((err as { message?: string })?.message ?? err).includes("UNIQUE")) {
+    // drizzle wraps driver errors, so the UNIQUE message can sit on .cause
+    const messages = [err, (err as { cause?: unknown })?.cause].map(
+      (e) => String((e as { message?: string })?.message ?? "")
+    );
+    if (messages.some((m) => m.includes("UNIQUE"))) {
       return reply.status(409).send({ error: "Trace could not be stored" });
     }
     throw err;
   }
   const webhookUrl = prefs["outboundWebhookUrl"];
-  if (typeof webhookUrl === "string" && webhookUrl) fireWebhook(webhookUrl, trace, request.log);
+  if (typeof webhookUrl === "string" && webhookUrl && user) {
+    // The org secret signs the body so the receiver can verify it came from LLM Lens.
+    // Delivery is best effort and the trace is already stored, so a failing lookup logs
+    // and still delivers unsigned rather than turning a saved trace into a 500.
+    let secret: string | undefined;
+    try {
+      secret = await getOrCreateWebhookSecret(user.org);
+    } catch (err) {
+      request.log.warn({ err }, "webhook secret lookup failed; delivering the webhook unsigned");
+    }
+    fireWebhook(webhookUrl, trace, request.log, secret);
+  }
   return reply.status(201).send(trace);
 }
 
