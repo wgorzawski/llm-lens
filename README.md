@@ -65,7 +65,7 @@ There are bigger LLM observability platforms (Langfuse, Helicone, LangSmith and 
 
 ## Features
 
-- **16 providers, one format** — OpenAI, Anthropic, Vercel AI SDK and every OpenAI-compatible API (Groq, Gemini, Mistral, DeepSeek, xAI, OpenRouter, Together, Fireworks, Perplexity, Cerebras, Ollama, LM Studio, Azure OpenAI) normalized to a single `UnifiedTrace` schema
+- **16 providers, one format** — OpenAI, Anthropic, Vercel AI SDK and every OpenAI-compatible API (Groq, Gemini, Mistral, DeepSeek, xAI, OpenRouter, Together, Fireworks, Perplexity, Cerebras, Ollama, LM Studio, Azure OpenAI) normalized to a single `UnifiedTrace` schema. Vercel AI SDK traces accept both SDK 4 and SDK 5 token counts for usage and cost.
 - **Errors, not just successes** — rate limits, 4xx/5xx and timeouts are recorded with status, provider error code and the failing request
 - **Names, tags, environments, sessions** — label calls by feature (`recipe.generate`), split production from staging, open a whole chat conversation at once; filter by any of them
 - **Cost tracking** — prices for common models including cached-token rates; dated aliases use the base model rate when no snapshot-specific price is listed. Use `PRICING_FILE` for custom prices
