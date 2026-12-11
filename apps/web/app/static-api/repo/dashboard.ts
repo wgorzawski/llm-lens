@@ -11,6 +11,8 @@ const PERCENT = 100;
 const P50 = 50;
 const P95 = 95;
 const P99 = 99;
+/** Compare-vs-prior deltas are clamped to this magnitude, like MAX_DELTA_PCT in apps/api/src/stats.ts */
+export const MAX_DELTA_PCT = 999;
 /** tokensK is rounded to one decimal: Math.round(tokens / 100) / 10 */
 const TOKENS_PER_TENTH_K = 100;
 const TENTHS_PER_K = 10;
@@ -36,10 +38,10 @@ export interface DashboardV2 {
     split: Array<Record<string, number>>;
   };
   kpis: {
-    spend: number; spendDelta: number; spendSpark: number[];
-    requests: number; requestsDelta: number; requestsSpark: number[];
-    p50: number; p50Delta: number;
-    p95: number; p95Delta: number; latencySpark: number[];
+    spend: number; spendDelta: number | null; spendSpark: number[];
+    requests: number; requestsDelta: number | null; requestsSpark: number[];
+    p50: number; p50Delta: number | null;
+    p95: number; p95Delta: number | null; latencySpark: number[];
     errorRate: number; errorSpark: number[];
     cacheHit: number; cacheSpark: number[];
   };
@@ -134,8 +136,15 @@ function aggregate(points: Point[]): { spend: number; requests: number; p50: num
   };
 }
 
-function delta(current: number, previous: number): number {
-  return previous === 0 ? 0 : ((current - previous) / previous) * PERCENT;
+/**
+ * Percentage change for the demo's dashboard KPIs. Mirrors `deltaPct` in
+ * apps/api/src/stats.ts: `null` when the prior period is empty (the UI shows
+ * "new" / an em dash) and the ratio clamped to +/-MAX_DELTA_PCT.
+ */
+export function delta(current: number, previous: number): number | null {
+  if (previous === 0) return null;
+  const pct = ((current - previous) / previous) * PERCENT;
+  return Math.max(-MAX_DELTA_PCT, Math.min(pct, MAX_DELTA_PCT));
 }
 
 function providerRows(points: Point[]): DashboardV2["providers"] {

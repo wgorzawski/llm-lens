@@ -30,7 +30,22 @@ function fmtTotalUsd(v: number) {
   if (v < 0.01) return "<$0.01";
   return v < 100 ? `$${v.toFixed(2)}` : `$${v.toFixed(0)}`;
 }
-function fmtDelta(d: number) { return `${d >= 0 ? "▲" : "▼"} ${Math.abs(d).toFixed(1)}%`; }
+/** The API clamps deltas at +/-999, so 999 is "at least this much": show it as >999% */
+const DELTA_CAP = 999;
+function fmtDelta(d: number | null, current: number): string {
+  // A null delta means the prior period had nothing to compare against (issue #131).
+  if (d == null) return current > 0 ? "▲ new" : "—";
+  const a = Math.abs(d);
+  return `${d >= 0 ? "▲" : "▼"} ${a >= DELTA_CAP ? ">999" : a.toFixed(1)}%`;
+}
+function deltaTone(d: number | null, downIsGood: boolean, current: number): string {
+  if (d == null) {
+    if (current <= 0) return "flat";
+    return downIsGood ? "neg" : "pos";
+  }
+  const good = downIsGood ? d <= 0 : d >= 0;
+  return good ? "pos" : "neg";
+}
 function provColor(id: string) {
   if (id === "vercel-ai") return "var(--provider-vercel)";
   return `var(--provider-${id}, var(--text-3))`;
@@ -279,7 +294,7 @@ function sparkPath(vals: number[], w = 62, h = 18): string {
             </div>
             <div class="kpi-val">{{ fmtSpend(stats.kpis.spend) }}</div>
             <div class="kpi-foot">
-              <span class="kpi-delta" :class="stats.kpis.spendDelta <= 0 ? 'pos' : 'neg'">{{ fmtDelta(stats.kpis.spendDelta) }}</span>
+              <span class="kpi-delta" :class="deltaTone(stats.kpis.spendDelta, true, stats.kpis.spend)">{{ fmtDelta(stats.kpis.spendDelta, stats.kpis.spend) }}</span>
               <span class="kpi-unit">vs prior period</span>
               <span class="kpi-spark">
                 <svg :width="62" :height="18" viewBox="0 0 62 18">
@@ -296,7 +311,7 @@ function sparkPath(vals: number[], w = 62, h = 18): string {
             </div>
             <div class="kpi-val">{{ fmtNum(stats.kpis.requests) }}</div>
             <div class="kpi-foot">
-              <span class="kpi-delta" :class="stats.kpis.requestsDelta >= 0 ? 'pos' : 'neg'">{{ fmtDelta(stats.kpis.requestsDelta) }}</span>
+              <span class="kpi-delta" :class="deltaTone(stats.kpis.requestsDelta, false, stats.kpis.requests)">{{ fmtDelta(stats.kpis.requestsDelta, stats.kpis.requests) }}</span>
               <span class="kpi-unit">vs prior period</span>
               <span class="kpi-spark">
                 <svg :width="62" :height="18" viewBox="0 0 62 18">
@@ -313,7 +328,7 @@ function sparkPath(vals: number[], w = 62, h = 18): string {
             </div>
             <div class="kpi-val">{{ fmtMs(stats.kpis.p50) }}</div>
             <div class="kpi-foot">
-              <span class="kpi-delta" :class="stats.kpis.p50Delta <= 0 ? 'pos' : 'neg'">{{ fmtDelta(stats.kpis.p50Delta) }}</span>
+              <span class="kpi-delta" :class="deltaTone(stats.kpis.p50Delta, true, stats.kpis.p50)">{{ fmtDelta(stats.kpis.p50Delta, stats.kpis.p50) }}</span>
               <span class="kpi-unit">median</span>
               <span class="kpi-spark">
                 <svg :width="62" :height="18" viewBox="0 0 62 18">
@@ -330,7 +345,7 @@ function sparkPath(vals: number[], w = 62, h = 18): string {
             </div>
             <div class="kpi-val">{{ fmtMs(stats.kpis.p95) }}</div>
             <div class="kpi-foot">
-              <span class="kpi-delta" :class="stats.kpis.p95Delta <= 0 ? 'pos' : 'neg'">{{ fmtDelta(stats.kpis.p95Delta) }}</span>
+              <span class="kpi-delta" :class="deltaTone(stats.kpis.p95Delta, true, stats.kpis.p95)">{{ fmtDelta(stats.kpis.p95Delta, stats.kpis.p95) }}</span>
               <span class="kpi-unit">p95</span>
             </div>
           </div>
