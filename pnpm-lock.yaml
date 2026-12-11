@@ -63,8 +63,8 @@ importers:
         specifier: 3.16.1
         version: 3.16.1(@types/node@26.6.11)(fastify@5.12.8)
       nodemailer:
-        specifier: 10.6.4
-        version: 10.6.4
+        specifier: 10.6.5
+        version: 10.6.5
       otplib:
         specifier: 12.0.1
         version: 12.0.1
@@ -5261,8 +5261,8 @@ packages:
     resolution: {integrity: sha512-uSMWN9/XtWzxaE0d9ZNHe00Hda6028AXH3WRjTsK71neiPCSeL5nGSD9MXTQX/6Qx0k7Op1AyyinmIUw9fBzrg==}
     engines: {node: '>=18'}
 
-  nodemailer@10.6.4:
-    resolution: {integrity: sha512-uyC6SAynzDI8ANWhtOHb0crABGYgcCGXDLaavYYIH/NqL8upzRfAL/SW8LXPPx93JVFAqKMV6TFTPTc1HfRvxQ==}
+  nodemailer@10.6.5:
+    resolution: {integrity: sha512-1ddDjFAIlMzUZv8U3Sfi8ajJetrJP1GBTDM2b6V6Kz9ootDcuuh/2hH5k59s3W27r6/egwAEU3i8ob9doNiE/g==}
     engines: {node: '>=20.0.0'}
 
   nopt@8.1.0:
@@ -12728,7 +12728,7 @@ snapshots:
 
   node-releases@2.0.66: {}
 
-  nodemailer@10.6.4: {}
+  nodemailer@10.6.5: {}
 
   nopt@8.1.0:
     dependencies:
