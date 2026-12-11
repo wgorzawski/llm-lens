@@ -10,8 +10,10 @@ export interface VercelAIRawLog {
   input: VercelAIInput;
   output: VercelAIOutput;
   usage?: {
-    promptTokens: number;
-    completionTokens: number;
+    promptTokens?: number;
+    inputTokens?: number;
+    completionTokens?: number;
+    outputTokens?: number;
     totalTokens: number;
   };
   metadata?: Record<string, unknown>;

@@ -277,3 +277,21 @@ describe("parseVercelAILog", () => {
     expect(result.success).toBe(false);
   });
 });
+
+it("charges SDK 5 token counts at the same rate as SDK 4", () => {
+  const legacy = parseVercelAILog(baseLog);
+  const current = parseVercelAILog({
+    ...baseLog,
+    usage: { inputTokens: 12, outputTokens: 8, totalTokens: 20 },
+  });
+  if (!legacy.success || !current.success) throw new Error("parse failed");
+  expect(current.trace.usage).toEqual(legacy.trace.usage);
+  expect(current.trace.metadata.costUsd).toBe(legacy.trace.metadata.costUsd);
+});
+
+it("uses zero for unavailable token counts", () => {
+  const result = parseVercelAILog({ ...baseLog, usage: { inputTokens: 4, totalTokens: 4 } });
+  if (!result.success) throw new Error(result.error);
+  expect(result.trace.usage).toEqual({ inputTokens: 4, outputTokens: 0 });
+  expect(Number.isFinite(result.trace.metadata.costUsd)).toBe(true);
+});
