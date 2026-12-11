@@ -100,14 +100,20 @@ describe("parseVercelAILog", () => {
   });
 
   it("maps finishReason length → max_tokens", () => {
-    const log: VercelAIRawLog = { ...baseLog, output: { ...baseLog.output, finishReason: "length" } };
+    const log: VercelAIRawLog = {
+      ...baseLog,
+      output: { ...baseLog.output, finishReason: "length" },
+    };
     const result = parseVercelAILog(log);
     if (!result.success) throw new Error(result.error);
     expect(result.trace.metadata.stopReason).toBe("max_tokens");
   });
 
   it("maps finishReason tool-calls → tool_use", () => {
-    const log: VercelAIRawLog = { ...baseLog, output: { ...baseLog.output, finishReason: "tool-calls" } };
+    const log: VercelAIRawLog = {
+      ...baseLog,
+      output: { ...baseLog.output, finishReason: "tool-calls" },
+    };
     const result = parseVercelAILog(log);
     if (!result.success) throw new Error(result.error);
     expect(result.trace.metadata.stopReason).toBe("tool_use");
@@ -206,7 +212,12 @@ describe("parseVercelAILog", () => {
           {
             role: "tool",
             content: [
-              { type: "tool-result", toolCallId: "tc1", toolName: "search", result: { answer: "42" } },
+              {
+                type: "tool-result",
+                toolCallId: "tc1",
+                toolName: "search",
+                result: { answer: "42" },
+              },
             ],
           },
         ],
@@ -233,7 +244,11 @@ describe("parseVercelAILog", () => {
           {
             role: "user",
             content: [
-              { type: "image", image: new URL("https://example.com/img.png"), mimeType: "image/png" },
+              {
+                type: "image",
+                image: new URL("https://example.com/img.png"),
+                mimeType: "image/png",
+              },
             ],
           },
         ],
@@ -243,7 +258,11 @@ describe("parseVercelAILog", () => {
     if (!result.success) throw new Error(result.error);
     const content = result.trace.messages[0].content;
     if (Array.isArray(content)) {
-      expect(content[0]).toEqual({ type: "image", mimeType: "image/png", data: "https://example.com/img.png" });
+      expect(content[0]).toEqual({
+        type: "image",
+        mimeType: "image/png",
+        data: "https://example.com/img.png",
+      });
     }
   });
 
@@ -252,7 +271,12 @@ describe("parseVercelAILog", () => {
       ...baseLog,
       output: {
         toolCalls: [
-          { type: "tool-call", toolCallId: "tc1", toolName: "get_weather", args: { city: "Warsaw" } },
+          {
+            type: "tool-call",
+            toolCallId: "tc1",
+            toolName: "get_weather",
+            args: { city: "Warsaw" },
+          },
         ],
         finishReason: "tool-calls",
       },
@@ -261,7 +285,11 @@ describe("parseVercelAILog", () => {
     if (!result.success) throw new Error(result.error);
     const assistant = result.trace.messages.at(-1)!;
     expect(assistant.toolCalls).toHaveLength(1);
-    expect(assistant.toolCalls![0]).toEqual({ id: "tc1", name: "get_weather", input: { city: "Warsaw" } });
+    expect(assistant.toolCalls![0]).toEqual({
+      id: "tc1",
+      name: "get_weather",
+      input: { city: "Warsaw" },
+    });
     const content = assistant.content;
     expect(Array.isArray(content)).toBe(true);
     if (Array.isArray(content)) {
@@ -276,22 +304,34 @@ describe("parseVercelAILog", () => {
     const result = parseVercelAILog(null as unknown as VercelAIRawLog);
     expect(result.success).toBe(false);
   });
-});
 
-it("charges SDK 5 token counts at the same rate as SDK 4", () => {
-  const legacy = parseVercelAILog(baseLog);
-  const current = parseVercelAILog({
-    ...baseLog,
-    usage: { inputTokens: 12, outputTokens: 8, totalTokens: 20 },
+  it("charges SDK 5 token counts at the same rate as SDK 4", () => {
+    const legacy = parseVercelAILog(baseLog);
+    const current = parseVercelAILog({
+      ...baseLog,
+      usage: { inputTokens: 12, outputTokens: 8, totalTokens: 20 },
+    });
+    if (!legacy.success || !current.success) throw new Error("parse failed");
+    expect(current.trace.usage).toEqual(legacy.trace.usage);
+    expect(current.trace.metadata.costUsd).toBe(legacy.trace.metadata.costUsd);
   });
-  if (!legacy.success || !current.success) throw new Error("parse failed");
-  expect(current.trace.usage).toEqual(legacy.trace.usage);
-  expect(current.trace.metadata.costUsd).toBe(legacy.trace.metadata.costUsd);
-});
 
-it("uses zero for unavailable token counts", () => {
-  const result = parseVercelAILog({ ...baseLog, usage: { inputTokens: 4, totalTokens: 4 } });
-  if (!result.success) throw new Error(result.error);
-  expect(result.trace.usage).toEqual({ inputTokens: 4, outputTokens: 0 });
-  expect(Number.isFinite(result.trace.metadata.costUsd)).toBe(true);
+  it("uses zero for unavailable token counts", () => {
+    const result = parseVercelAILog({ ...baseLog, usage: { inputTokens: 4, totalTokens: 4 } });
+    if (!result.success) throw new Error(result.error);
+    expect(result.trace.usage).toEqual({ inputTokens: 4, outputTokens: 0 });
+    expect(Number.isFinite(result.trace.metadata.costUsd)).toBe(true);
+  });
+
+  it("accepts a mix of SDK 4 and 5 without a total", () => {
+    const result = parseVercelAILog({ ...baseLog, usage: { inputTokens: 3, completionTokens: 7 } });
+    if (!result.success) throw new Error(result.error);
+    expect(result.trace.usage).toEqual({ inputTokens: 3, outputTokens: 7 });
+  });
+  it.each([-1, NaN, Infinity])("rejects invalid token count %s", (outputTokens) => {
+    expect(parseVercelAILog({ ...baseLog, usage: { outputTokens } })).toMatchObject({
+      success: false,
+      error: expect.stringContaining("Token counts"),
+    });
+  });
 });

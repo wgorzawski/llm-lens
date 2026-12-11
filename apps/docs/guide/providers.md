@@ -183,3 +183,7 @@ A provider with its own format also needs:
 4. Tests in `packages/parsers/src/__tests__/<provider>.test.ts`.
 
 See also [CONTRIBUTING.md](https://github.com/wgorzawski/llm-lens/blob/master/CONTRIBUTING.md).
+
+## Vercel AI SDK token usage
+
+The parser reads SDK 5 inputTokens and outputTokens, falling back to SDK 4 promptTokens and completionTokens for each missing field. Missing counts default to zero. Negative or non-finite counts produce a parse error.

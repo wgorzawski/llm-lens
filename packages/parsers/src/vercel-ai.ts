@@ -53,7 +53,11 @@ export function parseVercelAILog(raw: VercelAIRawLog): ParseResult {
 }
 
 function tokenCount(value?: number): number {
-  return value !== undefined && Number.isFinite(value) && value >= 0 ? value : 0;
+  if (value === undefined) return 0;
+  if (!Number.isFinite(value) || value < 0) {
+    throw new Error("Token counts must be finite, non-negative numbers");
+  }
+  return value;
 }
 
 function extractSystemFromMessages(messages?: VercelAIMessage[]): string | undefined {
@@ -132,7 +136,7 @@ function normalizeContentPart(part: VercelAIContentPart): TraceContentBlock {
 }
 
 function normalizeFinishReason(
-  reason: VercelAIRawLog["output"]["finishReason"]
+  reason: VercelAIRawLog["output"]["finishReason"],
 ): string | undefined {
   if (!reason) return undefined;
   const map: Record<string, string> = {
