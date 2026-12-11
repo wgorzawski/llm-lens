@@ -70,6 +70,13 @@ export interface RawError {
 
 let inFlight = 0;
 
+const TRACED = Symbol.for("llm-lens.traced");
+
+/** True when this function is already wrapped by llm-lens */
+export function isTraced(fn: unknown): boolean {
+  return typeof fn === "function" && (fn as unknown as Record<symbol, unknown>)[TRACED] === true;
+}
+
 /** Context for one call: static metadata merged with the per-call context. Never throws. */
 export function resolveContext(config: LLMLensConfig): TraceContext | undefined {
   let dynamic: TraceContext | undefined;
@@ -127,7 +134,7 @@ export function traceCreate(
   path: string,
   original: (params: unknown, options?: unknown) => Promise<unknown>
 ): (params: unknown, options?: unknown) => Promise<unknown> {
-  return (params, options) => {
+    const wrapped = (params: unknown, options?: unknown): Promise<unknown> => {
     if (shouldSkip(config, params)) return original(params, options);
 
     const metadata = resolveContext(config);
@@ -150,8 +157,11 @@ export function traceCreate(
       config.onError?.(err);
     }
 
-    return promise;
+        return promise;
   };
+
+  Object.defineProperty(wrapped, TRACED, { value: true });
+  return wrapped;
 }
 
 /** Sends one trace. Never throws and never blocks the caller. */
