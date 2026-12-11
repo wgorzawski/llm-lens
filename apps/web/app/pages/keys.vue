@@ -205,7 +205,9 @@ function fmtRelative(ts: number | null): { label: string; cls: string } {
 }
 
 onKeyStroke(["n", "N"], (e) => {
-  if (!createOpen.value && !editOpen.value && (e.target as HTMLElement).tagName !== "INPUT") openCreate();
+  // A modifier makes it a browser chord, and typing targets keep their keys (#102).
+  if (hasShortcutModifier(e) || isTypingTarget(e.target)) return;
+  if (!createOpen.value && !editOpen.value) openCreate();
 });
 </script>
 
