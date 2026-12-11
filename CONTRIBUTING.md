@@ -55,6 +55,7 @@ pnpm --filter @llm-lens/web dev   # http://localhost:3000
 pnpm typecheck
 pnpm --filter @llm-lens/parsers test
 pnpm --filter @llm-lens/instrument test
+pnpm --filter @llm-lens/api test
 ```
 
 The pre-commit hook runs ESLint on staged files and the typecheck. CI runs the same checks plus a build on every PR.

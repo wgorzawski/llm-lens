@@ -68,7 +68,11 @@ async function ingest(request: FastifyRequest, reply: FastifyReply, result: Pars
   try {
     await insertTrace(trace, userId);
   } catch (err) {
-    if (String((err as { message?: string })?.message ?? err).includes("UNIQUE")) {
+    // drizzle wraps driver errors, so the UNIQUE message can sit on .cause
+    const messages = [err, (err as { cause?: unknown })?.cause].map(
+      (e) => String((e as { message?: string })?.message ?? "")
+    );
+    if (messages.some((m) => m.includes("UNIQUE"))) {
       return reply.status(409).send({ error: "Trace could not be stored" });
     }
     throw err;
