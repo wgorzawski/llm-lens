@@ -42,10 +42,22 @@ export type AnthropicMessage = {
 
 export type AnthropicContentBlock =
   | { type: "text"; text: string }
-  | { type: "document"; source: { type: "base64"; media_type: string; data: string } | { type: "url"; url: string } | { type: "text"; data: string; media_type: "text/plain" }; title?: string }
+  | {
+      type: "document";
+      source:
+        | { type: "base64"; media_type: string; data: string }
+        | { type: "url"; url: string }
+        | { type: "text"; data: string; media_type: "text/plain" };
+      title?: string;
+    }
   | { type: "image"; source: AnthropicImageSource }
   | { type: "tool_use"; id: string; name: string; input: Record<string, unknown> }
-  | { type: "tool_result"; tool_use_id: string; content: string | AnthropicContentBlock[]; is_error?: boolean }
+  | {
+      type: "tool_result";
+      tool_use_id: string;
+      content: string | AnthropicContentBlock[];
+      is_error?: boolean;
+    }
   | { type: "text"; text: string; cache_control?: { type: "ephemeral" } };
 
 export interface AnthropicImageSource {
@@ -63,9 +75,7 @@ export interface AnthropicTool {
 }
 
 export type AnthropicToolChoice =
-  | { type: "auto" }
-  | { type: "any" }
-  | { type: "tool"; name: string };
+  { type: "auto" } | { type: "any" } | { type: "tool"; name: string };
 
 export interface AnthropicResponse {
   id: string;

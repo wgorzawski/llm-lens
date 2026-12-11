@@ -19,7 +19,7 @@ export function parseAnthropicLog(raw: AnthropicRawLog): ParseResult {
     const systemPrompt = extractSystemPrompt(request.system);
 
     const messages: TraceMessage[] = request.messages.map((msg) =>
-      normalizeMessage(msg.role, msg.content)
+      normalizeMessage(msg.role, msg.content),
     );
     const context = contextMetadata(raw.metadata);
 
@@ -57,9 +57,7 @@ export function parseAnthropicLog(raw: AnthropicRawLog): ParseResult {
 
     const trace: UnifiedTrace = {
       id: response.id,
-      timestamp: timestamp
-        ? new Date(timestamp).toISOString()
-        : new Date().toISOString(),
+      timestamp: timestamp ? new Date(timestamp).toISOString() : new Date().toISOString(),
       messages,
       usage: {
         inputTokens: response.usage.input_tokens,
@@ -79,7 +77,7 @@ export function parseAnthropicLog(raw: AnthropicRawLog): ParseResult {
             cacheReadTokens: response.usage.cache_read_input_tokens ?? 0,
             cacheWriteTokens: response.usage.cache_creation_input_tokens ?? 0,
           },
-          "anthropic"
+          "anthropic",
         ),
         stopReason,
         temperature: request.temperature,
@@ -99,9 +97,7 @@ export function parseAnthropicLog(raw: AnthropicRawLog): ParseResult {
   }
 }
 
-function extractSystemPrompt(
-  system: AnthropicRawLog["request"]["system"]
-): string | undefined {
+function extractSystemPrompt(system: AnthropicRawLog["request"]["system"]): string | undefined {
   if (!system) return undefined;
   if (typeof system === "string") return system;
   return system
@@ -112,7 +108,7 @@ function extractSystemPrompt(
 
 function normalizeMessage(
   role: "user" | "assistant",
-  content: string | AnthropicContentBlock[]
+  content: string | AnthropicContentBlock[],
 ): TraceMessage {
   if (typeof content === "string") {
     return { role, content };
@@ -120,9 +116,7 @@ function normalizeMessage(
   return { role, content: content.map(normalizeContentBlock) };
 }
 
-function normalizeAssistantResponse(
-  blocks: AnthropicContentBlock[]
-): TraceMessage {
+function normalizeAssistantResponse(blocks: AnthropicContentBlock[]): TraceMessage {
   const contentBlocks = blocks.map(normalizeContentBlock);
   const toolCalls: ToolCall[] = [];
 
@@ -145,10 +139,16 @@ function normalizeAssistantResponse(
 type Base64Source = { type: "base64"; media_type: string; data: string };
 
 function isBase64Source(value: unknown): value is Base64Source {
-  return typeof value === "object" && value !== null &&
-    "type" in value && value.type === "base64" &&
-    "media_type" in value && typeof value.media_type === "string" &&
-    "data" in value && typeof value.data === "string";
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "type" in value &&
+    value.type === "base64" &&
+    "media_type" in value &&
+    typeof value.media_type === "string" &&
+    "data" in value &&
+    typeof value.data === "string"
+  );
 }
 
 function attachmentLabel(source: Base64Source): string {
@@ -184,7 +184,8 @@ function normalizeContentBlock(block: AnthropicContentBlock): TraceContentBlock 
     }
 
     case "document":
-      if (isBase64Source(block.source)) return { type: "text", text: attachmentLabel(block.source) };
+      if (isBase64Source(block.source))
+        return { type: "text", text: attachmentLabel(block.source) };
       if (block.source?.type === "url") return { type: "text", text: block.source.url };
       if (block.source?.type === "text") return { type: "text", text: block.source.data };
       return { type: "text", text: "[document]" };
