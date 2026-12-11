@@ -85,6 +85,20 @@ export async function initDb(): Promise<void> {
   await client.execute(
     `CREATE INDEX IF NOT EXISTS idx_traces_user_name ON traces (user_id, json_extract(metadata, '$.name'))`
   );
+  // Expression indexes for the JSON fields the list queries filter and sort on (#118),
+  // written exactly as the queries express them so the planner can pick them up.
+  await client.execute(
+    `CREATE INDEX IF NOT EXISTS idx_traces_user_env ON traces (user_id, json_extract(metadata, '$.env'))`
+  );
+  await client.execute(
+    `CREATE INDEX IF NOT EXISTS idx_traces_user_session ON traces (user_id, json_extract(metadata, '$.sessionId'))`
+  );
+  await client.execute(
+    `CREATE INDEX IF NOT EXISTS idx_traces_user_duration ON traces (user_id, json_extract(metadata, '$.durationMs'))`
+  );
+  await client.execute(
+    `CREATE INDEX IF NOT EXISTS idx_traces_user_cost ON traces (user_id, json_extract(metadata, '$.costUsd'))`
+  );
   // WAL lets the dashboard read while traces are being written (and backups run)
   try { await client.execute(`PRAGMA journal_mode = WAL`); } catch { /* not supported */ }
   try { await client.execute(`PRAGMA busy_timeout = 5000`); } catch { /* not supported */ }
