@@ -92,3 +92,4 @@ E-mail is used for threshold alerts, digests and sign-in notifications. It is of
 | Variable | Default | Description |
 |---|---|---|
 | `ANALYTICS_PING_RATE_LIMIT_MAX` | `30` | Requests per minute allowed on the built-in analytics ping endpoint. |
+| `INGEST_RATE_LIMIT_PER_MIN` | `120` | Requests per minute allowed on the trace ingestion endpoints (`POST /api/traces/*`), keyed by API key, or by client IP for JWT callers. Exceeding it returns `429` with a `Retry-After` header; a missing or invalid value falls back to `120`. |

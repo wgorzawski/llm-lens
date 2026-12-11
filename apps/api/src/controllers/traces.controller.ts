@@ -20,6 +20,7 @@ import {
 import { replayTrace } from "../services/replay";
 import { safeFetch } from "../services/safe-fetch";
 import { findUserById } from "../db/users.repository";
+import { INGEST_RATE_LIMIT } from "../services/ingest-rate-limit";
 
 function userPreferences(user: { preferences: string } | null): Record<string, unknown> {
   try {
@@ -147,7 +148,7 @@ export class TracesController {
     return trace;
   }
 
-  @POST("/anthropic")
+  @POST("/anthropic", { config: { rateLimit: INGEST_RATE_LIMIT } })
   async ingestAnthropicLog(
     request: FastifyRequest<{ Body: AnthropicRawLog }>,
     reply: FastifyReply
@@ -155,7 +156,7 @@ export class TracesController {
     return ingest(request, reply, parseAnthropicLog(request.body));
   }
 
-  @POST("/openai")
+  @POST("/openai", { config: { rateLimit: INGEST_RATE_LIMIT } })
   async ingestOpenAILog(
     request: FastifyRequest<{ Body: OpenAIRawLog }>,
     reply: FastifyReply
@@ -168,7 +169,7 @@ export class TracesController {
    * Together, Fireworks, Perplexity, Cerebras, Ollama, Azure OpenAI) - same parser, recorded
    * under its own provider id.
    */
-  @POST("/:provider")
+  @POST("/:provider", { config: { rateLimit: INGEST_RATE_LIMIT } })
   async ingestOpenAICompatibleLog(
     request: FastifyRequest<{ Params: { provider: string }; Body: OpenAIRawLog }>,
     reply: FastifyReply
@@ -180,7 +181,7 @@ export class TracesController {
     return ingest(request, reply, parseOpenAILog(request.body, { provider }));
   }
 
-  @POST("/vercel-ai")
+  @POST("/vercel-ai", { config: { rateLimit: INGEST_RATE_LIMIT } })
   async ingestVercelAILog(
     request: FastifyRequest<{ Body: VercelAIRawLog }>,
     reply: FastifyReply
