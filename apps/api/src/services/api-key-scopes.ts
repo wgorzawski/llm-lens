@@ -1,6 +1,8 @@
 // What an API key (`llmlens_sk_...`) may call. Keys live in application configs and
 // CI secrets, so they only get the trace endpoints: "write" sends traces, "read" reads
-// them. Everything else (account, org, keys, deletes) needs a signed-in user.
+// them, "replay" re-runs one, and "delete" removes traces. Everything else (account,
+// org, keys) needs a signed-in user. The key's owner still passes the role checks
+// that guard those routes for signed-in users.
 
 const INGEST_ROUTES = new Set([
   "POST /api/traces/openai",
@@ -19,6 +21,10 @@ const READ_ROUTES = new Set([
 
 const EXPORT_ROUTES = new Set(["GET /api/export/traces", "GET /api/export/usage"]);
 
+const REPLAY_ROUTES = new Set(["POST /api/traces/:id/replay"]);
+
+const DELETE_ROUTES = new Set(["DELETE /api/traces/:id", "DELETE /api/traces"]);
+
 /** Returns an error message when the key may not call this route, null when it may */
 export function apiKeyRouteAllowed(method: string, routeUrl: string | undefined, scopes: string[]): string | null {
   const route = `${method} ${(routeUrl ?? "").replace(/\/$/, "")}`;
@@ -27,5 +33,7 @@ export function apiKeyRouteAllowed(method: string, routeUrl: string | undefined,
   if (EXPORT_ROUTES.has(route)) {
     return scopes.includes("export") || scopes.includes("read") ? null : "This API key has no export scope";
   }
+  if (REPLAY_ROUTES.has(route)) return scopes.includes("replay") ? null : "This API key has no replay scope";
+  if (DELETE_ROUTES.has(route)) return scopes.includes("delete") ? null : "This API key has no delete scope";
   return "API keys can only send and read traces - sign in to use this endpoint";
 }

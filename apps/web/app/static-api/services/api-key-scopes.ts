@@ -8,6 +8,8 @@ const INGEST_ROUTES: readonly string[] = [
 ];
 const READ_ROUTES: readonly string[] = ["GET /traces", "GET /traces/:id", "GET /traces/:id/notes", "GET /orgs/me/stats"];
 const EXPORT_ROUTES: readonly string[] = ["GET /export/traces", "GET /export/usage"];
+const REPLAY_ROUTES: readonly string[] = ["POST /traces/:id/replay"];
+const DELETE_ROUTES: readonly string[] = ["DELETE /traces/:id", "DELETE /traces"];
 
 /** Returns an error message when the key may not call this route, null when it may */
 export function apiKeyRouteAllowed(method: string, route: string, scopes: string[]): string | null {
@@ -17,5 +19,7 @@ export function apiKeyRouteAllowed(method: string, route: string, scopes: string
   if (EXPORT_ROUTES.includes(key)) {
     return scopes.includes("export") || scopes.includes("read") ? null : "This API key has no export scope";
   }
+  if (REPLAY_ROUTES.includes(key)) return scopes.includes("replay") ? null : "This API key has no replay scope";
+  if (DELETE_ROUTES.includes(key)) return scopes.includes("delete") ? null : "This API key has no delete scope";
   return "API keys can only send and read traces - sign in to use this endpoint";
 }

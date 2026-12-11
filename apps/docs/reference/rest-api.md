@@ -115,7 +115,7 @@ Returns the `UnifiedTrace`, always including `raw`. `404` if it does not exist o
 DELETE /api/traces/:id
 ```
 
-Returns `204`. Requires a signed-in user with the `admin` role or higher.
+Returns `204`. Requires a signed-in user with the `admin` role or higher. An API key needs the `delete` scope (and an owner with the `admin` role or higher).
 
 ```http
 DELETE /api/traces
@@ -152,7 +152,7 @@ POST /api/traces/:id/notes
 POST /api/traces/:id/replay
 ```
 
-Re-runs the stored trace against its provider from the server and stores the result as a new trace linked to the original (`replayOf`). Returns `201` with the new trace, or `422` with an error, for example when the provider's key is not configured on the server (see [Configuration](/self-hosting/configuration#replay)). Signed-in user, `member` or higher.
+Re-runs the stored trace against its provider from the server and stores the result as a new trace linked to the original (`replayOf`). Returns `201` with the new trace, or `422` with an error, for example when the provider's key is not configured on the server (see [Configuration](/self-hosting/configuration#replay)). Signed-in user, `member` or higher. An API key needs the `replay` scope (and an owner with the `member` role or higher).
 
 ## Filter values
 
