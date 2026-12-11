@@ -142,6 +142,10 @@ function normalizeAssistantResponse(
   return message;
 }
 
+function attachmentLabel(source: { media_type?: string; data?: string }): string {
+  return "[" + (source.media_type ?? "attachment") + ", " + (source.data?.length ?? 0) + " base64 characters]";
+}
+
 function normalizeContentBlock(block: AnthropicContentBlock): TraceContentBlock {
   switch (block.type) {
     case "text":
@@ -159,11 +163,22 @@ function normalizeContentBlock(block: AnthropicContentBlock): TraceContentBlock 
         content:
           typeof block.content === "string"
             ? block.content
-            : JSON.stringify(block.content),
+            : JSON.stringify(block.content, (_key, value) => {
+                if (value?.type === "base64" && typeof value.data === "string" && value.media_type) {
+                  return attachmentLabel(value);
+                }
+                return value;
+              }),
         isError: block.is_error,
       };
       return { type: "tool_result", toolResult };
     }
+
+    case "document":
+      return {
+        type: "text",
+        text: block.source?.type === "base64" ? attachmentLabel(block.source) : JSON.stringify(block),
+      };
 
     case "image":
       return {

@@ -204,3 +204,33 @@ describe("parseAnthropicLog", () => {
     expect(result.success).toBe(false);
   });
 });
+
+it("keeps PDF payloads out of message text", () => {
+  const result = parseAnthropicLog({
+    ...baseLog,
+    request: { ...baseLog.request, messages: [{ role: "user", content: [
+      { type: "document", source: { type: "base64", media_type: "application/pdf", data: "JVBERg==" } },
+    ] }] },
+  });
+  if (!result.success) throw new Error(result.error);
+  expect(result.trace.messages[0]?.content).toEqual([
+    { type: "text", text: "[application/pdf, 8 base64 characters]" },
+  ]);
+});
+
+it("keeps tool text while replacing inline image data", () => {
+  const result = parseAnthropicLog({
+    ...baseLog,
+    request: { ...baseLog.request, messages: [{ role: "user", content: [
+      { type: "tool_result", tool_use_id: "t1", content: [
+        { type: "text", text: "chart" },
+        { type: "image", source: { type: "base64", media_type: "image/png", data: "iVBORw==" } },
+      ] },
+    ] }] },
+  });
+  if (!result.success) throw new Error(result.error);
+  const message = JSON.stringify(result.trace.messages);
+  expect(message).toContain("chart");
+  expect(message).toContain("image/png, 8 base64 characters");
+  expect(message).not.toContain("iVBORw==");
+});
