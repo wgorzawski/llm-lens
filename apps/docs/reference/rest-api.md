@@ -1,7 +1,7 @@
 # REST API
 
-::: info OpenAPI spec planned
-This page is written by hand from the controllers. A generated OpenAPI spec is planned, see [issue #85](https://github.com/wgorzawski/llm-lens/issues/85).
+::: info OpenAPI spec
+A machine-readable OpenAPI 3 spec is served at [`/api/openapi.json`](/api/openapi.json) — point a client generator or an OpenAPI viewer at it. This page stays the human-readable reference; the spec covers the public trace endpoints and grows with the API.
 :::
 
 Base URL: `http://localhost:3001/api` (the API port, not the web app's). Request and response bodies are JSON. Errors have the shape `{ "error": "message" }`.
