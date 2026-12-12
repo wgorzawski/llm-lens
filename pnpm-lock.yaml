@@ -33,8 +33,8 @@ importers:
         specifier: 10.1.9
         version: 10.1.9
       '@fastify/oauth2':
-        specifier: 8.3.2
-        version: 8.3.2(supports-color@10.2.2)
+        specifier: 8.3.3
+        version: 8.3.3(supports-color@10.2.2)
       '@fastify/rate-limit':
         specifier: 11.3.0
         version: 11.3.0
@@ -1148,8 +1148,8 @@ packages:
   '@fastify/multipart@10.1.9':
     resolution: {integrity: sha512-zAQfAo9m9e6uENaPsYuNgcNptxn9DgQnASZXgNK9gQwJVP6IdV2rBGPLc6Y8SSAYWoWoCFhya5OajO8QD5fKOQ==}
 
-  '@fastify/oauth2@8.3.2':
-    resolution: {integrity: sha512-GJOd8HMJJ6/aa78PL+7MdRMIU6cAzQC0W97/lM9qDaYRXtt7xwNGgYbDV1SS4j7lLv6Gx/q09t24dp+RV9KO9w==}
+  '@fastify/oauth2@8.3.3':
+    resolution: {integrity: sha512-+bXJTkcaXwufK48e1brXHQy6IImH/dQxC8Qo7D05uwSoomOivSvhPKBsYXXJETvC7ZDp+GWZ3JQULIjLvT7wgw==}
 
   '@fastify/proxy-addr@5.1.0':
     resolution: {integrity: sha512-INS+6gh91cLUjB+PVHfu1UqcB76Sqtpyp7bnL+FYojhjygvOPA9ctiD/JDKsyD9Xgu4hUhCSJBPig/w7duNajw==}
@@ -7874,7 +7874,7 @@ snapshots:
       fastify-plugin: 6.0.1
       secure-json-parse: 4.1.0
 
-  '@fastify/oauth2@8.3.2(supports-color@10.2.2)':
+  '@fastify/oauth2@8.3.3(supports-color@10.2.2)':
     dependencies:
       '@fastify/cookie': 11.0.2
       fastify-plugin: 6.0.1
