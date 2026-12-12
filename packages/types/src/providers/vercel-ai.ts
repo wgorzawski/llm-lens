@@ -32,6 +32,14 @@ export type VercelAIMessage = {
 
 export type VercelAIContentPart =
   | { type: "text"; text: string }
+  | { type: "reasoning"; text: string }
+  | { type: "file"; mediaType: string; data: string | URL | Uint8Array | ArrayBuffer; filename?: string }
+  | {
+      type: "tool-result";
+      toolCallId: string;
+      toolName: string;
+      output: { type: "text" | "json" | "error-text" | "error-json" | "content"; value: unknown };
+    }
   | { type: "image"; image: string | URL; mimeType?: string }
   | { type: "tool-call"; toolCallId: string; toolName: string; args: Record<string, unknown> }
   | { type: "tool-result"; toolCallId: string; toolName: string; result: unknown; isError?: boolean };

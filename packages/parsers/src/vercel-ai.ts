@@ -101,6 +101,10 @@ function buildAssistantMessage(output: VercelAIRawLog["output"]): TraceMessage {
 
 function normalizeContentPart(part: VercelAIContentPart): TraceContentBlock {
   switch (part.type) {
+    case "file":
+      return { type: "text", text: "[file: " + part.mediaType + "]" };
+
+    case "reasoning":
     case "text":
       return { type: "text", text: part.text };
 
@@ -117,15 +121,24 @@ function normalizeContentPart(part: VercelAIContentPart): TraceContentBlock {
         toolCall: { id: part.toolCallId, name: part.toolName, input: part.args },
       };
 
-    case "tool-result":
+    case "tool-result": {
+      const output = "output" in part ? part.output : undefined;
+      const value = "result" in part ? part.result : output?.value;
+      const isError = "output" in part
+        ? output?.type === "error-text" || output?.type === "error-json"
+        : part.isError;
       return {
         type: "tool_result",
         toolResult: {
           toolCallId: part.toolCallId,
-          content: typeof part.result === "string" ? part.result : JSON.stringify(part.result),
-          isError: part.isError,
+          content: typeof value === "string" ? value : JSON.stringify(value) ?? "",
+          isError,
         },
       };
+    }
+
+    default:
+      return { type: "text", text: "[unsupported content]" };
   }
 }
 
