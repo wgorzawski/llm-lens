@@ -22,21 +22,19 @@ export function parseVercelAILog(raw: VercelAIRawLog): ParseResult {
     const assistantMessage = buildAssistantMessage(output);
     const messages = [...inputMessages, assistantMessage];
 
-    const usage = raw.usage ?? { promptTokens: 0, completionTokens: 0, totalTokens: 0 };
+    const inputTokens = tokenCount(raw.usage?.inputTokens ?? raw.usage?.promptTokens);
+    const outputTokens = tokenCount(raw.usage?.outputTokens ?? raw.usage?.completionTokens);
 
     const trace: UnifiedTrace = {
       id: raw.operationId ?? `vercel-${Date.now()}`,
       timestamp: timestamp ? new Date(timestamp).toISOString() : new Date().toISOString(),
       messages,
-      usage: {
-        inputTokens: usage.promptTokens,
-        outputTokens: usage.completionTokens,
-      },
+      usage: { inputTokens, outputTokens },
       metadata: {
         model: raw.model ?? "unknown",
         provider: "vercel-ai",
         durationMs,
-        costUsd: computeCost(raw.model ?? "", usage.promptTokens, usage.completionTokens),
+        costUsd: computeCost(raw.model ?? "", inputTokens, outputTokens),
         stopReason: normalizeFinishReason(output.finishReason),
         temperature: input.temperature,
         maxTokens: input.maxTokens,
@@ -52,6 +50,14 @@ export function parseVercelAILog(raw: VercelAIRawLog): ParseResult {
       error: err instanceof Error ? err.message : String(err),
     };
   }
+}
+
+function tokenCount(value?: number): number {
+  if (value === undefined) return 0;
+  if (!Number.isFinite(value) || value < 0) {
+    throw new Error("Token counts must be finite, non-negative numbers");
+  }
+  return value;
 }
 
 function extractSystemFromMessages(messages?: VercelAIMessage[]): string | undefined {
