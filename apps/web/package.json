@@ -30,7 +30,7 @@
     "@types/qrcode": "1.5.6",
     "eslint": "10.16.0",
     "nuxt-hydration": "0.6.4",
-    "typescript": "5.9.3",
+    "typescript": "7.0.2",
     "vitest": "3.2.7",
     "vue-tsc": "3.4.1"
   }
