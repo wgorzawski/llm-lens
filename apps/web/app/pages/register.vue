@@ -47,7 +47,7 @@ async function submit() {
   pending.value = true
   try {
     await register(email.value, password.value)
-    await navigateTo((route.query.redirect as string) || '/')
+    await navigateTo(safeRedirectPath(route.query.redirect))
     const toast = useToast()
     toast.clear()
     toast.success('Account created - welcome to LLM Lens')
