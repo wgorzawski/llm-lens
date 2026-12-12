@@ -136,7 +136,7 @@ function normalizeContentPart(part: VercelAIContentPart): TraceContentBlock {
 }
 
 function normalizeFinishReason(
-  reason: VercelAIRawLog["output"]["finishReason"],
+  reason: VercelAIRawLog["output"]["finishReason"]
 ): string | undefined {
   if (!reason) return undefined;
   const map: Record<string, string> = {
