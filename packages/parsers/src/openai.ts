@@ -70,21 +70,32 @@ export function parseOpenAILog(raw: OpenAIRawLog, options: ParseOpenAIOptions = 
 
     const assistantMessage = normalizeAssistantMessage(choice.message);
     messages.push(assistantMessage);
+    // With n > 1 the other choices are alternative completions; record them too
+    for (const extra of (response.choices ?? []).slice(1)) {
+      messages.push(normalizeAssistantMessage(extra.message));
+    }
 
-    const usage = response.usage ?? { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
+    // Some OpenAI-compatible providers omit usage or its counters
+    const u = response.usage ?? {};
+    const inputTokens = Number.isFinite(u.prompt_tokens) ? (u.prompt_tokens as number) : 0;
+    const outputTokens = Number.isFinite(u.completion_tokens) ? (u.completion_tokens as number) : 0;
+    const cachedTokens = Number.isFinite(u.prompt_tokens_details?.cached_tokens)
+      ? (u.prompt_tokens_details?.cached_tokens as number)
+      : 0;
     const model = response.model ?? request.model;
     const reasoning = choice.message.reasoning ?? choice.message.reasoning_content;
 
     const trace: UnifiedTrace = {
       id: response.id || `${provider}_${crypto.randomUUID()}`,
-      timestamp: timestamp
-        ? new Date(timestamp).toISOString()
-        : new Date(response.created * 1000).toISOString(),
+      // Some compatible providers omit both the raw timestamp and created
+      timestamp: new Date(
+        timestamp ?? (Number.isFinite(response.created) ? (response.created as number) * 1000 : Date.now()),
+      ).toISOString(),
       messages,
       usage: {
-        inputTokens: usage.prompt_tokens,
-        outputTokens: usage.completion_tokens,
-        cacheReadTokens: usage.prompt_tokens_details?.cached_tokens,
+        inputTokens,
+        outputTokens,
+        cacheReadTokens: u.prompt_tokens_details?.cached_tokens,
       },
       metadata: {
         model,
@@ -94,9 +105,9 @@ export function parseOpenAILog(raw: OpenAIRawLog, options: ParseOpenAIOptions = 
           model,
           {
             // prompt_tokens includes the cached ones, which are billed at the cache rate
-            inputTokens: usage.prompt_tokens - (usage.prompt_tokens_details?.cached_tokens ?? 0),
-            cacheReadTokens: usage.prompt_tokens_details?.cached_tokens ?? 0,
-            outputTokens: usage.completion_tokens,
+            inputTokens: inputTokens - cachedTokens,
+            cacheReadTokens: cachedTokens,
+            outputTokens,
           },
           provider
         ),
@@ -105,8 +116,8 @@ export function parseOpenAILog(raw: OpenAIRawLog, options: ParseOpenAIOptions = 
         maxTokens: request.max_tokens ?? request.max_completion_tokens,
         systemPrompt,
         ...(reasoning ? { reasoning } : {}),
-        ...(usage.completion_tokens_details?.reasoning_tokens
-          ? { reasoningTokens: usage.completion_tokens_details.reasoning_tokens }
+        ...(u.completion_tokens_details?.reasoning_tokens
+          ? { reasoningTokens: u.completion_tokens_details.reasoning_tokens }
           : {}),
         ...context,
       },
@@ -144,8 +155,9 @@ export function contextMetadata(ctx: TraceContext | undefined): Partial<TraceMet
 
 function extractSystemPrompt(messages: OpenAIMessage[]): string | undefined {
   const parts = messages
-    .filter((m): m is { role: "system" | "developer"; content: string } => m.role === "system" || m.role === "developer")
-    .map((m) => (typeof m.content === "string" ? m.content : JSON.stringify(m.content)));
+    .filter((m) => m.role === "system" || m.role === "developer")
+    .map((m) => contentText(m.content))
+    .filter((text) => text.trim().length > 0);
   return parts.length > 0 ? parts.join("\n") : undefined;
 }
 
@@ -167,7 +179,12 @@ function normalizeMessage(msg: OpenAIMessage): TraceMessage {
     }
 
     case "assistant":
-      return normalizeAssistantMessage({ content: contentText(msg.content), tool_calls: msg.tool_calls });
+      return normalizeAssistantMessage({
+        content: contentText(msg.content),
+        refusal: msg.refusal,
+        tool_calls: msg.tool_calls,
+        function_call: msg.function_call,
+      });
 
     case "tool": {
       return {
@@ -197,10 +214,19 @@ function contentText(content: unknown): string {
   return content == null ? "" : JSON.stringify(content);
 }
 
-function normalizeAssistantMessage(msg: { content: string | null; tool_calls?: OpenAIToolCall[] }): TraceMessage {
+function normalizeAssistantMessage(msg: {
+  content: string | null;
+  refusal?: string | null;
+  tool_calls?: OpenAIToolCall[];
+  function_call?: { name: string; arguments: string };
+}): TraceMessage {
   const toolCalls = (msg.tool_calls ?? []).map(normalizeToolCall);
+  // The legacy completions shape carried the call in a single function_call field
+  if (msg.function_call?.name) toolCalls.push(normalizeLegacyFunctionCall(msg.function_call));
   const blocks: TraceContentBlock[] = [];
   if (msg.content) blocks.push({ type: "text", text: msg.content });
+  // A refusal with content: null would otherwise render as an empty message
+  if (msg.refusal) blocks.push({ type: "text", text: msg.content ? `[refusal] ${msg.refusal}` : msg.refusal });
   for (const tc of toolCalls) blocks.push({ type: "tool_use", toolCall: tc });
 
   const message: TraceMessage = { role: "assistant", content: blocks };
@@ -208,7 +234,21 @@ function normalizeAssistantMessage(msg: { content: string | null; tool_calls?: O
   return message;
 }
 
+function normalizeLegacyFunctionCall(fc: { name: string; arguments: string }): ToolCall {
+  let input: Record<string, unknown>;
+  try {
+    input = JSON.parse(fc.arguments) as Record<string, unknown>;
+  } catch {
+    input = { _raw: fc.arguments };
+  }
+  return { id: `legacy_${fc.name}`, name: fc.name, input };
+}
+
 function normalizeToolCall(tc: OpenAIToolCall): ToolCall {
+  // Non-function tool call types (e.g. type: "custom") have no .function
+  if (!tc.function) {
+    return { id: tc.id, name: tc.type || "unknown", input: { _raw: tc } };
+  }
   let input: Record<string, unknown>;
   try {
     input = JSON.parse(tc.function.arguments) as Record<string, unknown>;

@@ -36,9 +36,17 @@ export interface OpenAIRequest {
 }
 
 export type OpenAIMessage =
-  | { role: "system" | "developer"; content: string }
+  | { role: "system" | "developer"; content: string | OpenAIContentPart[] }
   | { role: "user"; content: string | OpenAIContentPart[] }
-  | { role: "assistant"; content: string | null; tool_calls?: OpenAIToolCall[] }
+  | {
+      role: "assistant";
+      content: string | null;
+      tool_calls?: OpenAIToolCall[];
+      /** Legacy completions field, still sent by some providers */
+      function_call?: { name: string; arguments: string };
+      /** Populated when the model declines instead of answering */
+      refusal?: string | null;
+    }
   | { role: "tool"; tool_call_id: string; content: string };
 
 export type OpenAIContentPart =
@@ -47,8 +55,9 @@ export type OpenAIContentPart =
 
 export interface OpenAIToolCall {
   id: string;
-  type: "function";
-  function: { name: string; arguments: string };
+  /** "function" for the standard shape; providers also emit custom types */
+  type: string;
+  function?: { name: string; arguments: string };
 }
 
 export interface OpenAITool {
@@ -63,7 +72,8 @@ export interface OpenAITool {
 export interface OpenAIResponse {
   id: string;
   object: "chat.completion";
-  created: number;
+  /** Unix seconds - some OpenAI-compatible providers omit it */
+  created?: number;
   model: string;
   choices: Array<{
     index: number;
@@ -71,16 +81,21 @@ export interface OpenAIResponse {
       role: "assistant";
       content: string | null;
       tool_calls?: OpenAIToolCall[];
+      /** Legacy completions field, still sent by some providers */
+      function_call?: { name: string; arguments: string };
+      /** Populated when the model declines instead of answering */
+      refusal?: string | null;
       /** Reasoning trace returned by some providers (Groq gpt-oss, DeepSeek...) */
       reasoning?: string;
       reasoning_content?: string;
     };
     finish_reason: "stop" | "length" | "tool_calls" | "content_filter" | null;
   }>;
-  usage: {
-    prompt_tokens: number;
-    completion_tokens: number;
-    total_tokens: number;
+  /** Some OpenAI-compatible providers omit the usage object or its counters */
+  usage?: {
+    prompt_tokens?: number;
+    completion_tokens?: number;
+    total_tokens?: number;
     prompt_tokens_details?: { cached_tokens?: number };
     completion_tokens_details?: { reasoning_tokens?: number };
   };
