@@ -233,7 +233,7 @@ onKeyStroke(["n", "N"], (e) => {
         <div class="ak-search">
           <AppIcon name="search" :size="11" />
           <input v-model="query" placeholder="Filter by name, scope, environment…" >
-          <button v-if="query" class="ak-clear" @click="query = ''"><AppIcon name="x" :size="10" /></button>
+          <button v-if="query" class="ak-clear" aria-label="Clear search" @click="query = ''"><AppIcon name="x" :size="10" /></button>
         </div>
 
         <!-- env filter -->
@@ -307,10 +307,10 @@ onKeyStroke(["n", "N"], (e) => {
                   <span class="tail">{{ k.tail }}</span>
                 </code>
                 <div style="display:flex;gap:3px">
-                  <button class="icon-btn xs" :title="revealed.has(k.id) ? 'Hide' : 'Reveal'" @click="toggleReveal(k.id)">
+                  <button class="icon-btn xs" :title="revealed.has(k.id) ? 'Hide' : 'Reveal'" :aria-label="revealed.has(k.id) ? 'Hide key' : 'Reveal key'" @click="toggleReveal(k.id)">
                     <AppIcon :name="revealed.has(k.id) ? 'x' : 'eye'" :size="12" />
                   </button>
-                  <button class="icon-btn xs" title="Copy" @click="copyText(k.prefix + '•••' + k.tail)">
+                  <button class="icon-btn xs" title="Copy" aria-label="Copy key" @click="copyText(k.prefix + '•••' + k.tail)">
                     <AppIcon name="copy" :size="12" />
                   </button>
                 </div>
@@ -331,10 +331,10 @@ onKeyStroke(["n", "N"], (e) => {
               </div>
               <!-- Actions -->
               <div class="ak-cell" style="justify-content:flex-end;gap:4px">
-                <button class="icon-btn xs" title="Rotate token…" @click="openRotate(k)">
+                <button class="icon-btn xs" title="Rotate token…" aria-label="Rotate token" @click="openRotate(k)">
                   <AppIcon name="refresh" :size="12" />
                 </button>
-                <button class="icon-btn xs" title="More" @click="toggleMenu(k.id)">
+                <button class="icon-btn xs" title="More" aria-label="More actions" @click="toggleMenu(k.id)">
                   <AppIcon name="more" :size="12" />
                 </button>
               </div>
@@ -403,10 +403,10 @@ onKeyStroke(["n", "N"], (e) => {
               <span class="dots" style="color:var(--text-3)">Generating…</span>
             </template>
           </code>
-          <button class="icon-btn xs" :title="whRevealed ? 'Hide' : 'Reveal'" @click="onRevealWebhook">
+          <button class="icon-btn xs" :title="whRevealed ? 'Hide' : 'Reveal'" :aria-label="whRevealed ? 'Hide webhook secret' : 'Reveal webhook secret'" @click="onRevealWebhook">
             <AppIcon :name="whRevealed ? 'x' : 'eye'" :size="12" />
           </button>
-          <button class="icon-btn xs" title="Copy" @click="whFull ? copyText(whFull) : undefined">
+          <button class="icon-btn xs" title="Copy" aria-label="Copy webhook secret" @click="whFull ? copyText(whFull) : undefined">
             <AppIcon name="copy" :size="12" />
           </button>
         </div>
@@ -420,7 +420,7 @@ onKeyStroke(["n", "N"], (e) => {
           <div class="modal">
             <div class="modal-head">
               <div class="modal-title">{{ createResult ? "Key created" : "Create new API key" }}</div>
-              <button class="icon-btn" @click="closeCreate"><AppIcon name="x" :size="12" /></button>
+              <button class="icon-btn" aria-label="Close" @click="closeCreate"><AppIcon name="x" :size="12" /></button>
             </div>
 
             <!-- form -->
