@@ -100,20 +100,14 @@ describe("parseVercelAILog", () => {
   });
 
   it("maps finishReason length → max_tokens", () => {
-    const log: VercelAIRawLog = {
-      ...baseLog,
-      output: { ...baseLog.output, finishReason: "length" },
-    };
+    const log: VercelAIRawLog = { ...baseLog, output: { ...baseLog.output, finishReason: "length" } };
     const result = parseVercelAILog(log);
     if (!result.success) throw new Error(result.error);
     expect(result.trace.metadata.stopReason).toBe("max_tokens");
   });
 
   it("maps finishReason tool-calls → tool_use", () => {
-    const log: VercelAIRawLog = {
-      ...baseLog,
-      output: { ...baseLog.output, finishReason: "tool-calls" },
-    };
+    const log: VercelAIRawLog = { ...baseLog, output: { ...baseLog.output, finishReason: "tool-calls" } };
     const result = parseVercelAILog(log);
     if (!result.success) throw new Error(result.error);
     expect(result.trace.metadata.stopReason).toBe("tool_use");
@@ -212,12 +206,7 @@ describe("parseVercelAILog", () => {
           {
             role: "tool",
             content: [
-              {
-                type: "tool-result",
-                toolCallId: "tc1",
-                toolName: "search",
-                result: { answer: "42" },
-              },
+              { type: "tool-result", toolCallId: "tc1", toolName: "search", result: { answer: "42" } },
             ],
           },
         ],
@@ -244,11 +233,7 @@ describe("parseVercelAILog", () => {
           {
             role: "user",
             content: [
-              {
-                type: "image",
-                image: new URL("https://example.com/img.png"),
-                mimeType: "image/png",
-              },
+              { type: "image", image: new URL("https://example.com/img.png"), mimeType: "image/png" },
             ],
           },
         ],
@@ -258,11 +243,7 @@ describe("parseVercelAILog", () => {
     if (!result.success) throw new Error(result.error);
     const content = result.trace.messages[0].content;
     if (Array.isArray(content)) {
-      expect(content[0]).toEqual({
-        type: "image",
-        mimeType: "image/png",
-        data: "https://example.com/img.png",
-      });
+      expect(content[0]).toEqual({ type: "image", mimeType: "image/png", data: "https://example.com/img.png" });
     }
   });
 
@@ -271,12 +252,7 @@ describe("parseVercelAILog", () => {
       ...baseLog,
       output: {
         toolCalls: [
-          {
-            type: "tool-call",
-            toolCallId: "tc1",
-            toolName: "get_weather",
-            args: { city: "Warsaw" },
-          },
+          { type: "tool-call", toolCallId: "tc1", toolName: "get_weather", args: { city: "Warsaw" } },
         ],
         finishReason: "tool-calls",
       },
@@ -285,11 +261,7 @@ describe("parseVercelAILog", () => {
     if (!result.success) throw new Error(result.error);
     const assistant = result.trace.messages.at(-1)!;
     expect(assistant.toolCalls).toHaveLength(1);
-    expect(assistant.toolCalls![0]).toEqual({
-      id: "tc1",
-      name: "get_weather",
-      input: { city: "Warsaw" },
-    });
+    expect(assistant.toolCalls![0]).toEqual({ id: "tc1", name: "get_weather", input: { city: "Warsaw" } });
     const content = assistant.content;
     expect(Array.isArray(content)).toBe(true);
     if (Array.isArray(content)) {
