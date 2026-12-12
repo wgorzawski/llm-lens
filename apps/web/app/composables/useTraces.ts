@@ -59,11 +59,21 @@ export function useTraces(opts?: {
     return res.deletedCount;
   }
 
+  /**
+   * Refetches after `removed` traces were deleted, clamping the offset so a
+   * fully deleted last page does not leave an empty view (#101).
+   */
+  async function refetchAfterDelete(removed: number): Promise<void> {
+    const remaining = Math.max(0, page.value.total - removed);
+    const lastPageOffset = Math.floor(remaining / page.value.limit) * page.value.limit;
+    await fetchTraces(Math.min(page.value.offset, lastPageOffset));
+  }
+
   async function setStarred(id: string, starred: boolean): Promise<UnifiedTrace> {
     return apiFetch<UnifiedTrace>(`/traces/${id}`, { method: "PATCH", body: { starred } });
   }
 
-  return { page, pending, error, fetchTraces, deleteOne, deleteMany, setStarred };
+  return { page, pending, error, fetchTraces, deleteOne, deleteMany, setStarred, refetchAfterDelete };
 }
 
 export interface TraceFacets {
