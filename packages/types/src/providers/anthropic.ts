@@ -52,12 +52,7 @@ export type AnthropicContentBlock =
     }
   | { type: "image"; source: AnthropicImageSource }
   | { type: "tool_use"; id: string; name: string; input: Record<string, unknown> }
-  | {
-      type: "tool_result";
-      tool_use_id: string;
-      content: string | AnthropicContentBlock[];
-      is_error?: boolean;
-    }
+  | { type: "tool_result"; tool_use_id: string; content: string | AnthropicContentBlock[]; is_error?: boolean }
   | { type: "text"; text: string; cache_control?: { type: "ephemeral" } };
 
 export interface AnthropicImageSource {
@@ -75,7 +70,9 @@ export interface AnthropicTool {
 }
 
 export type AnthropicToolChoice =
-  { type: "auto" } | { type: "any" } | { type: "tool"; name: string };
+  | { type: "auto" }
+  | { type: "any" }
+  | { type: "tool"; name: string };
 
 export interface AnthropicResponse {
   id: string;

@@ -169,12 +169,7 @@ describe("parseAnthropicLog", () => {
           {
             role: "assistant",
             content: [
-              {
-                type: "tool_use",
-                id: "toolu_01",
-                name: "get_weather",
-                input: { location: "Warsaw" },
-              },
+              { type: "tool_use", id: "toolu_01", name: "get_weather", input: { location: "Warsaw" } },
             ],
           },
           {

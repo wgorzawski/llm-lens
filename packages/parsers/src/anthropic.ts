@@ -19,7 +19,7 @@ export function parseAnthropicLog(raw: AnthropicRawLog): ParseResult {
     const systemPrompt = extractSystemPrompt(request.system);
 
     const messages: TraceMessage[] = request.messages.map((msg) =>
-      normalizeMessage(msg.role, msg.content),
+      normalizeMessage(msg.role, msg.content)
     );
     const context = contextMetadata(raw.metadata);
 
@@ -57,7 +57,9 @@ export function parseAnthropicLog(raw: AnthropicRawLog): ParseResult {
 
     const trace: UnifiedTrace = {
       id: response.id,
-      timestamp: timestamp ? new Date(timestamp).toISOString() : new Date().toISOString(),
+      timestamp: timestamp
+        ? new Date(timestamp).toISOString()
+        : new Date().toISOString(),
       messages,
       usage: {
         inputTokens: response.usage.input_tokens,
@@ -77,7 +79,7 @@ export function parseAnthropicLog(raw: AnthropicRawLog): ParseResult {
             cacheReadTokens: response.usage.cache_read_input_tokens ?? 0,
             cacheWriteTokens: response.usage.cache_creation_input_tokens ?? 0,
           },
-          "anthropic",
+          "anthropic"
         ),
         stopReason,
         temperature: request.temperature,
@@ -97,7 +99,9 @@ export function parseAnthropicLog(raw: AnthropicRawLog): ParseResult {
   }
 }
 
-function extractSystemPrompt(system: AnthropicRawLog["request"]["system"]): string | undefined {
+function extractSystemPrompt(
+  system: AnthropicRawLog["request"]["system"]
+): string | undefined {
   if (!system) return undefined;
   if (typeof system === "string") return system;
   return system
@@ -108,7 +112,7 @@ function extractSystemPrompt(system: AnthropicRawLog["request"]["system"]): stri
 
 function normalizeMessage(
   role: "user" | "assistant",
-  content: string | AnthropicContentBlock[],
+  content: string | AnthropicContentBlock[]
 ): TraceMessage {
   if (typeof content === "string") {
     return { role, content };
@@ -116,7 +120,9 @@ function normalizeMessage(
   return { role, content: content.map(normalizeContentBlock) };
 }
 
-function normalizeAssistantResponse(blocks: AnthropicContentBlock[]): TraceMessage {
+function normalizeAssistantResponse(
+  blocks: AnthropicContentBlock[]
+): TraceMessage {
   const contentBlocks = blocks.map(normalizeContentBlock);
   const toolCalls: ToolCall[] = [];
 
