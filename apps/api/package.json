@@ -16,7 +16,7 @@
     "@fastify/multipart": "10.1.9",
     "@fastify/oauth2": "8.3.2",
     "@fastify/rate-limit": "11.3.0",
-    "@fastify/static": "9.3.0",
+    "@fastify/static": "11.0.0",
     "@libsql/client": "0.18.0",
     "@llm-lens/parsers": "workspace:*",
     "@llm-lens/types": "workspace:*",
