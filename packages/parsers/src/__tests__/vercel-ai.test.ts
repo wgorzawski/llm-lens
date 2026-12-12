@@ -276,4 +276,41 @@ describe("parseVercelAILog", () => {
     const result = parseVercelAILog(null as unknown as VercelAIRawLog);
     expect(result.success).toBe(false);
   });
+
+  it("keeps reasoning and summarizes file parts without copying the payload", () => {
+    const result = parseVercelAILog({
+      ...baseLog,
+      input: {
+        messages: [
+          { role: "user", content: [{ type: "file", data: "JVBERg==", mediaType: "application/pdf" }] },
+          { role: "assistant", content: [{ type: "reasoning", text: "Count twice" }] },
+        ],
+      },
+    });
+    if (!result.success) throw new Error(result.error);
+    expect(result.trace.messages[0].content).toEqual([{ type: "text", text: "[file: application/pdf]" }]);
+    expect(result.trace.messages[1].content).toEqual([{ type: "text", text: "Count twice" }]);
+  });
+
+  it("reads SDK 5 tool output and marks error results", () => {
+    const result = parseVercelAILog({
+      ...baseLog,
+      input: {
+        messages: [{
+          role: "tool",
+          content: [{
+            type: "tool-result",
+            toolName: "search",
+            toolCallId: "tc1",
+            output: { type: "error-text", value: "Timed out" },
+          }],
+        }],
+      },
+    });
+    if (!result.success) throw new Error(result.error);
+    expect(result.trace.messages[0].content).toEqual([{
+      type: "tool_result",
+      toolResult: { toolCallId: "tc1", content: "Timed out", isError: true },
+    }]);
+  });
 });
