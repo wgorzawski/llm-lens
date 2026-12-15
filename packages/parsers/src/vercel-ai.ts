@@ -102,7 +102,7 @@ function buildAssistantMessage(output: VercelAIRawLog["output"]): TraceMessage {
 function normalizeContentPart(part: VercelAIContentPart): TraceContentBlock {
   switch (part.type) {
     case "file":
-      return { type: "text", text: "[file: " + part.mediaType + "]" };
+      return { type: "text", text: part.mediaType ? `[file: ${part.mediaType}]` : "[file]" };
 
     case "reasoning":
     case "text":

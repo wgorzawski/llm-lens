@@ -33,7 +33,7 @@ export type VercelAIMessage = {
 export type VercelAIContentPart =
   | { type: "text"; text: string }
   | { type: "reasoning"; text: string }
-  | { type: "file"; mediaType: string; data: string | URL | Uint8Array | ArrayBuffer; filename?: string }
+  | { type: "file"; mediaType?: string; data: string; filename?: string }
   | {
       type: "tool-result";
       toolCallId: string;

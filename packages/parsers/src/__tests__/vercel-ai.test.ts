@@ -313,4 +313,38 @@ describe("parseVercelAILog", () => {
       toolResult: { toolCallId: "tc1", content: "Timed out", isError: true },
     }]);
   });
+  it("uses a neutral label for file parts without a media type", () => {
+    const result = parseVercelAILog({
+      ...baseLog,
+      input: { messages: [{ role: "user", content: [{ type: "file", data: "YWJj" }] }] },
+    } as unknown as VercelAIRawLog);
+    if (!result.success) throw new Error(result.error);
+    expect(result.trace.messages[0].content).toEqual([{ type: "text", text: "[file]" }]);
+  });
+
+  it("handles unknown content parts", () => {
+    const result = parseVercelAILog({
+      ...baseLog,
+      input: { messages: [{ role: "user", content: [{ type: "future-part", value: 1 }] }] },
+    } as unknown as VercelAIRawLog);
+    if (!result.success) throw new Error(result.error);
+    expect(result.trace.messages[0].content).toEqual([{ type: "text", text: "[unsupported content]" }]);
+  });
+
+  it.each([
+    ["text", "ok", "ok"],
+    ["json", { answer: 42 }, '{"answer":42}'],
+  ] as const)("handles successful SDK 5 %s tool output", (type, value, content) => {
+    const result = parseVercelAILog({
+      ...baseLog,
+      input: { messages: [{ role: "tool", content: [{
+        type: "tool-result", toolCallId: "tc1", toolName: "search", output: { type, value },
+      }] }] },
+    });
+    if (!result.success) throw new Error(result.error);
+    expect(result.trace.messages[0].content).toEqual([{
+      type: "tool_result", toolResult: { toolCallId: "tc1", content, isError: false },
+    }]);
+  });
+
 });
