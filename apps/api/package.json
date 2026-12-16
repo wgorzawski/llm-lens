@@ -13,8 +13,8 @@
   "dependencies": {
     "@fastify/cors": "11.4.3",
     "@fastify/jwt": "10.2.9",
-    "@fastify/multipart": "10.1.9",
-    "@fastify/oauth2": "8.3.2",
+    "@fastify/multipart": "10.1.10",
+    "@fastify/oauth2": "8.3.3",
     "@fastify/rate-limit": "11.3.0",
     "@fastify/static": "9.3.0",
     "@libsql/client": "0.18.0",
@@ -22,22 +22,22 @@
     "@llm-lens/types": "workspace:*",
     "bcryptjs": "3.0.3",
     "drizzle-orm": "0.45.4",
-    "fastify": "5.12.8",
+    "fastify": "5.12.9",
     "fastify-decorators": "3.16.1",
-    "nodemailer": "10.6.5",
+    "nodemailer": "10.6.6",
     "otplib": "12.0.1",
     "qrcode": "1.5.4",
     "reflect-metadata": "0.2.2"
   },
   "devDependencies": {
-    "@swc/core": "1.16.22",
+    "@swc/core": "1.16.30",
     "@types/bcryptjs": "3.0.0",
     "@types/nodemailer": "8.0.2",
     "@types/qrcode": "1.5.6",
-    "eslint": "10.16.0",
+    "eslint": "10.17.0",
     "tsup": "9.0.0",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.74.0"
+    "typescript-eslint": "8.75.0"
   }
 }

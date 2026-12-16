@@ -260,7 +260,7 @@ describe("parseAnthropicLog", () => {
     expect(message).not.toContain("iVBORw==");
   });
 
-  it("displays URL and text documents directly", () => {
+  it("labels document URLs and limits long text previews", () => {
     const result = parseAnthropicLog({
       ...baseLog,
       request: {
@@ -269,10 +269,10 @@ describe("parseAnthropicLog", () => {
           {
             role: "user",
             content: [
-              { type: "document", source: { type: "url", url: "https://example.org/report.pdf" } },
+              { type: "document", title: "Report", source: { type: "url", url: "https://example.org/report.pdf" } },
               {
                 type: "document",
-                source: { type: "text", media_type: "text/plain", data: "report" },
+                source: { type: "text", media_type: "text/plain", data: "x".repeat(201) },
               },
             ],
           },
@@ -281,8 +281,17 @@ describe("parseAnthropicLog", () => {
     });
     if (!result.success) throw new Error(result.error);
     expect(result.trace.messages[0]?.content).toEqual([
-      { type: "text", text: "https://example.org/report.pdf" },
-      { type: "text", text: "report" },
+      { type: "text", text: "[document: Report] https://example.org/report.pdf" },
+      { type: "text", text: `[document] ${"x".repeat(200)}…` },
     ]);
+  });
+
+  it("keeps a document label if its source is missing", () => {
+    const result = parseAnthropicLog({
+      ...baseLog,
+      request: { ...baseLog.request, messages: [{ role: "user", content: [{ type: "document" }] }] },
+    } as unknown as AnthropicRawLog);
+    if (!result.success) throw new Error(result.error);
+    expect(result.trace.messages[0]?.content).toEqual([{ type: "text", text: "[document]" }]);
   });
 });

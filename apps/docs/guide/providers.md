@@ -186,4 +186,4 @@ See also [CONTRIBUTING.md](https://github.com/wgorzawski/llm-lens/blob/master/CO
 
 ## Anthropic documents
 
-Messages show document URLs and plain text directly. Base64 documents and attachments in tool results display their media type and encoded length. The original data remains in the raw trace.
+Messages label documents by title when supplied, show document URLs and preview the first 200 characters of plain text. Base64 documents and attachments in tool results display their media type and encoded length. The original data remains in the raw trace.
