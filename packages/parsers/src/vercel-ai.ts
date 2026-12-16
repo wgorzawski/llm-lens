@@ -124,9 +124,9 @@ function normalizeContentPart(part: VercelAIContentPart): TraceContentBlock {
     case "tool-result": {
       const output = "output" in part ? part.output : undefined;
       const value = "result" in part ? part.result : output?.value;
-      const isError = "output" in part
-        ? output?.type === "error-text" || output?.type === "error-json"
-        : part.isError;
+      const isError = "result" in part
+        ? part.isError
+        : output?.type === "error-text" || output?.type === "error-json";
       return {
         type: "tool_result",
         toolResult: {

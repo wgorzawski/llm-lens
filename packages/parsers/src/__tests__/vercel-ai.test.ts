@@ -313,6 +313,7 @@ describe("parseVercelAILog", () => {
       toolResult: { toolCallId: "tc1", content: "Timed out", isError: true },
     }]);
   });
+
   it("uses a neutral label for file parts without a media type", () => {
     const result = parseVercelAILog({
       ...baseLog,
@@ -333,6 +334,7 @@ describe("parseVercelAILog", () => {
 
   it.each([
     ["text", "ok", "ok"],
+    ["content", [{ type: "text", text: "found" }], '[{"type":"text","text":"found"}]'],
     ["json", { answer: 42 }, '{"answer":42}'],
   ] as const)("handles successful SDK 5 %s tool output", (type, value, content) => {
     const result = parseVercelAILog({
@@ -347,4 +349,18 @@ describe("parseVercelAILog", () => {
     }]);
   });
 
+  it("uses the legacy result and its error flag together in mixed logs", () => {
+    const result = parseVercelAILog({
+      ...baseLog,
+      input: { messages: [{ role: "tool", content: [{
+        type: "tool-result", toolCallId: "tc1", toolName: "search",
+        result: "legacy success", isError: false,
+        output: { type: "error-text", value: "new error" },
+      }] }] },
+    });
+    if (!result.success) throw new Error(result.error);
+    expect(result.trace.messages[0].content).toEqual([{
+      type: "tool_result", toolResult: { toolCallId: "tc1", content: "legacy success", isError: false },
+    }]);
+  });
 });

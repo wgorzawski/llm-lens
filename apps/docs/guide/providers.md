@@ -29,10 +29,6 @@ The base URL is what you point the OpenAI SDK at (see [Instrumentation](/guide/i
 
 Every OpenAI-compatible provider shares one parser and is recorded under its own provider id. The Vercel AI SDK has its own format, see below.
 
-## Vercel AI SDK message parts
-
-The trace shows reasoning as text and files by media type. Tool results accept both SDK 4 `result` and SDK 5 `output` fields. Error outputs are marked as failed tool calls.
-
 ## How cost is computed
 
 Prices are USD per 1M tokens. Cost is computed when a trace is ingested and stored in the trace's metadata, so a changed price list applies to traces ingested after the change.
@@ -169,6 +165,8 @@ Telemetry from the AI SDK's `experimental_telemetry`:
 ```
 
 `operationId` becomes the trace id.
+
+The trace shows reasoning as text and files by media type. Tool results accept both SDK 4 `result` and SDK 5 `output` fields. Error outputs are marked as failed tool calls. When both fields are present, the SDK 4 result and its error flag take precedence.
 
 ## Add a new provider
 
