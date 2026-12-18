@@ -19,6 +19,7 @@ const anthropic = instrumentAnthropic(new Anthropic(), config);
 
 - Traces are sent in the background (fire-and-forget). Your code never waits for LLM Lens and never sees its errors.
 - Failed calls (rate limits, 4xx/5xx, timeouts) are recorded too.
+- A self-hosted instance that answers `429 Too Many Requests` (see `INGEST_RATE_LIMIT_PER_MIN`) is reported through `onError` with the HTTP status in the message; the SDK does not retry on its own.
 - Optional PII masking, per-call names, tags, environments and sessions.
 - Works with Groq, Gemini, Mistral, DeepSeek, xAI, OpenRouter, Ollama and other OpenAI-compatible APIs.
 
