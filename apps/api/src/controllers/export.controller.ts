@@ -1,6 +1,7 @@
 import { Controller, GET } from "fastify-decorators";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { createGzip } from "node:zlib";
 import { iterateAllTraces, usageByDay } from "../db/repository";
 
@@ -17,11 +18,19 @@ export class ExportController {
         }
       })()
     );
+    const gzip = createGzip();
+
+    // pipeline propagates a DB error mid-export to every stream and the
+    // callback. A plain pipe() leaves the source error unhandled, which
+    // crashes the process (#103).
+    void pipeline(lines, gzip, (err) => {
+      if (err) request.log.error({ err }, "export stream failed");
+    });
 
     reply.header("Content-Type", "application/jsonl");
     reply.header("Content-Encoding", "gzip");
     reply.header("Content-Disposition", "attachment; filename=\"traces.jsonl.gz\"");
-    return reply.send(lines.pipe(createGzip()));
+    return reply.send(gzip);
   }
 
   @GET("/usage")
