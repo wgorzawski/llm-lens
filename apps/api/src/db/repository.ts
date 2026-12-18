@@ -26,6 +26,9 @@ export interface ListOptions {
   name?: string;
   env?: string;
   sessionId?: string;
+  /** The trace must carry every one of these tags (#121) */
+  tags?: string[];
+  endUserId?: string;
   /** The raw provider log is big (it repeats the whole prompt) and list views don't need it */
   includeRaw?: boolean;
   userId: string;
@@ -141,6 +144,13 @@ export async function listTraces(opts: ListOptions): Promise<ListResult> {
     opts.name ? sql`json_extract(${traces.metadata}, '$.name') = ${opts.name}` : undefined,
     opts.env ? sql`json_extract(${traces.metadata}, '$.env') = ${opts.env}` : undefined,
     opts.sessionId ? sql`json_extract(${traces.metadata}, '$.sessionId') = ${opts.sessionId}` : undefined,
+    // AND semantics: a trace matches when it carries every requested tag (#121)
+    ...(opts.tags?.length
+      ? opts.tags.map(
+          (tag) => sql`EXISTS (SELECT 1 FROM json_each(${traces.metadata}, '$.tags') WHERE json_each.value = ${tag})`
+        )
+      : []),
+    opts.endUserId ? sql`json_extract(${traces.metadata}, '$.endUserId') = ${opts.endUserId}` : undefined,
   );
 
   const [rows, [{ value: total }]] = await Promise.all([

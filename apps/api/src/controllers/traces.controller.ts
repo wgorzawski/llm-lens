@@ -101,6 +101,9 @@ export class TracesController {
         name?: string;
         env?: string;
         sessionId?: string;
+        /** repeated ?tag=a&tag=b - a trace must carry every one (#121) */
+        tag?: string | string[];
+        endUserId?: string;
         include?: string;
       };
     }>
@@ -127,8 +130,18 @@ export class TracesController {
     const name = request.query.name || undefined;
     const env = request.query.env || undefined;
     const sessionId = request.query.sessionId || undefined;
+    // ?tag=a&tag=b (repeated or comma-separated) - a trace must carry every tag (#121)
+    let rawTagList: string[];
+    if (Array.isArray(request.query.tag)) rawTagList = request.query.tag;
+    else if (request.query.tag) rawTagList = [request.query.tag];
+    else rawTagList = [];
+    const tags = rawTagList
+      .flatMap((t) => t.split(","))
+      .map((t) => t.trim())
+      .filter(Boolean);
+    const endUserId = request.query.endUserId || undefined;
     const includeRaw = request.query.include === "raw";
-    return listTraces({ limit, offset, provider, model, status, latency, from, to, q, sort, name, env, sessionId, includeRaw, userId });
+    return listTraces({ limit, offset, provider, model, status, latency, from, to, q, sort, name, env, sessionId, tags, endUserId, includeRaw, userId });
   }
 
   /** Distinct trace names, environments and models - for filter dropdowns */
