@@ -49,7 +49,7 @@ onMounted(() => {
 const settledQuery = refDebounced(searchQuery, SEARCH_DEBOUNCE_MS);
 const debouncedQuery = computed(() => settledQuery.value.trim());
 
-const { page, pending, error, fetchTraces, deleteOne, deleteMany, setStarred } = useTraces({
+const { page, pending, error, fetchTraces, deleteOne, deleteMany, setStarred, refetchAfterDelete } = useTraces({
   get provider() { return filterProvider.value === "all" ? undefined : filterProvider.value; },
   get model() { return filterModel.value === "all" ? undefined : filterModel.value; },
   get status() { return filterStatus.value === "all" ? undefined : filterStatus.value; },
@@ -132,7 +132,7 @@ const toast = useToast();
 
 async function onRowMenuSelect(t: UnifiedTrace, action: string) {
   if (action === "delete") {
-    try { await deleteOne(t.id); await fetchTraces(page.value.offset); toast.success("Trace deleted"); }
+    try { await deleteOne(t.id); await refetchAfterDelete(1); toast.success("Trace deleted"); }
     catch (err) { toast.error(err); }
   } else if (action === "star") {
     try { await setStarred(t.id, !t.starred); await fetchTraces(page.value.offset); toast.success(t.starred ? "Removed from starred" : "Added to starred"); }
@@ -147,7 +147,7 @@ async function deleteSelected() {
   try {
     await deleteMany([...selected.value]);
     selected.value = new Set();
-    await fetchTraces(0);
+    await refetchAfterDelete(count);
     toast.success(`${count} ${count === 1 ? "trace" : "traces"} deleted`);
   } catch (err) {
     toast.error(err);
