@@ -14,6 +14,9 @@ export function fmtMs(v: number | null | undefined): string {
 
 export function fmtUsd(v: number | null | undefined): string {
   if (v == null) return "—";
+  // Zero is a real value, not a too-small one: "<$0.0001" read as "almost,
+  // but not quite, free" for a trace that cost nothing (#102).
+  if (v === 0) return "$0.00";
   if (v < 0.0001) return "<$0.0001";
   if (v < 0.01) return "$" + v.toFixed(4);
   if (v < 1) return "$" + v.toFixed(3);
