@@ -266,7 +266,7 @@ function downloadJson() {
                 ]"
                 @select="onMenuSelect"
               >
-                <button class="btn" title="More" :disabled="deleting"><AppIcon name="more" :size="12" /></button>
+                <button class="btn" title="More" aria-label="More actions" :disabled="deleting"><AppIcon name="more" :size="12" /></button>
               </ActionMenu>
             </div>
           </div>

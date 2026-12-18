@@ -256,7 +256,7 @@ v-for="c in candidates" :key="c.id"
       </div>
 
       <!-- swap -->
-      <button class="swap-btn" title="Swap A / B" @click="swapAB">
+      <button class="swap-btn" title="Swap A / B" aria-label="Swap A and B" @click="swapAB">
         <AppIcon name="diff" :size="13" />
       </button>
 
