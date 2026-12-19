@@ -1,5 +1,5 @@
 import type OpenAI from "openai";
-import { traceCreate, type LLMLensConfig } from "./core.js";
+import { isTraced, traceCreate, type LLMLensConfig } from "./core.js";
 
 export type { LLMLensConfig } from "./core.js";
 
@@ -14,6 +14,9 @@ export type { LLMLensConfig } from "./core.js";
  */
 export function instrumentOpenAI<T extends OpenAI>(client: T, config: LLMLensConfig): T {
   const completions = client.chat.completions;
+  if (isTraced(completions.create)) return client; // already instrumented
+
+  
   const original = completions.create.bind(completions) as (params: unknown, options?: unknown) => Promise<unknown>;
   const path = config.provider ?? "openai";
 
