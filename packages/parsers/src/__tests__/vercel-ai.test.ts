@@ -276,4 +276,91 @@ describe("parseVercelAILog", () => {
     const result = parseVercelAILog(null as unknown as VercelAIRawLog);
     expect(result.success).toBe(false);
   });
+
+  it("keeps reasoning and summarizes file parts without copying the payload", () => {
+    const result = parseVercelAILog({
+      ...baseLog,
+      input: {
+        messages: [
+          { role: "user", content: [{ type: "file", data: "JVBERg==", mediaType: "application/pdf" }] },
+          { role: "assistant", content: [{ type: "reasoning", text: "Count twice" }] },
+        ],
+      },
+    });
+    if (!result.success) throw new Error(result.error);
+    expect(result.trace.messages[0].content).toEqual([{ type: "text", text: "[file: application/pdf]" }]);
+    expect(result.trace.messages[1].content).toEqual([{ type: "text", text: "Count twice" }]);
+  });
+
+  it("reads SDK 5 tool output and marks error results", () => {
+    const result = parseVercelAILog({
+      ...baseLog,
+      input: {
+        messages: [{
+          role: "tool",
+          content: [{
+            type: "tool-result",
+            toolName: "search",
+            toolCallId: "tc1",
+            output: { type: "error-text", value: "Timed out" },
+          }],
+        }],
+      },
+    });
+    if (!result.success) throw new Error(result.error);
+    expect(result.trace.messages[0].content).toEqual([{
+      type: "tool_result",
+      toolResult: { toolCallId: "tc1", content: "Timed out", isError: true },
+    }]);
+  });
+
+  it("uses a neutral label for file parts without a media type", () => {
+    const result = parseVercelAILog({
+      ...baseLog,
+      input: { messages: [{ role: "user", content: [{ type: "file", data: "YWJj" }] }] },
+    } as unknown as VercelAIRawLog);
+    if (!result.success) throw new Error(result.error);
+    expect(result.trace.messages[0].content).toEqual([{ type: "text", text: "[file]" }]);
+  });
+
+  it("handles unknown content parts", () => {
+    const result = parseVercelAILog({
+      ...baseLog,
+      input: { messages: [{ role: "user", content: [{ type: "future-part", value: 1 }] }] },
+    } as unknown as VercelAIRawLog);
+    if (!result.success) throw new Error(result.error);
+    expect(result.trace.messages[0].content).toEqual([{ type: "text", text: "[unsupported content]" }]);
+  });
+
+  it.each([
+    ["text", "ok", "ok"],
+    ["content", [{ type: "text", text: "found" }], '[{"type":"text","text":"found"}]'],
+    ["json", { answer: 42 }, '{"answer":42}'],
+  ] as const)("handles successful SDK 5 %s tool output", (type, value, content) => {
+    const result = parseVercelAILog({
+      ...baseLog,
+      input: { messages: [{ role: "tool", content: [{
+        type: "tool-result", toolCallId: "tc1", toolName: "search", output: { type, value },
+      }] }] },
+    });
+    if (!result.success) throw new Error(result.error);
+    expect(result.trace.messages[0].content).toEqual([{
+      type: "tool_result", toolResult: { toolCallId: "tc1", content, isError: false },
+    }]);
+  });
+
+  it("uses the legacy result and its error flag together in mixed logs", () => {
+    const result = parseVercelAILog({
+      ...baseLog,
+      input: { messages: [{ role: "tool", content: [{
+        type: "tool-result", toolCallId: "tc1", toolName: "search",
+        result: "legacy success", isError: false,
+        output: { type: "error-text", value: "new error" },
+      }] }] },
+    });
+    if (!result.success) throw new Error(result.error);
+    expect(result.trace.messages[0].content).toEqual([{
+      type: "tool_result", toolResult: { toolCallId: "tc1", content: "legacy success", isError: false },
+    }]);
+  });
 });
