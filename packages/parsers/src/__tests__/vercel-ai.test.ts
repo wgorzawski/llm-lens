@@ -276,4 +276,34 @@ describe("parseVercelAILog", () => {
     const result = parseVercelAILog(null as unknown as VercelAIRawLog);
     expect(result.success).toBe(false);
   });
+
+  it("charges SDK 5 token counts at the same rate as SDK 4", () => {
+    const legacy = parseVercelAILog(baseLog);
+    const current = parseVercelAILog({
+      ...baseLog,
+      usage: { inputTokens: 12, outputTokens: 8, totalTokens: 20 },
+    });
+    if (!legacy.success || !current.success) throw new Error("parse failed");
+    expect(current.trace.usage).toEqual(legacy.trace.usage);
+    expect(current.trace.metadata.costUsd).toBe(legacy.trace.metadata.costUsd);
+  });
+
+  it("uses zero for unavailable token counts", () => {
+    const result = parseVercelAILog({ ...baseLog, usage: { inputTokens: 4, totalTokens: 4 } });
+    if (!result.success) throw new Error(result.error);
+    expect(result.trace.usage).toEqual({ inputTokens: 4, outputTokens: 0 });
+    expect(Number.isFinite(result.trace.metadata.costUsd)).toBe(true);
+  });
+
+  it("accepts a mix of SDK 4 and 5 without a total", () => {
+    const result = parseVercelAILog({ ...baseLog, usage: { inputTokens: 3, completionTokens: 7 } });
+    if (!result.success) throw new Error(result.error);
+    expect(result.trace.usage).toEqual({ inputTokens: 3, outputTokens: 7 });
+  });
+  it.each([-1, NaN, Infinity])("rejects invalid token count %s", (outputTokens) => {
+    expect(parseVercelAILog({ ...baseLog, usage: { outputTokens } })).toMatchObject({
+      success: false,
+      error: expect.stringContaining("Token counts"),
+    });
+  });
 });
