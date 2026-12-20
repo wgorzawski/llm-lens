@@ -300,6 +300,7 @@ describe("parseVercelAILog", () => {
     if (!result.success) throw new Error(result.error);
     expect(result.trace.usage).toEqual({ inputTokens: 3, outputTokens: 7 });
   });
+
   it.each([-1, NaN, Infinity])("rejects invalid token count %s", (outputTokens) => {
     expect(parseVercelAILog({ ...baseLog, usage: { outputTokens } })).toMatchObject({
       success: false,
