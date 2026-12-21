@@ -12,7 +12,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "1.20.0",
     "@llm-lens/instrument": "workspace:*",
-    "openai": "7.77.0",
+    "openai": "7.79.0",
     "vue": "3.5.47"
   },
   "devDependencies": {
