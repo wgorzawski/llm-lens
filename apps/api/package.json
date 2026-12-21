@@ -22,7 +22,7 @@
     "@llm-lens/types": "workspace:*",
     "bcryptjs": "3.0.3",
     "drizzle-orm": "0.45.4",
-    "fastify": "5.12.9",
+    "fastify": "5.12.10",
     "fastify-decorators": "3.16.1",
     "nodemailer": "10.6.7",
     "otplib": "12.0.1",
