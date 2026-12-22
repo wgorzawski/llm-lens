@@ -11,7 +11,7 @@
     "test:static-demo": "playwright test -c playwright.static-demo.config.ts"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@types/node": "26.6.11",
     "typescript": "5.9.3"
   }
