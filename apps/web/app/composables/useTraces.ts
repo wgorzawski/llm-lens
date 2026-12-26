@@ -19,6 +19,9 @@ export function useTraces(opts?: {
   name?: string;
   env?: string;
   sessionId?: string;
+  /** comma-separated tags - a trace must carry every one (#121) */
+  tag?: string;
+  endUserId?: string;
   limit?: number;
 }) {
   const { apiFetch } = useApiFetch();
@@ -42,6 +45,8 @@ export function useTraces(opts?: {
     if (opts?.name) params.set("name", opts.name);
     if (opts?.env) params.set("env", opts.env);
     if (opts?.sessionId) params.set("sessionId", opts.sessionId);
+    if (opts?.tag) params.set("tag", opts.tag);
+    if (opts?.endUserId) params.set("endUserId", opts.endUserId);
 
     const result = await run(() => apiFetch<TracesPage>(`/traces?${params}`));
     if (result) page.value = result;
