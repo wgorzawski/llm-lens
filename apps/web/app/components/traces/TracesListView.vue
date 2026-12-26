@@ -27,7 +27,8 @@ watch(() => props.traces, () => { focusedIndex.value = -1; });
 
 function onKeydown(e: KeyboardEvent) {
   if (!vimNav.value || props.pending || props.traces.length === 0) return;
-  if ((e.target as HTMLElement).tagName === "INPUT" || (e.target as HTMLElement).tagName === "TEXTAREA") return;
+  // A modifier makes it a browser chord, and typing targets keep their keys (#102).
+  if (hasShortcutModifier(e) || isTypingTarget(e.target)) return;
   if (e.key === "j") {
     e.preventDefault();
     focusedIndex.value = Math.min(focusedIndex.value + 1, props.traces.length - 1);
