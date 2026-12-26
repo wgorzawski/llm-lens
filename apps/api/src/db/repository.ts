@@ -1,4 +1,4 @@
-import { eq, gte, lte, desc, count, and, inArray, sql, getTableColumns } from "drizzle-orm";
+import { eq, gte, lte, desc, count, and, inArray, sql, getTableColumns, type SQL } from "drizzle-orm";
 import { db, traces, traceNotes, client } from "./index";
 import { visibleUserIds, userIdIn } from "./scope";
 import { HOUR_MS, bucketLabel, rangeConfig } from "./time-buckets";
@@ -35,12 +35,13 @@ function ftsEscape(q: string): string {
   return `"${q.replace(/"/g, '""')}"*`;
 }
 
-function sortOrder(sort: TraceSort | undefined) {
+function sortOrder(sort: TraceSort | undefined): SQL[] {
+  // id breaks ties, so equal keys keep a stable page-to-page order (#103).
   switch (sort) {
-    case "latency": return desc(sql`json_extract(${traces.metadata}, '$.durationMs')`);
-    case "cost": return desc(sql`json_extract(${traces.metadata}, '$.costUsd')`);
-    case "tokens": return desc(sql`json_extract(${traces.usage}, '$.inputTokens') + json_extract(${traces.usage}, '$.outputTokens')`);
-    default: return desc(traces.timestamp);
+    case "latency": return [desc(sql`json_extract(${traces.metadata}, '$.durationMs')`), desc(traces.id)];
+    case "cost": return [desc(sql`json_extract(${traces.metadata}, '$.costUsd')`), desc(traces.id)];
+    case "tokens": return [desc(sql`json_extract(${traces.usage}, '$.inputTokens') + json_extract(${traces.usage}, '$.outputTokens')`), desc(traces.id)];
+    default: return [desc(traces.timestamp), desc(traces.id)];
   }
 }
 
@@ -118,17 +119,26 @@ export async function listTraces(opts: ListOptions): Promise<ListResult> {
   const limit = Math.min(Math.max(opts.limit ?? 50, 1), 500);
   const offset = opts.offset ?? 0;
 
+  const scopeIds = await visibleUserIds(opts.userId);
+
   let matchingIds: string[] | undefined;
   if (opts.q) {
+    // Join with traces so the user scope applies before the cap - on a shared
+    // instance, other users' matches could otherwise crowd out the caller's -
+    // and order by rank so the cap keeps the best matches (#103).
+    const placeholders = scopeIds.map(() => "?").join(", ");
     const ftsRows = await client.execute({
-      sql: `SELECT id FROM traces_fts WHERE traces_fts MATCH ? LIMIT ${FTS_MATCH_LIMIT}`,
-      args: [ftsEscape(opts.q)],
+      sql: `SELECT traces_fts.id
+            FROM traces_fts
+            JOIN traces ON traces.id = traces_fts.id
+            WHERE traces_fts MATCH ? AND traces.user_id IN (${placeholders})
+            ORDER BY rank
+            LIMIT ${FTS_MATCH_LIMIT}`,
+      args: [ftsEscape(opts.q), ...scopeIds],
     });
     matchingIds = ftsRows.rows.map((r) => r["id"] as string);
     if (matchingIds.length === 0) return { traces: [], total: 0, limit, offset };
   }
-
-  const scopeIds = await visibleUserIds(opts.userId);
   const where = and(
     inArray(traces.userId, scopeIds),
     opts.provider ? eq(traces.provider, opts.provider) : undefined,
@@ -145,8 +155,8 @@ export async function listTraces(opts: ListOptions): Promise<ListResult> {
 
   const [rows, [{ value: total }]] = await Promise.all([
     opts.includeRaw
-      ? db.select().from(traces).where(where).orderBy(sortOrder(opts.sort)).limit(limit).offset(offset)
-      : db.select({ ...listColumns, raw: sql<string | null>`NULL` }).from(traces).where(where).orderBy(sortOrder(opts.sort)).limit(limit).offset(offset),
+      ? db.select().from(traces).where(where).orderBy(...sortOrder(opts.sort)).limit(limit).offset(offset)
+      : db.select({ ...listColumns, raw: sql<string | null>`NULL` }).from(traces).where(where).orderBy(...sortOrder(opts.sort)).limit(limit).offset(offset),
     db.select({ value: count() }).from(traces).where(where),
   ]);
 
@@ -262,19 +272,28 @@ export async function deleteTracesOfUsersTx(tx: DbTx, userIds: string[]): Promis
 export async function* iterateAllTraces(userId: string): AsyncGenerator<UnifiedTrace> {
   const scopeIds = await visibleUserIds(userId);
   const pageSize = EXPORT_PAGE_SIZE;
-  let offset = 0;
+  // Keyset paging on (timestamp, id): OFFSET paging ordered by timestamp alone
+  // repeats or skips rows when traces arrive mid-export or share a timestamp (#103).
+  let cursor: { timestamp: string; id: string } | null = null;
   for (;;) {
-    const rows = await db
+    const rows: (typeof traces.$inferSelect)[] = await db
       .select()
       .from(traces)
-      .where(inArray(traces.userId, scopeIds))
-      .orderBy(desc(traces.timestamp))
-      .limit(pageSize)
-      .offset(offset);
+      .where(
+        and(
+          inArray(traces.userId, scopeIds),
+          cursor
+            ? sql`(${traces.timestamp} < ${cursor.timestamp} OR (${traces.timestamp} = ${cursor.timestamp} AND ${traces.id} < ${cursor.id}))`
+            : undefined
+        )
+      )
+      .orderBy(desc(traces.timestamp), desc(traces.id))
+      .limit(pageSize);
     if (rows.length === 0) return;
     for (const row of rows) yield rowToTrace(row);
+    const last = rows[rows.length - 1];
+    cursor = { timestamp: last.timestamp, id: last.id };
     if (rows.length < pageSize) return;
-    offset += pageSize;
   }
 }
 

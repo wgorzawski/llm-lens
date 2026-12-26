@@ -1,6 +1,5 @@
 import { client } from "../db/index";
 import { visibleUserIds, userIdIn } from "../db/scope";
-import { percentile } from "../stats";
 import { notify, type Notification, type NotificationPrefs } from "./notify";
 
 // Threshold alerts and e-mail digests, as configured in Settings -> Notifications.
@@ -69,30 +68,60 @@ const fmtUsd = (v: number) => (v < 1 ? `$${v.toFixed(4)}` : `$${v.toFixed(2)}`);
 interface WindowStats {
   calls: number;
   errors: number;
-  durations: number[];
+  /** Production calls with a measured duration - the percentile sample size */
+  durCount: number;
+  /** Nearest-rank percentiles of those durations in ms, 0 when there is none */
+  p50: number;
+  p95: number;
   cost: number;
 }
 
 async function windowStats(userId: string, sinceIso: string, untilIso?: string): Promise<WindowStats> {
   const scope = userIdIn(await visibleUserIds(userId));
-  const res = await client.execute({
-    sql: `SELECT status,
-            COALESCE(json_extract(metadata, '$.durationMs'), 0) AS dur,
-            COALESCE(json_extract(metadata, '$.costUsd'), 0) AS cost
-          FROM traces
-          WHERE ${scope.sql} AND timestamp >= ? ${untilIso ? "AND timestamp < ?" : ""} AND ${PROD}
-          LIMIT 50000`,
-    args: untilIso ? [...scope.args, sinceIso, untilIso] : [...scope.args, sinceIso],
-  });
-  const stats: WindowStats = { calls: 0, errors: 0, durations: [], cost: 0 };
-  for (const r of res.rows) {
-    stats.calls++;
-    if (r["status"] === "err") stats.errors++;
-    const d = Number(r["dur"]);
-    if (d > 0) stats.durations.push(d);
-    stats.cost += Number(r["cost"]);
-  }
-  return stats;
+  const where = `${scope.sql} AND timestamp >= ? ${untilIso ? "AND timestamp < ?" : ""} AND ${PROD}`;
+  const args = untilIso ? [...scope.args, sinceIso, untilIso] : [...scope.args, sinceIso];
+
+  // Aggregating in SQL keeps the counts and cost exact on busy instances,
+  // where a capped row dump without ORDER BY silently undercounted them (#103).
+  const [totals] = (
+    await client.execute({
+      sql: `SELECT COUNT(*) AS calls,
+              COALESCE(SUM(status = 'err'), 0) AS errors,
+              COALESCE(SUM(json_extract(metadata, '$.durationMs') > 0), 0) AS durCount,
+              COALESCE(SUM(COALESCE(json_extract(metadata, '$.costUsd'), 0)), 0) AS cost
+            FROM traces
+            WHERE ${where}`,
+      args,
+    })
+  ).rows;
+
+  // Nearest-rank percentiles, same definition as percentile(x, p): one row at
+  // the rank offset, so the checks stay exact without loading every duration.
+  const durCount = Number(totals["durCount"]);
+  const rank = async (fraction: number): Promise<number> => {
+    if (durCount === 0) return 0;
+    const offset = Math.max(Math.ceil(durCount * fraction) - 1, 0);
+    const [row] = (
+      await client.execute({
+        sql: `SELECT json_extract(metadata, '$.durationMs') AS dur
+              FROM traces
+              WHERE ${where} AND json_extract(metadata, '$.durationMs') > 0
+              ORDER BY 1
+              LIMIT 1 OFFSET ${offset}`,
+        args,
+      })
+    ).rows;
+    return Number(row?.["dur"] ?? 0);
+  };
+
+  return {
+    calls: Number(totals["calls"]),
+    errors: Number(totals["errors"]),
+    durCount,
+    p50: await rank(0.5),
+    p95: await rank(0.95),
+    cost: Number(totals["cost"]),
+  };
 }
 
 async function fire(user: { id: string; email: string }, prefs: Prefs, n: Notification, key: string | null = null): Promise<void> {
@@ -126,15 +155,14 @@ export async function checkUserAlerts(user: { id: string; email: string; prefere
 
   if (on.alertLatency) {
     const s = await windowStats(user.id, new Date(now.getTime() - 15 * 60_000).toISOString());
-    const p95 = percentile(s.durations, 95);
-    if (s.durations.length >= MIN_CALLS && p95 >= t.latencyP95Ms) {
+    if (s.durCount >= MIN_CALLS && s.p95 >= t.latencyP95Ms) {
       await fire(user, prefs, {
         kind: "latency_p95",
-        title: `p95 latency ${(p95 / 1000).toFixed(1)}s in the last 15 minutes`,
-        text: `p95 of ${s.durations.length} production LLM calls is ${(p95 / 1000).toFixed(1)}s (threshold ${(t.latencyP95Ms / 1000).toFixed(1)}s).`,
+        title: `p95 latency ${(s.p95 / 1000).toFixed(1)}s in the last 15 minutes`,
+        text: `p95 of ${s.durCount} production LLM calls is ${(s.p95 / 1000).toFixed(1)}s (threshold ${(t.latencyP95Ms / 1000).toFixed(1)}s).`,
         severity: "warning",
         url: dashboardUrl(),
-        data: { calls: s.durations.length, p95Ms: p95 },
+        data: { calls: s.durCount, p95Ms: s.p95 },
       });
     }
   }
@@ -204,7 +232,7 @@ async function digestText(userId: string, from: Date, to: Date, label: string): 
     `Calls:       ${s.calls}${delta(s.calls, prev.calls)}`,
     `Failed:      ${s.errors}${s.calls ? ` (${((s.errors / s.calls) * 100).toFixed(1)}%)` : ""}`,
     `Cost:        ${fmtUsd(s.cost)}${delta(s.cost, prev.cost)}`,
-    `Latency p50: ${(percentile(s.durations, 50) / 1000).toFixed(2)}s, p95: ${(percentile(s.durations, 95) / 1000).toFixed(2)}s`,
+    `Latency p50: ${(s.p50 / 1000).toFixed(2)}s, p95: ${(s.p95 / 1000).toFixed(2)}s`,
   ];
   const names = await topNames(userId, from.toISOString());
   if (names.length) lines.push("", "Busiest:", ...names);
