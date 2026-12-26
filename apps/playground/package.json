@@ -10,15 +10,15 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.20.0",
+    "@anthropic-ai/sdk": "1.25.0",
     "@llm-lens/instrument": "workspace:*",
-    "openai": "7.79.0",
-    "vue": "3.5.47"
+    "openai": "7.82.1",
+    "vue": "3.5.48"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "6.1.2",
     "typescript": "5.9.3",
     "vite": "6.4.6",
-    "vue-tsc": "3.4.3"
+    "vue-tsc": "3.4.4"
   }
 }
