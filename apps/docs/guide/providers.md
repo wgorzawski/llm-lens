@@ -166,6 +166,8 @@ Telemetry from the AI SDK's `experimental_telemetry`:
 
 `operationId` becomes the trace id.
 
+The trace shows reasoning as text and files by media type. Tool results accept both SDK 4 `result` and SDK 5 `output` fields. Error outputs are marked as failed tool calls. When both fields are present, the SDK 4 result and its error flag take precedence.
+
 ## Add a new provider
 
 An OpenAI-compatible provider needs:
