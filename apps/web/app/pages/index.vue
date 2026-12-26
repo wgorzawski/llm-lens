@@ -227,14 +227,14 @@ const sortOptions = [
           <span v-else class="kbd" style="cursor:pointer" @click="searchQuery = ''">✕</span>
         </div>
         <div class="tb-actions">
-          <button class="icon-btn" title="Refresh" :disabled="pending" @click="fetchTraces(page.offset)">
+          <button class="icon-btn" title="Refresh" aria-label="Refresh" :disabled="pending" @click="fetchTraces(page.offset)">
             <AppIcon name="refresh" :size="14" />
           </button>
           <div class="vsep" />
-          <button class="icon-btn" title="Toggle theme" @click="theme = theme === 'dark' ? 'light' : 'dark'">
+          <button class="icon-btn" title="Toggle theme" aria-label="Toggle theme" @click="theme = theme === 'dark' ? 'light' : 'dark'">
             <AppIcon :name="theme === 'dark' ? 'sun' : 'moon'" :size="14" />
           </button>
-          <button class="icon-btn" title="Settings" @click="navigateTo('/settings')">
+          <button class="icon-btn" title="Settings" aria-label="Settings" @click="navigateTo('/settings')">
             <AppIcon name="settings" :size="14" />
           </button>
         </div>
@@ -426,7 +426,7 @@ const sortOptions = [
             of <span class="mono" style="color:var(--text-0)">{{ page.total.toLocaleString() }}</span>
           </div>
           <div class="controls">
-            <button class="pager-btn" :class="{ disabled: currentPage === 1 }" :disabled="currentPage === 1" @click="goToPage(currentPage - 1)">‹</button>
+            <button class="pager-btn" :class="{ disabled: currentPage === 1 }" :disabled="currentPage === 1" :aria-label="`Page ${currentPage - 1}`" @click="goToPage(currentPage - 1)">‹</button>
             <template v-for="(p, i) in pageNumbers" :key="i">
               <button
                 v-if="p !== null"
@@ -436,7 +436,7 @@ const sortOptions = [
               >{{ p }}</button>
               <button v-else class="pager-btn" style="color:var(--text-3);cursor:default">…</button>
             </template>
-            <button class="pager-btn" :class="{ disabled: currentPage === totalPages }" :disabled="currentPage === totalPages" @click="goToPage(currentPage + 1)">›</button>
+            <button class="pager-btn" :class="{ disabled: currentPage === totalPages }" :disabled="currentPage === totalPages" :aria-label="`Page ${currentPage + 1}`" @click="goToPage(currentPage + 1)">›</button>
           </div>
         </div>
 
@@ -454,7 +454,7 @@ const sortOptions = [
       <button><AppIcon name="note" :size="12" /> Annotate</button>
       <button @click="exportSelected"><AppIcon name="export" :size="12" /> Export</button>
       <span class="sep" />
-      <button title="Delete selected" @click="deleteSelected"><AppIcon name="trash" :size="12" /></button>
+      <button title="Delete selected" aria-label="Delete selected" @click="deleteSelected"><AppIcon name="trash" :size="12" /></button>
       <span class="sep" />
       <button @click="selected = new Set()">
         Clear <span class="kbd">esc</span>

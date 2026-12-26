@@ -143,7 +143,7 @@ async function onMemberAction(m: OrgMember, actionId: string) {
           <div class="member-cell mono">{{ m.joinedAt ? new Date(m.joinedAt).toLocaleDateString() : "—" }}</div>
           <div class="member-cell" style="justify-content:flex-end">
             <ActionMenu v-if="canManage && m.role !== 'owner'" :items="memberActions(m)" @select="(id) => onMemberAction(m, id)">
-              <button class="icon-btn xs"><AppIcon name="more" :size="12" /></button>
+              <button class="icon-btn xs" aria-label="More actions"><AppIcon name="more" :size="12" /></button>
             </ActionMenu>
           </div>
         </div>

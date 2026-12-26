@@ -242,7 +242,7 @@ function relativeTime(iso: string): string {
             <div class="session-meta mono">{{ s.ip }} · {{ s.userAgent }}</div>
           </div>
           <div class="session-time mono">{{ relativeTime(s.lastActiveAt) }}</div>
-          <button v-if="!(s.current ?? i === 0)" class="icon-btn xs" title="Revoke" @click="onRevokeSession(s.id)">
+          <button v-if="!(s.current ?? i === 0)" class="icon-btn xs" title="Revoke" aria-label="Revoke session" @click="onRevokeSession(s.id)">
             <AppIcon name="x" :size="12" />
           </button>
         </div>
