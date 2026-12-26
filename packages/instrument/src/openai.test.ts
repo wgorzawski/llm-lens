@@ -129,6 +129,15 @@ describe("instrumentOpenAI", () => {
     restore();
     expect(sent[0].body.request.messages[0].content).toBe("mail me: [email], tel [phone]");
   });
+    it("does not send every call twice when the same client is instrumented twice", async () => {
+    const { client, restore } = makeClient(ok);
+    // makeClient already instrumented once, so this is the second time
+    instrumentOpenAI(client, { apiUrl: "http://lens.test", apiKey: "k", provider: "groq" });
+    await client.chat.completions.create({ model: "m", messages: [{ role: "user", content: "hi" }] });
+    await flush();
+    restore();
+    expect(sent).toHaveLength(1);
+  });
 
   it("maskPII leaves ordinary text alone", () => {
     expect(maskPII("2 jajka, 200 g mąki, 2026-10-27")).toBe("2 jajka, 200 g mąki, 2026-10-27");
