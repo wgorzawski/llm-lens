@@ -380,4 +380,149 @@ describe("parseOpenAILog - Groq, errors and context", () => {
   it("rejects a log with neither response nor error", () => {
     expect(parseOpenAILog({ request: groqLog.request }).success).toBe(false);
   });
+
+  // Issue #98: request/response shapes that either rejected the trace or lost data.
+
+  it("tolerates a tool call without .function (type: custom)", () => {
+    const result = parseOpenAILog({
+      ...baseLog,
+      request: {
+        ...baseLog.request,
+        messages: [
+          { role: "user", content: "hi" },
+          // An assistant history entry whose tool call is not a function call
+          { role: "assistant", content: null, tool_calls: [{ id: "tc_1", type: "custom" }] },
+        ],
+      },
+    });
+    if (!result.success) throw new Error(result.error);
+    const assistant = result.trace.messages[1];
+    expect(assistant.role).toBe("assistant");
+    expect(assistant.toolCalls?.[0]).toMatchObject({ id: "tc_1", name: "custom" });
+  });
+
+  it("does not throw when created and timestamp are both missing", () => {
+    const { timestamp: _timestamp, ...noTs } = baseLog;
+    const log = {
+      ...noTs,
+      response: { ...baseLog.response, created: undefined },
+    } as typeof baseLog;
+    const result = parseOpenAILog(log);
+    if (!result.success) throw new Error(result.error);
+    expect(Number.isNaN(Date.parse(result.trace.timestamp))).toBe(false);
+  });
+
+  it("keeps a refusal when content is null", () => {
+    const log = {
+      ...baseLog,
+      response: {
+        ...baseLog.response,
+        choices: [
+          {
+            index: 0,
+            message: { role: "assistant", content: null, refusal: "I can't help with that." },
+            finish_reason: "stop",
+          },
+        ],
+      },
+    } as typeof baseLog;
+    const result = parseOpenAILog(log);
+    if (!result.success) throw new Error(result.error);
+    const assistant = result.trace.messages[result.trace.messages.length - 1];
+    expect(assistant.content).toEqual([{ type: "text", text: "I can't help with that." }]);
+  });
+
+  it("reads the legacy function_call in the request history and the response", () => {
+    const result = parseOpenAILog({
+      ...baseLog,
+      request: {
+        ...baseLog.request,
+        messages: [
+          { role: "user", content: "weather?" },
+          {
+            role: "assistant",
+            content: null,
+            function_call: { name: "get_weather", arguments: '{"city":"Oslo"}' },
+          } as unknown as typeof baseLog.request.messages[number],
+          { role: "tool", tool_call_id: "legacy_get_weather", content: "5C" },
+        ],
+      },
+      response: {
+        ...baseLog.response,
+        choices: [
+          {
+            index: 0,
+            message: {
+              role: "assistant",
+              content: null,
+              function_call: { name: "get_weather", arguments: '{"city":"Bergen"}' },
+            },
+            finish_reason: "stop",
+          },
+        ],
+      },
+    });
+    if (!result.success) throw new Error(result.error);
+    const historyCall = result.trace.messages[1].toolCalls?.[0];
+    expect(historyCall).toMatchObject({ name: "get_weather", input: { city: "Oslo" } });
+    const responseCall = result.trace.messages[3].toolCalls?.[0];
+    expect(responseCall).toMatchObject({ name: "get_weather", input: { city: "Bergen" } });
+  });
+
+  it("records every choice when n > 1", () => {
+    const log = {
+      ...baseLog,
+      response: {
+        ...baseLog.response,
+        choices: [
+          { index: 0, message: { role: "assistant", content: "first" }, finish_reason: "stop" },
+          { index: 1, message: { role: "assistant", content: "second" }, finish_reason: "stop" },
+          { index: 2, message: { role: "assistant", content: "third" }, finish_reason: "length" },
+        ],
+      },
+    } as typeof baseLog;
+    const result = parseOpenAILog(log);
+    if (!result.success) throw new Error(result.error);
+    const assistantTexts = result.trace.messages
+      .filter((m) => m.role === "assistant")
+      .map((m) => m.content)
+      .flat()
+      .filter((b): b is { type: "text"; text: string } => typeof b === "object" && b.type === "text")
+      .map((b) => b.text);
+    expect(assistantTexts).toEqual(["first", "second", "third"]);
+  });
+
+  it("flattens a system message whose content is an array of parts", () => {
+    const result = parseOpenAILog({
+      ...baseLog,
+      request: {
+        ...baseLog.request,
+        messages: [
+          {
+            role: "system",
+            content: [{ type: "text", text: "You are terse." }],
+          },
+          { role: "user", content: "hi" },
+        ],
+      },
+    } as unknown as typeof baseLog);
+    if (!result.success) throw new Error(result.error);
+    expect(result.trace.metadata.systemPrompt).toBe("You are terse.");
+    expect(result.trace.metadata.systemPrompt).not.toContain("[{");
+  });
+
+  it("treats missing usage counters as zero instead of NaN", () => {
+    const log = {
+      ...baseLog,
+      response: {
+        ...baseLog.response,
+        usage: { prompt_tokens: undefined, completion_tokens: undefined, total_tokens: undefined },
+      },
+    } as unknown as typeof baseLog;
+    const result = parseOpenAILog(log);
+    if (!result.success) throw new Error(result.error);
+    expect(result.trace.usage.inputTokens).toBe(0);
+    expect(result.trace.usage.outputTokens).toBe(0);
+    expect(Number.isFinite(result.trace.metadata.costUsd)).toBe(true);
+  });
 });
