@@ -130,8 +130,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/instrument
       openai:
-        specifier: 7.79.0
-        version: 7.79.0(undici@8.14.0)(ws@8.21.0)(zod@4.6.7)
+        specifier: 7.82.1
+        version: 7.82.1(undici@8.14.0)(ws@8.21.0)(zod@4.6.7)
       vue:
         specifier: 3.5.48
         version: 3.5.48(typescript@5.9.3)
@@ -213,8 +213,8 @@ importers:
         specifier: 10.17.0
         version: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
       openai:
-        specifier: ^7.79.0
-        version: 7.79.0(undici@8.14.0)(ws@8.21.0)(zod@4.6.7)
+        specifier: ^7.82.1
+        version: 7.82.1(undici@8.14.0)(ws@8.21.0)(zod@4.6.7)
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -5271,8 +5271,8 @@ packages:
     resolution: {integrity: sha512-smsWv2LzFjP03xmvFoJ331ss6h+jixfA4UUV/Bsiyuu4YJPfN+FIQGOIiv4w9/+MoHkfkJ22UIaQWRVFRfH6Vw==}
     engines: {node: '>=20'}
 
-  openai@7.79.0:
-    resolution: {integrity: sha512-7xnV6rv/rJjkCcC2KfMWVWAbsDP3n0nWm3z7AtJuigaCYBevxvTtQt5l/G+PC18hbG5fUVl3G/tHActX2SFpFA==}
+  openai@7.82.1:
+    resolution: {integrity: sha512-wp8iUrN4FgrT591fiB1LRBJ8DA30R3cO2CfCpBoARePYtbtVz4u3jTTqY7q5FRdC2w/ZK8fpRPDBn2ZhjfOEtA==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
       '@aws-sdk/credential-provider-node': '>=3.972.0 <4'
@@ -12806,7 +12806,7 @@ snapshots:
       powershell-utils: 0.1.0
       wsl-utils: 0.3.1
 
-  openai@7.79.0(undici@8.14.0)(ws@8.21.0)(zod@4.6.7):
+  openai@7.82.1(undici@8.14.0)(ws@8.21.0)(zod@4.6.7):
     optionalDependencies:
       undici: 8.14.0
       ws: 8.21.0
