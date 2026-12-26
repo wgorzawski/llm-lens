@@ -18,6 +18,7 @@ import { SessionsController } from "./controllers/sessions.controller";
 import { OrgsController } from "./controllers/orgs.controller";
 import { ExportController } from "./controllers/export.controller";
 import { AnalyticsController } from "./controllers/analytics.controller";
+import { MetricsController } from "./controllers/metrics.controller";
 import { findUserById } from "./db/users.repository";
 import { hashKey, findApiKeyByHash, touchApiKey } from "./db/api-keys.repository";
 import { enforceRetention } from "./services/retention";
@@ -122,6 +123,8 @@ await server.register(oauth2Plugin, {
 
 server.addHook("preHandler", async (request, reply) => {
   if (request.url.startsWith("/api/auth") || request.url === "/health") return;
+  // The Prometheus scrape endpoint guards itself with METRICS_TOKEN (#86).
+  if (request.url === "/api/metrics") return;
   if (request.method === "GET" && /^\/api\/orgs\/invites\/[^/]+$/.test(request.url)) return;
   if (request.method === "POST" && request.url === "/api/analytics/ping") return;
 
@@ -163,6 +166,7 @@ await server.register(bootstrap, {
     OrgsController,
     ExportController,
     AnalyticsController,
+    MetricsController,
   ],
 });
 

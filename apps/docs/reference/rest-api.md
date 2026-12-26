@@ -207,6 +207,15 @@ POST /api/auth/login/2fa  { "pendingToken": "...", "code": "..." }
 
 `register` and `login` return `{ "token": "...", "user": { ... } }`. Passwords need at least 8 characters. If two-factor authentication is on, `login` returns `{ "requiresTwoFactor": true, "pendingToken": "..." }`, and `login/2fa` completes it with a code or recovery code. These endpoints are rate limited (`AUTH_RATE_LIMIT_MAX`, 10 per minute by default). `GET /api/auth/config` returns `{ "registrationEnabled": true }`.
 
+## Metrics
+
+`GET /api/metrics` serves the traces store in Prometheus text format for self-hosted monitoring:
+`llmlens_traces_total`, `llmlens_cost_usd_total`, `llmlens_input_tokens_total`,
+`llmlens_output_tokens_total`, and a `llmlens_request_duration_ms` histogram, all labelled by
+`provider` and `model` (ingest counts also by `status`). The endpoint is disabled by default -
+set [`METRICS_ENABLED=true`](/self-hosting/configuration) and optionally a `METRICS_TOKEN`, sent
+as `Authorization: Bearer <token>` or `?token=`. It needs no API key and no signed-in user.
+
 ## Other endpoints
 
 These back the web app. They need a signed-in user and are not covered in detail here:
