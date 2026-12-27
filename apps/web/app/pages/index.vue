@@ -426,7 +426,7 @@ const sortOptions = [
             of <span class="mono" style="color:var(--text-0)">{{ page.total.toLocaleString() }}</span>
           </div>
           <div class="controls">
-            <button class="pager-btn" :class="{ disabled: currentPage === 1 }" :disabled="currentPage === 1" :aria-label="`Page ${currentPage - 1}`" @click="goToPage(currentPage - 1)">‹</button>
+            <button class="pager-btn" :class="{ disabled: currentPage === 1 }" :disabled="currentPage === 1" aria-label="Previous page" @click="goToPage(currentPage - 1)">‹</button>
             <template v-for="(p, i) in pageNumbers" :key="i">
               <button
                 v-if="p !== null"
@@ -436,7 +436,7 @@ const sortOptions = [
               >{{ p }}</button>
               <button v-else class="pager-btn" style="color:var(--text-3);cursor:default">…</button>
             </template>
-            <button class="pager-btn" :class="{ disabled: currentPage === totalPages }" :disabled="currentPage === totalPages" :aria-label="`Page ${currentPage + 1}`" @click="goToPage(currentPage + 1)">›</button>
+            <button class="pager-btn" :class="{ disabled: currentPage === totalPages }" :disabled="currentPage === totalPages" aria-label="Next page" @click="goToPage(currentPage + 1)">›</button>
           </div>
         </div>
 
