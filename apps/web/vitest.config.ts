@@ -1,10 +1,10 @@
 import { defineConfig } from "vitest/config";
 
-// Unit tests of the static demo's in-browser backend (app/static-api). It is plain
-// TypeScript with no Nuxt auto-imports, so it runs in Node without the Nuxt test utils.
+// Unit tests of the web app's plain TypeScript: the static demo's in-browser
+// backend (app/static-api) and testable helpers/composables under app/.
 export default defineConfig({
   test: {
-    include: ["app/static-api/**/*.test.ts"],
+    include: ["app/**/*.test.ts"],
     environment: "node",
   },
 });
