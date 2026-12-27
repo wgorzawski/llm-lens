@@ -1,7 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { makeEmail, DEFAULT_PASSWORD, register, registerViaUi, login, getToken, API_BASE, waitForApi, gotoApp, waitForHydration } from "./helpers";
 
-
 test.describe("Auth — register", () => {
   test("registers new user and lands on home", async ({ page }) => {
     await registerViaUi(page);
