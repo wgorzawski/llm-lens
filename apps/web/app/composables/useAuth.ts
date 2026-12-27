@@ -55,11 +55,11 @@ export function useAuth() {
       }).catch(() => { /* already signed out */ });
     }
     token.value = null;
-    // Clear the user-scoped state only (me, org, org members, the sidebar's trace
-    // count) so signing in as another user in the same tab cannot briefly show the
-    // previous user's data (#102). Theme, toasts and other UI state stay as they
-    // are - a blanket clearNuxtState() would reset those too.
-    clearNuxtState(["me", "org", "org-members", "trace-count"]);
+    // Clear user-scoped state (me, org, org members, sidebar trace count, and any
+    // pending 2FA challenge) so signing in as another user in the same tab cannot
+    // briefly show the previous user's data (#102). UI state such as theme, toasts
+    // and sidebar-collapsed stay intact - a blanket clearNuxtState() would reset them.
+    clearNuxtState(["me", "org", "org-members", "trace-count", "pending2fa"]);
     useToast().success("Signed out");
     return navigateTo("/login");
   }

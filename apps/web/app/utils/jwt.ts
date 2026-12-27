@@ -11,9 +11,14 @@ export function decodeJwtPayload(token: string | null | undefined): Record<strin
   if (!encoded) return null;
   try {
     const b64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
-    const json = atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4));
+    const binary = atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4));
+    // Decode as UTF-8 so non-ASCII claims (e.g. internationalized emails) are not mangled as Latin-1.
+    const bytes = Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
+    const json = new TextDecoder().decode(bytes);
     const payload: unknown = JSON.parse(json);
-    return payload !== null && typeof payload === "object" ? (payload as Record<string, unknown>) : null;
+    if (payload === null || typeof payload !== "object" || Array.isArray(payload)) return null;
+    // Narrowed to a non-null, non-array JSON object; callers still validate individual claim types.
+    return payload as Record<string, unknown>;
   } catch {
     return null;
   }
