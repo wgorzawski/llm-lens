@@ -138,7 +138,7 @@ These are the raw formats `POST /api/traces/<provider>` accepts. Every log can a
 }
 ```
 
-For a failed call, send `error: { status, message, code }` instead of `response`.
+For a failed call, send `error: { status, message, code }` instead of `response`. When a response returns multiple choices (`n > 1`), the additional choices are appended as consecutive assistant messages after the primary choice in `trace.messages`.
 
 ### Vercel AI SDK
 

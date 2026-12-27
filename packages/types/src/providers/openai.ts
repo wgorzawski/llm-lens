@@ -53,12 +53,10 @@ export type OpenAIContentPart =
   | { type: "text"; text: string }
   | { type: "image_url"; image_url: { url: string; detail?: "low" | "high" | "auto" } };
 
-export interface OpenAIToolCall {
-  id: string;
-  /** "function" for the standard shape; providers also emit custom types */
-  type: string;
-  function?: { name: string; arguments: string };
-}
+/** Standard function tool call, or a non-function provider-specific tool call (e.g. `type: "custom"`). */
+export type OpenAIToolCall =
+  | { id: string; type: "function"; function: { name: string; arguments: string } }
+  | { id: string; type: string; function?: undefined };
 
 export interface OpenAITool {
   type: "function";

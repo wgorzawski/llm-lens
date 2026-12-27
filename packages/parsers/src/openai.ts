@@ -76,21 +76,22 @@ export function parseOpenAILog(raw: OpenAIRawLog, options: ParseOpenAIOptions = 
     }
 
     // Some OpenAI-compatible providers omit usage or its counters
+    const num = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? v : 0);
     const u = response.usage ?? {};
-    const inputTokens = Number.isFinite(u.prompt_tokens) ? (u.prompt_tokens as number) : 0;
-    const outputTokens = Number.isFinite(u.completion_tokens) ? (u.completion_tokens as number) : 0;
-    const cachedTokens = Number.isFinite(u.prompt_tokens_details?.cached_tokens)
-      ? (u.prompt_tokens_details?.cached_tokens as number)
-      : 0;
+    const inputTokens = num(u.prompt_tokens);
+    const outputTokens = num(u.completion_tokens);
+    const cachedTokens = num(u.prompt_tokens_details?.cached_tokens);
     const model = response.model ?? request.model;
     const reasoning = choice.message.reasoning ?? choice.message.reasoning_content;
+    const createdMs =
+      typeof response.created === "number" && Number.isFinite(response.created)
+        ? response.created * 1000
+        : Date.now();
 
     const trace: UnifiedTrace = {
       id: response.id || `${provider}_${crypto.randomUUID()}`,
       // Some compatible providers omit both the raw timestamp and created
-      timestamp: new Date(
-        timestamp ?? (Number.isFinite(response.created) ? (response.created as number) * 1000 : Date.now()),
-      ).toISOString(),
+      timestamp: new Date(timestamp ?? createdMs).toISOString(),
       messages,
       usage: {
         inputTokens,
