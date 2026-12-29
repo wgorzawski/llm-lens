@@ -47,6 +47,28 @@ test.describe("Auth — login", () => {
     await page.waitForURL((url) => url.pathname.includes("login"), { timeout: 5_000 });
     expect(page.url()).toContain("login");
   });
+
+  // The middleware remembers where a signed-out visitor was headed (?redirect=)
+  // and login sends them back, instead of always landing on /.
+  test("signed-out visit to a protected page returns there after login", async ({ page }) => {
+    const email = makeEmail();
+    const res = await fetch(`${API_BASE}/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password: DEFAULT_PASSWORD }),
+    });
+    expect(res.ok).toBeTruthy();
+
+    await gotoApp(page, "/keys");
+    await page.waitForURL((url) => url.pathname.includes("login"), { timeout: 5_000 });
+    expect(new URL(page.url()).searchParams.get("redirect")).toBe("/keys");
+
+    await page.locator('input[type="email"]').fill(email);
+    await page.locator('input[type="password"]').fill(DEFAULT_PASSWORD);
+    await page.locator('button[type="submit"]').click();
+    await page.waitForURL((url) => url.pathname === "/keys", { timeout: 10_000 });
+    await expect(page.locator(".ak-title", { hasText: "API keys" })).toBeVisible();
+  });
 });
 
 test.describe("Auth — 2FA", () => {

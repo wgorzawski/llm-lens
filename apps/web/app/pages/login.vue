@@ -50,7 +50,7 @@ onMounted(() => {
 })
 
 async function goHome() {
-  await navigateTo((route.query.redirect as string) || '/')
+  await navigateTo(safeRedirectPath(route.query.redirect))
 }
 
 async function submit() {
