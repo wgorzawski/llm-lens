@@ -106,7 +106,7 @@ function latBarWidth(ms: number | undefined): string {
                 ]"
                 @select="emit('row-menu-select', t, $event)"
               >
-                <button class="action-btn" title="More"><AppIcon name="more" :size="12" /></button>
+                <button class="action-btn" title="More" aria-label="More actions"><AppIcon name="more" :size="12" /></button>
               </ActionMenu>
             </td>
           </tr>
