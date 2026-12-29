@@ -7,6 +7,13 @@ export interface TracesPage {
   offset: number;
 }
 
+export function offsetAfterDelete(offset: number, total: number, limit: number, removed: number): number {
+  if (limit <= 0) return 0;
+  const remaining = Math.max(0, total - removed);
+  const lastPageOffset = Math.max(0, Math.ceil(remaining / limit) - 1) * limit;
+  return Math.min(offset, lastPageOffset);
+}
+
 export function useTraces(opts?: {
   provider?: TraceProvider;
   model?: string;
@@ -59,11 +66,19 @@ export function useTraces(opts?: {
     return res.deletedCount;
   }
 
+  /**
+   * Refetches after `removed` traces were deleted, clamping the offset so a
+   * fully deleted last page does not leave an empty view (#101).
+   */
+  async function refetchAfterDelete(removed: number): Promise<void> {
+    await fetchTraces(offsetAfterDelete(page.value.offset, page.value.total, page.value.limit, removed));
+  }
+
   async function setStarred(id: string, starred: boolean): Promise<UnifiedTrace> {
     return apiFetch<UnifiedTrace>(`/traces/${id}`, { method: "PATCH", body: { starred } });
   }
 
-  return { page, pending, error, fetchTraces, deleteOne, deleteMany, setStarred };
+  return { page, pending, error, fetchTraces, deleteOne, deleteMany, setStarred, refetchAfterDelete };
 }
 
 export interface TraceFacets {
