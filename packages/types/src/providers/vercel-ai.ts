@@ -10,9 +10,13 @@ export interface VercelAIRawLog {
   input: VercelAIInput;
   output: VercelAIOutput;
   usage?: {
-    promptTokens: number;
-    completionTokens: number;
-    totalTokens: number;
+    /** SDK 5 fields take precedence independently when both formats are present. */
+    inputTokens?: number;
+    outputTokens?: number;
+    /** SDK 4 equivalents. */
+    promptTokens?: number;
+    completionTokens?: number;
+    totalTokens?: number;
   };
   metadata?: Record<string, unknown>;
 }
