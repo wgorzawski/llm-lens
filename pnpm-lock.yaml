@@ -63,8 +63,8 @@ importers:
         specifier: 3.16.1
         version: 3.16.1(@types/node@26.6.11)(fastify@5.12.10)
       nodemailer:
-        specifier: 11.3.0
-        version: 11.3.0
+        specifier: 11.4.1
+        version: 11.4.1
       otplib:
         specifier: 12.0.1
         version: 12.0.1
@@ -5167,8 +5167,8 @@ packages:
     resolution: {integrity: sha512-uSMWN9/XtWzxaE0d9ZNHe00Hda6028AXH3WRjTsK71neiPCSeL5nGSD9MXTQX/6Qx0k7Op1AyyinmIUw9fBzrg==}
     engines: {node: '>=18'}
 
-  nodemailer@11.3.0:
-    resolution: {integrity: sha512-00pNn/8K3BI7rff7NzXkxNfzZ5c9mjqgsgQ0nzRzTE9IvrZgTwxWwrB8SRTdKnsH+vtmcQIRo2e9f+xlx088jA==}
+  nodemailer@11.4.1:
+    resolution: {integrity: sha512-Vfj6SpGMgdMBoWm9YD3Z90aNNc8Aln5fUYFeaBebKzcAsgTJ1oBqqW/QqtQOHVbBlyMkl+6W/1ms2B7tz7K+zg==}
     engines: {node: '>=20.0.0'}
 
   nopt@8.1.0:
@@ -10101,7 +10101,7 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
-      magic-string: 1.4.5
+      magic-string: 1.5.3
     optionalDependencies:
       vite: 8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
 
@@ -12537,7 +12537,7 @@ snapshots:
 
   node-releases@2.0.66: {}
 
-  nodemailer@11.3.0: {}
+  nodemailer@11.4.1: {}
 
   nopt@8.1.0:
     dependencies:
@@ -14265,7 +14265,7 @@ snapshots:
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
-      magic-string: 1.4.5
+      magic-string: 1.5.3
       obug: 3.0.0
       picomatch: 4.0.7
       std-env: 4.3.0
