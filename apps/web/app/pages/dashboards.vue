@@ -450,7 +450,7 @@ v-for="(b, idx) in errorBarsPath()" :key="idx"
             <div class="dchart-head">
               <div class="dchart-titles">
                 <div class="dchart-title">Spend by provider</div>
-                <div class="dchart-sub">${{ providerTotal.toFixed(2) }} · {{ rangeLabel }}</div>
+                <div class="dchart-sub">{{ fmtSpend(providerTotal) }} · {{ rangeLabel }}</div>
               </div>
             </div>
             <div class="donut-wrap" style="flex:1;align-items:center">
@@ -475,7 +475,7 @@ v-for="seg in donutSegments" :key="seg.id"
                 <div v-for="p in stats.providers" :key="p.id" class="dleg-row">
                   <span class="dleg-sw" :style="{ background: provColor(p.id) }" />
                   <span class="dleg-name">{{ p.label }}</span>
-                  <span class="dleg-val">${{ p.cost.toFixed(2) }}</span>
+                  <span class="dleg-val">{{ fmtSpend(p.cost) }}</span>
                   <span class="dleg-pct">{{ providerTotal > 0 ? Math.round((p.cost / providerTotal) * 100) : 0 }}%</span>
                 </div>
                 <div v-if="!stats.providers.length" style="font-size:.72rem;color:var(--text-3);padding:8px 0">No data yet</div>
@@ -513,7 +513,7 @@ v-for="seg in donutSegments" :key="seg.id"
                   <div class="mt-bar-wrap">
                     <span class="mt-bar" :style="{ width: stats.models[0] ? `${(m.cost / stats.models[0].cost) * 100}%` : '0%' }" />
                   </div>
-                  <span class="mt-cost-val">${{ m.cost.toFixed(2) }}</span>
+                  <span class="mt-cost-val">{{ fmtSpend(m.cost) }}</span>
                 </div>
               </div>
               <div v-if="!stats.models.length" style="font-size:.75rem;color:var(--text-3);padding:16px 0;text-align:center">No traces in this period</div>

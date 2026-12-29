@@ -11,12 +11,8 @@ export function useAuth() {
 
   // Read from the JWT payload for display only - the API never trusts this value.
   const email = computed<string | null>(() => {
-    const encoded = token.value?.split(".")[1];
-    if (!encoded) return null;
-    try {
-      const payload = JSON.parse(atob(encoded));
-      return typeof payload.email === "string" ? payload.email : null;
-    } catch { return null; }
+    const payload = decodeJwtPayload(token.value);
+    return typeof payload?.email === "string" ? payload.email : null;
   });
 
   async function login(email: string, password: string) {
@@ -59,6 +55,11 @@ export function useAuth() {
       }).catch(() => { /* already signed out */ });
     }
     token.value = null;
+    // Clear user-scoped state (me, org, org members, sidebar trace count, and any
+    // pending 2FA challenge) so signing in as another user in the same tab cannot
+    // briefly show the previous user's data (#102). UI state such as theme, toasts
+    // and sidebar-collapsed stay intact - a blanket clearNuxtState() would reset them.
+    clearNuxtState(["me", "org", "org-members", "trace-count", "pending2fa"]);
     useToast().success("Signed out");
     return navigateTo("/login");
   }
