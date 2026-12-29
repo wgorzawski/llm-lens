@@ -16,6 +16,10 @@ const traceA   = ref<UnifiedTrace | null>(null);
 const traceB   = ref<UnifiedTrace | null>(null);
 const pending  = ref(false);
 const loadErr  = ref<string | null>(null);
+// Per-side request sequence: quick picker changes only apply the newest
+// load, so a slow earlier response cannot overwrite the newer one (#101).
+let aSeq = 0;
+let bSeq = 0;
 
 // candidate list for pickers
 interface TracesPage { traces: UnifiedTrace[]; total: number }
@@ -23,7 +27,7 @@ const candidates = ref<UnifiedTrace[]>([]);
 
 async function loadTrace(id: string): Promise<UnifiedTrace | null> {
   if (!id) return null;
-  try { return await apiFetch<UnifiedTrace>(`/traces/${id}`); }
+  try { return await apiFetch<UnifiedTrace>(`/traces/${encodeURIComponent(id)}`); }
   catch (e) { loadErr.value = getErrorMessage(e); return null; }
 }
 
@@ -40,18 +44,35 @@ candidates.value = cands?.traces ?? [];
 pending.value = false;
 
 async function changeA(id: string) {
+  const seq = ++aSeq;
   aId.value = id;
-  traceA.value = await loadTrace(id);
+  const trace = await loadTrace(id);
+  if (seq === aSeq) traceA.value = trace;
   await router.replace({ query: { ...route.query, a: id } });
 }
 async function changeB(id: string) {
+  const seq = ++bSeq;
   bId.value = id;
-  traceB.value = await loadTrace(id);
+  const trace = await loadTrace(id);
+  if (seq === bSeq) traceB.value = trace;
   await router.replace({ query: { ...route.query, b: id } });
 }
+
+// Back/forward between diffs re-reads the query; the comparisons make our own
+// replace a no-op. The ids travel as plain query values, so nothing to decode.
+watch(
+  () => [route.query.a, route.query.b],
+  ([na, nb]) => {
+    const nextA = typeof na === "string" ? na : "";
+    const nextB = typeof nb === "string" ? nb : "";
+    if (nextA !== aId.value) void changeA(nextA);
+    if (nextB !== bId.value) void changeB(nextB);
+  },
+);
 function swapAB() {
   const oldA = aId.value, oldB = bId.value;
   const tA = traceA.value, tB = traceB.value;
+  aSeq++; bSeq++;
   aId.value = oldB; bId.value = oldA;
   traceA.value = tB; traceB.value = tA;
   void router.replace({ query: { ...route.query, a: oldB, b: oldA } });

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { Ref } from "vue";
 import { PROVIDERS } from "@llm-lens/types";
 import type { UnifiedTrace, TraceProvider } from "@llm-lens/types";
 
@@ -23,18 +24,26 @@ const variant = useCookie<"list" | "table" | "cards">("llm-lens:traces-variant",
   default: () => "cards",
   sameSite: "lax",
 });
-const filterProvider = ref<TraceProvider | "all">("all");
-const filterModel = ref("all");
-const filterStatus = ref("all");
-const filterLatency = ref("any");
-const filterRange = ref("30d");
-const customFrom = ref("");
-const customTo = ref("");
-const sort = ref("recent");
-const filterName = ref("all");
-const filterEnv = ref("all");
 const route = useRoute();
-const filterSession = ref(typeof route.query.sessionId === "string" ? route.query.sessionId : "");
+const router = useRouter();
+// Filter state lives in the URL: every param below is read on load, written
+// back on change, and re-read on back/forward, so reload, shared links and
+// history navigation all restore the same view (#101).
+function queryStr(key: string, fallback = ""): string {
+  const v = route.query[key];
+  return typeof v === "string" ? v : fallback;
+}
+const filterProvider = ref<TraceProvider | "all">((queryStr("provider") as TraceProvider) || "all");
+const filterModel = ref(queryStr("model", "all"));
+const filterStatus = ref(queryStr("status", "all"));
+const filterLatency = ref(queryStr("latency", "any"));
+const filterRange = ref(queryStr("range", "30d"));
+const customFrom = ref(queryStr("from"));
+const customTo = ref(queryStr("to"));
+const sort = ref(queryStr("sort", "recent"));
+const filterName = ref(queryStr("name", "all"));
+const filterEnv = ref(queryStr("env", "all"));
+const filterSession = ref(queryStr("sessionId"));
 const selected = ref<Set<string>>(new Set());
 const showTip = ref(true);
 const searchQuery = ref("");
@@ -71,7 +80,13 @@ const { page, pending, error, fetchTraces, deleteOne, deleteMany, setStarred } =
 });
 
 const { facets, fetchFacets } = useTraceFacets();
-await Promise.all([fetchTraces(), fetchFacets()]);
+const initialPage = Math.max(1, Number.parseInt(queryStr("page", "1"), 10) || 1);
+await Promise.all([fetchTraces((initialPage - 1) * 50), fetchFacets()]);
+// A shared link can point past the last page (data changed since) — fall back
+// to the last page that exists.
+if (page.value.traces.length === 0 && page.value.total > 0) {
+  await fetchTraces(Math.floor((page.value.total - 1) / page.value.limit) * page.value.limit);
+}
 
 const traceCount = useState("trace-count", () => 0);
 watch(page, () => { traceCount.value = page.value.total; }, { immediate: true });
@@ -81,10 +96,8 @@ watch(
 );
 watch(filterRange, () => { if (filterRange.value !== "custom") void fetchTraces(0); });
 watch([customFrom, customTo], () => { if (filterRange.value === "custom") void fetchTraces(0); });
-watch(() => route.query.sessionId, (v) => { filterSession.value = typeof v === "string" ? v : ""; });
 function clearSession() {
   filterSession.value = "";
-  void navigateTo({ path: "/", query: { ...route.query, sessionId: undefined } }, { replace: true });
 }
 
 const traces = computed(() => page.value.traces);
@@ -118,7 +131,61 @@ const pageNumbers = computed<Array<number | null>>(() => {
   return pages;
 });
 
-function goToPage(p: number) { void fetchTraces((p - 1) * page.value.limit); }
+function goToPage(p: number) {
+  // The page lives in the URL; the query watcher performs the fetch, so
+  // back/forward restores the same page.
+  void router.replace({ query: p > 1 ? { ...queryFromState(), page: String(p) } : queryFromState() });
+}
+
+/** The URL query that represents the current filter state; managed params are
+ * owned entirely by this page, defaults are omitted. */
+function queryFromState(): Record<string, string> {
+  const q: Record<string, string> = {};
+  if (filterProvider.value !== "all") q.provider = filterProvider.value;
+  if (filterModel.value !== "all") q.model = filterModel.value;
+  if (filterStatus.value !== "all") q.status = filterStatus.value;
+  if (filterLatency.value !== "any") q.latency = filterLatency.value;
+  if (sort.value !== "recent") q.sort = sort.value;
+  if (filterName.value !== "all") q.name = filterName.value;
+  if (filterEnv.value !== "all") q.env = filterEnv.value;
+  if (filterSession.value) q.sessionId = filterSession.value;
+  if (debouncedQuery.value) q.q = debouncedQuery.value;
+  if (filterRange.value !== "30d") q.range = filterRange.value;
+  if (filterRange.value === "custom" && customFrom.value) q.from = customFrom.value;
+  if (filterRange.value === "custom" && customTo.value) q.to = customTo.value;
+  if (currentPage.value > 1) q.page = String(currentPage.value);
+  return q;
+}
+watch(
+  [filterProvider, filterModel, filterStatus, filterLatency, sort, filterName, filterEnv, filterSession, debouncedQuery, filterRange, customFrom, customTo, currentPage],
+  () => { void router.replace({ query: queryFromState() }); },
+);
+// Back/forward and shared links: write the query back into the state. The ref
+// comparisons make our own replace a no-op, and the existing filter watchers
+// refetch only when a value actually changed.
+watch(
+  () => route.query,
+  (q) => {
+    const set = (r: Ref<string>, v: string, fallback: string) => { if (r.value !== v) r.value = v || fallback; };
+    set(filterModel, typeof q.model === "string" ? q.model : "", "all");
+    set(filterStatus, typeof q.status === "string" ? q.status : "", "all");
+    set(filterLatency, typeof q.latency === "string" ? q.latency : "", "any");
+    set(sort, typeof q.sort === "string" ? q.sort : "", "recent");
+    set(filterName, typeof q.name === "string" ? q.name : "", "all");
+    set(filterEnv, typeof q.env === "string" ? q.env : "", "all");
+    set(filterSession, typeof q.sessionId === "string" ? q.sessionId : "", "");
+    const provider = typeof q.provider === "string" ? (q.provider as TraceProvider) : "all";
+    if (filterProvider.value !== provider) filterProvider.value = provider;
+    const range = typeof q.range === "string" ? q.range : "30d";
+    if (filterRange.value !== range) filterRange.value = range;
+    set(customFrom, typeof q.from === "string" ? q.from : "", "");
+    set(customTo, typeof q.to === "string" ? q.to : "", "");
+    if (searchQuery.value !== (typeof q.q === "string" ? q.q : "")) searchQuery.value = typeof q.q === "string" ? q.q : "";
+    const p = Math.max(1, Number.parseInt(String(q.page ?? "1"), 10) || 1);
+    const targetOffset = (p - 1) * page.value.limit;
+    if (page.value.offset !== targetOffset) void fetchTraces(targetOffset);
+  },
+);
 
 function toggleSelect(id: string) {
   selected.value = toggleInSet(selected.value, id);
